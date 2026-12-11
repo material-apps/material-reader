@@ -37,7 +37,7 @@ jobs:
       # abortOnError=false in app/build.gradle.kts, so this surfaces lint
       # results in PR checks without failing on pre-existing lint findings.
       - name: Lint and build debug APK
-        run: gradle lintDebug assembleDebug --stacktrace
+        run: gradle lintDebug testDebugUnitTest assembleDebug --stacktrace
 
       - name: Upload lint report and debug APK
         if: always()

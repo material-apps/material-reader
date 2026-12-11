@@ -106,4 +106,5 @@ dependencies {
     // Official Material Color Utilities Kotlin port (HCT / SchemeTonalSpot).
     implementation("com.materialkolor:material-color-utilities:2.1.1")
     implementation("org.jsoup:jsoup:1.18.3")
+    testImplementation("junit:junit:4.13.2")
 }
