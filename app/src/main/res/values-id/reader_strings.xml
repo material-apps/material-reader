@@ -1,0 +1,24 @@
+<resources>
+    <string name="reader_title_fallback">Buku</string>
+    <string name="reader_back">Kembali</string>
+    <string name="reader_loading">Membuka buku…</string>
+    <string name="reader_load_failed">Tidak dapat membuka buku ini. Buku mungkin rusak atau dilindungi DRM.</string>
+    <string name="reader_empty">Buku ini tidak memiliki teks yang dapat dibaca.</string>
+    <string name="reader_contents">Daftar isi</string>
+    <string name="reader_close">Tutup</string>
+    <string name="reader_progress">%1$s · %2$s</string>
+    <string name="reader_brightness">Kecerahan</string>
+    <string name="reader_image_placeholder">Gambar</string>
+    <string name="reader_theme_system">Tema: Sistem</string>
+    <string name="reader_theme_light">Tema: Terang</string>
+    <string name="reader_theme_dark">Tema: Gelap</string>
+    <string name="reader_theme_sepia">Tema: Sepia</string>
+    <string name="reader_theme_black">Tema: Hitam</string>
+    <string name="reader_tts_start">Bacakan dengan suara</string>
+    <string name="reader_tts_stop">Berhenti</string>
+    <string name="reader_bookmark">Penanda</string>
+    <string name="reader_bookmarked">Penanda ditambahkan</string>
+    <string name="reader_highlight_paragraph">Sorot paragraf</string>
+    <string name="reader_highlighted">Paragraf disorot</string>
+    <string name="reader_tts_unavailable">Bacakan dengan suara tidak tersedia di perangkat ini</string>
+</resources>

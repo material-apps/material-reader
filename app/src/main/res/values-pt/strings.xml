@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Material Reader</string>
+    <string name="library_title">Biblioteca</string>
+    <string name="library_open_settings">Configurações</string>
+    <string name="library_open_notes">Notas</string>
+    <string name="library_empty_title">Ainda não há livros</string>
+    <string name="library_empty_hint">Os livros que adicionar aparecerão aqui.</string>
+    <string name="search_hint">Pesquisar por título ou autor</string>
+    <string name="sort_recent">Recentes</string>
+    <string name="sort_title">Título</string>
+    <string name="sort_author">Autor</string>
+    <string name="sort_progress">Progresso</string>
+    <string name="add_book">Adicionar livro</string>
+    <string name="import_failed">Não foi possível importar esse arquivo. Tente um livro EPUB ou TXT.</string>
+    <string name="library_no_results">Nenhum livro corresponde à sua pesquisa</string>
+    <string name="remove_book">Remover</string>
+    <string name="remove_book_title">Remover este livro?</string>
+    <string name="remove_book_message">O arquivo do livro, seu progresso de leitura, marcadores e destaques serão apagados deste dispositivo.</string>
+    <string name="delete_book">Excluir</string>
+    <string name="cancel">Cancelar</string>
+    <string name="library_continue_title">Continuar a leitura</string>
+    <string name="book_format_txt">TXT</string>
+    <string name="book_format_epub">EPUB</string>
+</resources>

@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">筆記與醒目提示</string>
+    <string name="annotations_back">返回</string>
+    <string name="annotations_filter_all">全部</string>
+    <string name="annotations_filter_highlights">醒目提示</string>
+    <string name="annotations_filter_bookmarks">書籤</string>
+    <string name="annotations_highlights_section">醒目提示</string>
+    <string name="annotations_bookmarks_section">書籤</string>
+    <string name="annotations_empty">尚無醒目提示或書籤。閱讀時醒目提示文字，即可在此處找到。</string>
+    <string name="annotations_unknown_book">未知書籍</string>
+    <string name="annotations_delete">刪除</string>
+    <string name="annotations_delete_title">要刪除此項目嗎？</string>
+    <string name="annotations_delete_message">此項目將從此裝置上移除，且無法復原。</string>
+    <string name="annotations_cancel">取消</string>
+    <string name="annotations_export">匯出</string>
+    <string name="annotations_exported">筆記已匯出</string>
+    <string name="annotations_export_failed">匯出失敗</string>
+</resources>

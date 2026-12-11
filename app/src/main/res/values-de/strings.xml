@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Material Reader</string>
+    <string name="library_title">Bibliothek</string>
+    <string name="library_open_settings">Einstellungen</string>
+    <string name="library_open_notes">Notizen</string>
+    <string name="library_empty_title">Noch keine Bücher</string>
+    <string name="library_empty_hint">Bücher, die du hinzufügst, erscheinen hier.</string>
+    <string name="search_hint">Titel oder Autor suchen</string>
+    <string name="sort_recent">Zuletzt</string>
+    <string name="sort_title">Titel</string>
+    <string name="sort_author">Autor</string>
+    <string name="sort_progress">Fortschritt</string>
+    <string name="add_book">Buch hinzufügen</string>
+    <string name="import_failed">Datei konnte nicht importiert werden. Versuche ein EPUB- oder TXT-Buch.</string>
+    <string name="library_no_results">Keine Bücher entsprechen deiner Suche</string>
+    <string name="remove_book">Entfernen</string>
+    <string name="remove_book_title">Dieses Buch entfernen?</string>
+    <string name="remove_book_message">Die Buchdatei und dein Lesefortschritt, Lesezeichen und Markierungen dafür werden von diesem Gerät gelöscht.</string>
+    <string name="delete_book">Löschen</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="library_continue_title">Weiterlesen</string>
+    <string name="book_format_txt">TXT</string>
+    <string name="book_format_epub">EPUB</string>
+</resources>

@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Material Reader</string>
+    <string name="library_title">Bibliotheek</string>
+    <string name="library_open_settings">Instellingen</string>
+    <string name="library_open_notes">Notities</string>
+    <string name="library_empty_title">Nog geen boeken</string>
+    <string name="library_empty_hint">Boeken die je toevoegt, verschijnen hier.</string>
+    <string name="search_hint">Zoek op titel of auteur</string>
+    <string name="sort_recent">Recent</string>
+    <string name="sort_title">Titel</string>
+    <string name="sort_author">Auteur</string>
+    <string name="sort_progress">Voortgang</string>
+    <string name="add_book">Boek toevoegen</string>
+    <string name="import_failed">Kan dat bestand niet importeren. Probeer een EPUB- of TXT-boek.</string>
+    <string name="library_no_results">Geen boeken komen overeen met je zoekopdracht</string>
+    <string name="remove_book">Verwijderen</string>
+    <string name="remove_book_title">Dit boek verwijderen?</string>
+    <string name="remove_book_message">Het boekbestand en je leesvoortgang, bladwijzers en markeringen hiervoor worden van dit apparaat verwijderd.</string>
+    <string name="delete_book">Verwijderen</string>
+    <string name="cancel">Annuleren</string>
+    <string name="library_continue_title">Verder lezen</string>
+    <string name="book_format_txt">TXT</string>
+    <string name="book_format_epub">EPUB</string>
+</resources>

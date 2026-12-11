@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">Catatan &amp; sorotan</string>
+    <string name="annotations_back">Kembali</string>
+    <string name="annotations_filter_all">Semua</string>
+    <string name="annotations_filter_highlights">Sorotan</string>
+    <string name="annotations_filter_bookmarks">Penanda</string>
+    <string name="annotations_highlights_section">Sorotan</string>
+    <string name="annotations_bookmarks_section">Penanda</string>
+    <string name="annotations_empty">Belum ada sorotan atau penanda. Sorot teks saat membaca untuk menemukannya di sini.</string>
+    <string name="annotations_unknown_book">Buku tidak dikenal</string>
+    <string name="annotations_delete">Hapus</string>
+    <string name="annotations_delete_title">Hapus item ini?</string>
+    <string name="annotations_delete_message">Ini akan menghapusnya dari perangkat ini. Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="annotations_cancel">Batal</string>
+    <string name="annotations_export">Ekspor</string>
+    <string name="annotations_exported">Catatan diekspor</string>
+    <string name="annotations_export_failed">Ekspor gagal</string>
+</resources>

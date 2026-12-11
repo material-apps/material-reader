@@ -1,0 +1,24 @@
+<resources>
+    <string name="reader_title_fallback">Kitap</string>
+    <string name="reader_back">Geri</string>
+    <string name="reader_loading">Kitap açılıyor…</string>
+    <string name="reader_load_failed">Bu kitap açılamadı. Bozuk veya DRM korumalı olabilir.</string>
+    <string name="reader_empty">Bu kitabın okunabilir metni yok.</string>
+    <string name="reader_contents">İçindekiler</string>
+    <string name="reader_close">Kapat</string>
+    <string name="reader_progress">%1$s · %2$s</string>
+    <string name="reader_brightness">Parlaklık</string>
+    <string name="reader_image_placeholder">Görsel</string>
+    <string name="reader_theme_system">Tema: Sistem</string>
+    <string name="reader_theme_light">Tema: Açık</string>
+    <string name="reader_theme_dark">Tema: Koyu</string>
+    <string name="reader_theme_sepia">Tema: Sepya</string>
+    <string name="reader_theme_black">Tema: Siyah</string>
+    <string name="reader_tts_start">Sesli oku</string>
+    <string name="reader_tts_stop">Durdur</string>
+    <string name="reader_bookmark">Yer işareti</string>
+    <string name="reader_bookmarked">Yer işareti eklendi</string>
+    <string name="reader_highlight_paragraph">Paragrafı vurgula</string>
+    <string name="reader_highlighted">Paragraf vurgulandı</string>
+    <string name="reader_tts_unavailable">Sesli okuma bu cihazda kullanılamıyor</string>
+</resources>

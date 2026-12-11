@@ -1,0 +1,12 @@
+<resources>
+    <string name="audio_title">Livres audio</string>
+    <string name="audio_back">Retour</string>
+    <string name="audio_empty_title">Aucun livre audio chargé</string>
+    <string name="audio_empty_hint">Choisissez un fichier de livre audio MP3 ou M4B sur cet appareil.</string>
+    <string name="audio_choose_file">Choisir un fichier de livre audio</string>
+    <string name="audio_play">Lire</string>
+    <string name="audio_pause">Pause</string>
+    <string name="audio_load_failed">Impossible de lire ce fichier. Il est peut-être endommagé ou dans un format non pris en charge.</string>
+    <string name="audio_position_format">%1$s / %2$s</string>
+    <string name="audio_speed_format">%1$s×</string>
+</resources>

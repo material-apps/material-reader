@@ -1,0 +1,24 @@
+<resources>
+    <string name="reader_title_fallback">पुस्तक</string>
+    <string name="reader_back">वापस</string>
+    <string name="reader_loading">पुस्तक खोली जा रही है…</string>
+    <string name="reader_load_failed">यह पुस्तक खोली नहीं जा सकी। यह क्षतिग्रस्त हो सकती है या DRM द्वारा सुरक्षित हो सकती है।</string>
+    <string name="reader_empty">इसमें कोई पठनीय टेक्स्ट नहीं है।</string>
+    <string name="reader_contents">सामग्री</string>
+    <string name="reader_close">बंद करें</string>
+    <string name="reader_progress">%1$s · %2$s</string>
+    <string name="reader_brightness">चमक</string>
+    <string name="reader_image_placeholder">छवि</string>
+    <string name="reader_theme_system">थीम: सिस्टम</string>
+    <string name="reader_theme_light">थीम: हल्का</string>
+    <string name="reader_theme_dark">थीम: गहरा</string>
+    <string name="reader_theme_sepia">थीम: सेपिया</string>
+    <string name="reader_theme_black">थीम: काला</string>
+    <string name="reader_tts_start">ज़ोर से पढ़ें</string>
+    <string name="reader_tts_stop">रोकें</string>
+    <string name="reader_bookmark">बुकमार्क</string>
+    <string name="reader_bookmarked">बुकमार्क जोड़ा गया</string>
+    <string name="reader_highlight_paragraph">अनुच्छेद हाइलाइट करें</string>
+    <string name="reader_highlighted">अनुच्छेद हाइलाइट किया गया</string>
+    <string name="reader_tts_unavailable">इस डिवाइस पर ज़ोर से पढ़ना उपलब्ध नहीं है</string>
+</resources>

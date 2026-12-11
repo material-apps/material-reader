@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">नोट्स &amp; हाइलाइट</string>
+    <string name="annotations_back">वापस</string>
+    <string name="annotations_filter_all">सभी</string>
+    <string name="annotations_filter_highlights">हाइलाइट</string>
+    <string name="annotations_filter_bookmarks">बुकमार्क</string>
+    <string name="annotations_highlights_section">हाइलाइट</string>
+    <string name="annotations_bookmarks_section">बुकमार्क</string>
+    <string name="annotations_empty">अभी कोई हाइलाइट या बुकमार्क नहीं। यहाँ खोजने के लिए पढ़ते समय टेक्स्ट हाइलाइट करें।</string>
+    <string name="annotations_unknown_book">अज्ञात पुस्तक</string>
+    <string name="annotations_delete">मिटाएँ</string>
+    <string name="annotations_delete_title">यह आइटम मिटाएँ?</string>
+    <string name="annotations_delete_message">इससे यह इस डिवाइस से हट जाएगा। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="annotations_cancel">रद्द करें</string>
+    <string name="annotations_export">निर्यात करें</string>
+    <string name="annotations_exported">नोट्स निर्यात किए गए</string>
+    <string name="annotations_export_failed">निर्यात विफल रहा</string>
+</resources>

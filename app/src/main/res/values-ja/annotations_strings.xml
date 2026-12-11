@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">メモ &amp; ハイライト</string>
+    <string name="annotations_back">戻る</string>
+    <string name="annotations_filter_all">すべて</string>
+    <string name="annotations_filter_highlights">ハイライト</string>
+    <string name="annotations_filter_bookmarks">しおり</string>
+    <string name="annotations_highlights_section">ハイライト</string>
+    <string name="annotations_bookmarks_section">しおり</string>
+    <string name="annotations_empty">ハイライトやしおりはまだありません。読書中にテキストをハイライトすると、ここに表示されます。</string>
+    <string name="annotations_unknown_book">不明な本</string>
+    <string name="annotations_delete">削除</string>
+    <string name="annotations_delete_title">この項目を削除しますか？</string>
+    <string name="annotations_delete_message">この端末から削除されます。元に戻すことはできません。</string>
+    <string name="annotations_cancel">キャンセル</string>
+    <string name="annotations_export">エクスポート</string>
+    <string name="annotations_exported">メモをエクスポートしました</string>
+    <string name="annotations_export_failed">エクスポートに失敗しました</string>
+</resources>

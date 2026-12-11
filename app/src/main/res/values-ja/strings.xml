@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Material Reader</string>
+    <string name="library_title">ライブラリ</string>
+    <string name="library_open_settings">設定</string>
+    <string name="library_open_notes">メモ</string>
+    <string name="library_empty_title">本がまだありません</string>
+    <string name="library_empty_hint">追加した本がここに表示されます。</string>
+    <string name="search_hint">タイトルまたは著者を検索</string>
+    <string name="sort_recent">最近</string>
+    <string name="sort_title">タイトル</string>
+    <string name="sort_author">著者</string>
+    <string name="sort_progress">進行状況</string>
+    <string name="add_book">本を追加</string>
+    <string name="import_failed">そのファイルをインポートできませんでした。EPUBまたはTXTの本をお試しください。</string>
+    <string name="library_no_results">検索に一致する本がありません</string>
+    <string name="remove_book">削除</string>
+    <string name="remove_book_title">この本を削除しますか？</string>
+    <string name="remove_book_message">この本のファイルと、読書の進行状況、しおり、ハイライトはこの端末から削除されます。</string>
+    <string name="delete_book">削除</string>
+    <string name="cancel">キャンセル</string>
+    <string name="library_continue_title">続きを読む</string>
+    <string name="book_format_txt">TXT</string>
+    <string name="book_format_epub">EPUB</string>
+</resources>

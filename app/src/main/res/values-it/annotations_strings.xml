@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">Note &amp; evidenziazioni</string>
+    <string name="annotations_back">Indietro</string>
+    <string name="annotations_filter_all">Tutti</string>
+    <string name="annotations_filter_highlights">Evidenziazioni</string>
+    <string name="annotations_filter_bookmarks">Segnalibri</string>
+    <string name="annotations_highlights_section">Evidenziazioni</string>
+    <string name="annotations_bookmarks_section">Segnalibri</string>
+    <string name="annotations_empty">Nessuna evidenziazione o segnalibro ancora. Evidenzia il testo mentre leggi per trovarlo qui.</string>
+    <string name="annotations_unknown_book">Libro sconosciuto</string>
+    <string name="annotations_delete">Elimina</string>
+    <string name="annotations_delete_title">Eliminare questo elemento?</string>
+    <string name="annotations_delete_message">Verrà rimosso da questo dispositivo. L’operazione non può essere annullata.</string>
+    <string name="annotations_cancel">Annulla</string>
+    <string name="annotations_export">Esporta</string>
+    <string name="annotations_exported">Note esportate</string>
+    <string name="annotations_export_failed">Esportazione non riuscita</string>
+</resources>

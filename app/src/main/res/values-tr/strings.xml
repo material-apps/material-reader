@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Material Reader</string>
+    <string name="library_title">Kitaplık</string>
+    <string name="library_open_settings">Ayarlar</string>
+    <string name="library_open_notes">Notlar</string>
+    <string name="library_empty_title">Henüz kitap yok</string>
+    <string name="library_empty_hint">Eklediğiniz kitaplar burada görünecek.</string>
+    <string name="search_hint">Başlık veya yazara göre ara</string>
+    <string name="sort_recent">En son</string>
+    <string name="sort_title">Başlık</string>
+    <string name="sort_author">Yazar</string>
+    <string name="sort_progress">İlerleme</string>
+    <string name="add_book">Kitap ekle</string>
+    <string name="import_failed">Bu dosya içe aktarılamadı. Bir EPUB veya TXT kitabı deneyin.</string>
+    <string name="library_no_results">Aramanızla eşleşen kitap yok</string>
+    <string name="remove_book">Kaldır</string>
+    <string name="remove_book_title">Bu kitap kaldırılsın mı?</string>
+    <string name="remove_book_message">Kitabın dosyası ve bu kitap için okuma ilerlemeniz, yer işaretleriniz ve vurgulamalarınız bu cihazdan silinecek.</string>
+    <string name="delete_book">Sil</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="library_continue_title">Okumaya devam et</string>
+    <string name="book_format_txt">TXT</string>
+    <string name="book_format_epub">EPUB</string>
+</resources>

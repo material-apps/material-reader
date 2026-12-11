@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">Notizen &amp; Markierungen</string>
+    <string name="annotations_back">Zurück</string>
+    <string name="annotations_filter_all">Alle</string>
+    <string name="annotations_filter_highlights">Markierungen</string>
+    <string name="annotations_filter_bookmarks">Lesezeichen</string>
+    <string name="annotations_highlights_section">Markierungen</string>
+    <string name="annotations_bookmarks_section">Lesezeichen</string>
+    <string name="annotations_empty">Noch keine Markierungen oder Lesezeichen. Markiere Text beim Lesen, um ihn hier zu finden.</string>
+    <string name="annotations_unknown_book">Unbekanntes Buch</string>
+    <string name="annotations_delete">Löschen</string>
+    <string name="annotations_delete_title">Dieses Element löschen?</string>
+    <string name="annotations_delete_message">Dadurch wird es von diesem Gerät entfernt. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="annotations_cancel">Abbrechen</string>
+    <string name="annotations_export">Exportieren</string>
+    <string name="annotations_exported">Notizen exportiert</string>
+    <string name="annotations_export_failed">Export fehlgeschlagen</string>
+</resources>

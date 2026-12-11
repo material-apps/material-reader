@@ -1,0 +1,12 @@
+<resources>
+    <string name="audio_title">Buku audio</string>
+    <string name="audio_back">Kembali</string>
+    <string name="audio_empty_title">Belum ada buku audio yang dimuat</string>
+    <string name="audio_empty_hint">Pilih file buku audio MP3 atau M4B dari perangkat ini.</string>
+    <string name="audio_choose_file">Pilih file buku audio</string>
+    <string name="audio_play">Putar</string>
+    <string name="audio_pause">Jeda</string>
+    <string name="audio_load_failed">Tidak dapat memutar file tersebut. File mungkin rusak atau dalam format yang tidak didukung.</string>
+    <string name="audio_position_format">%1$s / %2$s</string>
+    <string name="audio_speed_format">%1$s×</string>
+</resources>

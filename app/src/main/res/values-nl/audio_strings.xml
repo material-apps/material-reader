@@ -1,0 +1,12 @@
+<resources>
+    <string name="audio_title">Audioboeken</string>
+    <string name="audio_back">Terug</string>
+    <string name="audio_empty_title">Geen audioboek geladen</string>
+    <string name="audio_empty_hint">Kies een MP3- of M4B-audioboekbestand van dit apparaat.</string>
+    <string name="audio_choose_file">Audioboekbestand kiezen</string>
+    <string name="audio_play">Afspelen</string>
+    <string name="audio_pause">Pauzeren</string>
+    <string name="audio_load_failed">Kan dat bestand niet afspelen. Het kan beschadigd of in een niet-ondersteund formaat zijn.</string>
+    <string name="audio_position_format">%1$s / %2$s</string>
+    <string name="audio_speed_format">%1$s×</string>
+</resources>

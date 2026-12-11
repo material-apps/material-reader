@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">笔记与高亮</string>
+    <string name="annotations_back">返回</string>
+    <string name="annotations_filter_all">全部</string>
+    <string name="annotations_filter_highlights">高亮</string>
+    <string name="annotations_filter_bookmarks">书签</string>
+    <string name="annotations_highlights_section">高亮</string>
+    <string name="annotations_bookmarks_section">书签</string>
+    <string name="annotations_empty">还没有高亮或书签。阅读时高亮文本，即可在此处找到。</string>
+    <string name="annotations_unknown_book">未知书籍</string>
+    <string name="annotations_delete">删除</string>
+    <string name="annotations_delete_title">要删除此项吗？</string>
+    <string name="annotations_delete_message">此项将从此设备上移除，且无法撤销。</string>
+    <string name="annotations_cancel">取消</string>
+    <string name="annotations_export">导出</string>
+    <string name="annotations_exported">笔记已导出</string>
+    <string name="annotations_export_failed">导出失败</string>
+</resources>

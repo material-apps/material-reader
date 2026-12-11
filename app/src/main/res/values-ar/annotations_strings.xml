@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">الملاحظات &amp; التظليلات</string>
+    <string name="annotations_back">رجوع</string>
+    <string name="annotations_filter_all">الكل</string>
+    <string name="annotations_filter_highlights">التظليلات</string>
+    <string name="annotations_filter_bookmarks">الإشارات المرجعية</string>
+    <string name="annotations_highlights_section">التظليلات</string>
+    <string name="annotations_bookmarks_section">الإشارات المرجعية</string>
+    <string name="annotations_empty">لا توجد تظليلات أو إشارات مرجعية بعد. ظلّل نصًا أثناء القراءة للعثور عليه هنا.</string>
+    <string name="annotations_unknown_book">كتاب غير معروف</string>
+    <string name="annotations_delete">حذف</string>
+    <string name="annotations_delete_title">حذف هذا العنصر؟</string>
+    <string name="annotations_delete_message">سيؤدي هذا إلى إزالته من هذا الجهاز. لا يمكن التراجع عن هذا.</string>
+    <string name="annotations_cancel">إلغاء</string>
+    <string name="annotations_export">تصدير</string>
+    <string name="annotations_exported">تم تصدير الملاحظات</string>
+    <string name="annotations_export_failed">فشل التصدير</string>
+</resources>

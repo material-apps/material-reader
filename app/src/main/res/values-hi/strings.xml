@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Material Reader</string>
+    <string name="library_title">पुस्तकालय</string>
+    <string name="library_open_settings">सेटिंग्स</string>
+    <string name="library_open_notes">नोट्स</string>
+    <string name="library_empty_title">अभी कोई पुस्तक नहीं</string>
+    <string name="library_empty_hint">आपके द्वारा जोड़ी गई पुस्तकें यहाँ दिखाई देंगी।</string>
+    <string name="search_hint">शीर्षक या लेखक खोजें</string>
+    <string name="sort_recent">हालिया</string>
+    <string name="sort_title">शीर्षक</string>
+    <string name="sort_author">लेखक</string>
+    <string name="sort_progress">प्रगति</string>
+    <string name="add_book">पुस्तक जोड़ें</string>
+    <string name="import_failed">उस फ़ाइल को आयात नहीं किया जा सका। EPUB या TXT पुस्तक आज़माएँ।</string>
+    <string name="library_no_results">आपकी खोज से कोई पुस्तक मेल नहीं खाती</string>
+    <string name="remove_book">हटाएँ</string>
+    <string name="remove_book_title">यह पुस्तक हटाएँ?</string>
+    <string name="remove_book_message">इस पुस्तक की फ़ाइल और आपकी पढ़ने की प्रगति, बुकमार्क और हाइलाइट इस डिवाइस से हटा दिए जाएँगे।</string>
+    <string name="delete_book">मिटाएँ</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="library_continue_title">पढ़ना जारी रखें</string>
+    <string name="book_format_txt">TXT</string>
+    <string name="book_format_epub">EPUB</string>
+</resources>

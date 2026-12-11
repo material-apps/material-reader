@@ -1,0 +1,24 @@
+<resources>
+    <string name="reader_title_fallback">Libro</string>
+    <string name="reader_back">Atrás</string>
+    <string name="reader_loading">Abriendo libro…</string>
+    <string name="reader_load_failed">No se pudo abrir este libro. Puede estar dañado o protegido con DRM.</string>
+    <string name="reader_empty">Este libro no tiene texto legible.</string>
+    <string name="reader_contents">Contenido</string>
+    <string name="reader_close">Cerrar</string>
+    <string name="reader_progress">%1$s · %2$s</string>
+    <string name="reader_brightness">Brillo</string>
+    <string name="reader_image_placeholder">Imagen</string>
+    <string name="reader_theme_system">Tema: Sistema</string>
+    <string name="reader_theme_light">Tema: Claro</string>
+    <string name="reader_theme_dark">Tema: Oscuro</string>
+    <string name="reader_theme_sepia">Tema: Sepia</string>
+    <string name="reader_theme_black">Tema: Negro</string>
+    <string name="reader_tts_start">Leer en voz alta</string>
+    <string name="reader_tts_stop">Detener</string>
+    <string name="reader_bookmark">Marcador</string>
+    <string name="reader_bookmarked">Marcador añadido</string>
+    <string name="reader_highlight_paragraph">Resaltar párrafo</string>
+    <string name="reader_highlighted">Párrafo resaltado</string>
+    <string name="reader_tts_unavailable">Leer en voz alta no está disponible en este dispositivo</string>
+</resources>

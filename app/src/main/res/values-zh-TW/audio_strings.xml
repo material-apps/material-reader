@@ -1,0 +1,12 @@
+<resources>
+    <string name="audio_title">有聲書</string>
+    <string name="audio_back">返回</string>
+    <string name="audio_empty_title">未載入有聲書</string>
+    <string name="audio_empty_hint">從此裝置選擇 MP3 或 M4B 有聲書檔案。</string>
+    <string name="audio_choose_file">選擇有聲書檔案</string>
+    <string name="audio_play">播放</string>
+    <string name="audio_pause">暫停</string>
+    <string name="audio_load_failed">無法播放該檔案。它可能已損壞或格式不支援。</string>
+    <string name="audio_position_format">%1$s / %2$s</string>
+    <string name="audio_speed_format">%1$s×</string>
+</resources>

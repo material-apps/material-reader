@@ -1,0 +1,12 @@
+<resources>
+    <string name="audio_title">ऑडियोबुक</string>
+    <string name="audio_back">वापस</string>
+    <string name="audio_empty_title">कोई ऑडियोबुक लोड नहीं</string>
+    <string name="audio_empty_hint">इस डिवाइस से MP3 या M4B ऑडियोबुक फ़ाइल चुनें।</string>
+    <string name="audio_choose_file">ऑडियोबुक फ़ाइल चुनें</string>
+    <string name="audio_play">चलाएँ</string>
+    <string name="audio_pause">रोकें</string>
+    <string name="audio_load_failed">उस फ़ाइल को चलाया नहीं जा सका। यह क्षतिग्रस्त हो सकती है या असमर्थित प्रारूप में हो सकती है।</string>
+    <string name="audio_position_format">%1$s / %2$s</string>
+    <string name="audio_speed_format">%1$s×</string>
+</resources>

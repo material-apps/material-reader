@@ -1,0 +1,12 @@
+<resources>
+    <string name="audio_title">Audiolibros</string>
+    <string name="audio_back">Atrás</string>
+    <string name="audio_empty_title">Ningún audiolibro cargado</string>
+    <string name="audio_empty_hint">Elige un archivo de audiolibro MP3 o M4B de este dispositivo.</string>
+    <string name="audio_choose_file">Elegir archivo de audiolibro</string>
+    <string name="audio_play">Reproducir</string>
+    <string name="audio_pause">Pausar</string>
+    <string name="audio_load_failed">No se pudo reproducir ese archivo. Puede estar dañado o tener un formato no compatible.</string>
+    <string name="audio_position_format">%1$s / %2$s</string>
+    <string name="audio_speed_format">%1$s×</string>
+</resources>

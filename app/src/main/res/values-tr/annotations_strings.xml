@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">Notlar &amp; vurgulamalar</string>
+    <string name="annotations_back">Geri</string>
+    <string name="annotations_filter_all">Tümü</string>
+    <string name="annotations_filter_highlights">Vurgulamalar</string>
+    <string name="annotations_filter_bookmarks">Yer işaretleri</string>
+    <string name="annotations_highlights_section">Vurgulamalar</string>
+    <string name="annotations_bookmarks_section">Yer işaretleri</string>
+    <string name="annotations_empty">Henüz vurgulama veya yer işareti yok. Okurken metni vurgulayarak burada bulabilirsiniz.</string>
+    <string name="annotations_unknown_book">Bilinmeyen kitap</string>
+    <string name="annotations_delete">Sil</string>
+    <string name="annotations_delete_title">Bu öğe silinsin mi?</string>
+    <string name="annotations_delete_message">Bu, bu cihazdan kaldırılacak. Bu işlem geri alınamaz.</string>
+    <string name="annotations_cancel">Vazgeç</string>
+    <string name="annotations_export">Dışa aktar</string>
+    <string name="annotations_exported">Notlar dışa aktarıldı</string>
+    <string name="annotations_export_failed">Dışa aktarma başarısız oldu</string>
+</resources>

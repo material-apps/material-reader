@@ -1,0 +1,12 @@
+<resources>
+    <string name="audio_title">Hörbücher</string>
+    <string name="audio_back">Zurück</string>
+    <string name="audio_empty_title">Kein Hörbuch geladen</string>
+    <string name="audio_empty_hint">Wähle eine MP3- oder M4B-Hörbuchdatei von diesem Gerät.</string>
+    <string name="audio_choose_file">Hörbuchdatei auswählen</string>
+    <string name="audio_play">Abspielen</string>
+    <string name="audio_pause">Pause</string>
+    <string name="audio_load_failed">Diese Datei konnte nicht abgespielt werden. Sie ist möglicherweise beschädigt oder hat ein nicht unterstütztes Format.</string>
+    <string name="audio_position_format">%1$s / %2$s</string>
+    <string name="audio_speed_format">%1$s×</string>
+</resources>

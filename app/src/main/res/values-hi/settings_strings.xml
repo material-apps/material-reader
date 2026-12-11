@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">सेटिंग्स</string>
+    <string name="settings_back">वापस</string>
+    <string name="settings_reader_section">पढ़ना</string>
+    <string name="settings_theme_label">थीम</string>
+    <string name="settings_theme_system">सिस्टम</string>
+    <string name="settings_theme_light">हल्का</string>
+    <string name="settings_theme_dark">गहरा</string>
+    <string name="settings_theme_sepia">सेपिया</string>
+    <string name="settings_theme_black">काला</string>
+    <string name="settings_font_scale_label">फ़ॉन्ट का आकार</string>
+    <string name="settings_line_height_label">लाइन स्पेसिंग</string>
+    <string name="settings_tts_section">ज़ोर से पढ़ें</string>
+    <string name="settings_tts_rate_label">आवाज़ की गति</string>
+    <string name="settings_tts_pitch_label">आवाज़ की पिच</string>
+    <string name="settings_about_section">जानकारी</string>
+    <string name="settings_version_format">संस्करण %1$s</string>
+    <string name="settings_licenses">मुक्त-स्रोत लाइसेंस</string>
+    <string name="settings_licenses_title">मुक्त-स्रोत लाइसेंस</string>
+    <string name="settings_licenses_body">Material Reader मुक्त-स्रोत सॉफ़्टवेयर से बनाया गया है:\n\nAndroidX &amp; Jetpack Compose — Apache लाइसेंस 2.0\nMaterial Components — Apache लाइसेंस 2.0\nMaterial Color Utilities — Apache लाइसेंस 2.0\njsoup HTML पार्सर — MIT लाइसेंस\nRoboto Flex फ़ॉन्ट — SIL Open Font License 1.1</string>
+    <string name="settings_done">हो गया</string>
+    <string name="settings_about_text">Material Reader फ़ोन-प्रथम रूप से डिज़ाइन किया गया है; बड़ी स्क्रीन के लिए लेआउट अभी अनुकूलित नहीं हैं। आपकी पुस्तकें इसी डिवाइस पर रहती हैं — कोई खाते, विज्ञापन या ट्रैकिंग नहीं।</string>
+    <string name="settings_backup_section">बैकअप</string>
+    <string name="settings_export_backup">बैकअप निर्यात करें</string>
+    <string name="settings_import_backup">बैकअप आयात करें</string>
+    <string name="settings_backup_exported">बैकअप निर्यात किया गया</string>
+    <string name="settings_backup_failed">बैकअप विफल रहा</string>
+    <string name="settings_restore_confirm_title">बैकअप पुनर्स्थापित करें?</string>
+    <string name="settings_restore_confirm_message">आपकी वर्तमान लाइब्रेरी, पढ़ने की प्रगति और सेटिंग्स इस बैकअप की सामग्री से बदल दी जाएँगी।</string>
+    <string name="settings_restore">पुनर्स्थापित करें</string>
+    <string name="settings_cancel">रद्द करें</string>
+    <string name="settings_restored">बैकअप पुनर्स्थापित किया गया</string>
+</resources>

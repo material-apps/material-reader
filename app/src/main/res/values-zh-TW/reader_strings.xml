@@ -1,0 +1,24 @@
+<resources>
+    <string name="reader_title_fallback">書籍</string>
+    <string name="reader_back">返回</string>
+    <string name="reader_loading">正在開啟書籍…</string>
+    <string name="reader_load_failed">無法開啟這本書。它可能已損壞或受 DRM 保護。</string>
+    <string name="reader_empty">這本書沒有可閱讀的內容。</string>
+    <string name="reader_contents">目錄</string>
+    <string name="reader_close">關閉</string>
+    <string name="reader_progress">%1$s · %2$s</string>
+    <string name="reader_brightness">亮度</string>
+    <string name="reader_image_placeholder">圖片</string>
+    <string name="reader_theme_system">主題：系統</string>
+    <string name="reader_theme_light">主題：淺色</string>
+    <string name="reader_theme_dark">主題：深色</string>
+    <string name="reader_theme_sepia">主題：棕褐色</string>
+    <string name="reader_theme_black">主題：黑色</string>
+    <string name="reader_tts_start">朗讀</string>
+    <string name="reader_tts_stop">停止</string>
+    <string name="reader_bookmark">書籤</string>
+    <string name="reader_bookmarked">已新增書籤</string>
+    <string name="reader_highlight_paragraph">醒目提示段落</string>
+    <string name="reader_highlighted">已醒目提示段落</string>
+    <string name="reader_tts_unavailable">此裝置不支援朗讀</string>
+</resources>

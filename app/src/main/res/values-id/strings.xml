@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Material Reader</string>
+    <string name="library_title">Perpustakaan</string>
+    <string name="library_open_settings">Pengaturan</string>
+    <string name="library_open_notes">Catatan</string>
+    <string name="library_empty_title">Belum ada buku</string>
+    <string name="library_empty_hint">Buku yang Anda tambahkan akan muncul di sini.</string>
+    <string name="search_hint">Cari judul atau penulis</string>
+    <string name="sort_recent">Terbaru</string>
+    <string name="sort_title">Judul</string>
+    <string name="sort_author">Penulis</string>
+    <string name="sort_progress">Kemajuan</string>
+    <string name="add_book">Tambah buku</string>
+    <string name="import_failed">Tidak dapat mengimpor file tersebut. Coba buku EPUB atau TXT.</string>
+    <string name="library_no_results">Tidak ada buku yang cocok dengan pencarian Anda</string>
+    <string name="remove_book">Hapus</string>
+    <string name="remove_book_title">Hapus buku ini?</string>
+    <string name="remove_book_message">File buku serta kemajuan membaca, penanda, dan sorotan untuk buku ini akan dihapus dari perangkat ini.</string>
+    <string name="delete_book">Hapus</string>
+    <string name="cancel">Batal</string>
+    <string name="library_continue_title">Lanjutkan membaca</string>
+    <string name="book_format_txt">TXT</string>
+    <string name="book_format_epub">EPUB</string>
+</resources>

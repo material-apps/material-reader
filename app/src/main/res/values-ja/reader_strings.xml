@@ -1,0 +1,24 @@
+<resources>
+    <string name="reader_title_fallback">本</string>
+    <string name="reader_back">戻る</string>
+    <string name="reader_loading">本を開いています…</string>
+    <string name="reader_load_failed">この本を開けませんでした。破損しているか、DRMで保護されている可能性があります。</string>
+    <string name="reader_empty">この本には読み取れるテキストがありません。</string>
+    <string name="reader_contents">目次</string>
+    <string name="reader_close">閉じる</string>
+    <string name="reader_progress">%1$s · %2$s</string>
+    <string name="reader_brightness">明るさ</string>
+    <string name="reader_image_placeholder">画像</string>
+    <string name="reader_theme_system">テーマ: システム</string>
+    <string name="reader_theme_light">テーマ: ライト</string>
+    <string name="reader_theme_dark">テーマ: ダーク</string>
+    <string name="reader_theme_sepia">テーマ: セピア</string>
+    <string name="reader_theme_black">テーマ: ブラック</string>
+    <string name="reader_tts_start">読み上げ</string>
+    <string name="reader_tts_stop">停止</string>
+    <string name="reader_bookmark">しおり</string>
+    <string name="reader_bookmarked">しおりを追加しました</string>
+    <string name="reader_highlight_paragraph">段落をハイライト</string>
+    <string name="reader_highlighted">段落をハイライトしました</string>
+    <string name="reader_tts_unavailable">読み上げはこの端末では利用できません</string>
+</resources>

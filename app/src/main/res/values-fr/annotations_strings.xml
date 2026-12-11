@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">Notes &amp; surlignages</string>
+    <string name="annotations_back">Retour</string>
+    <string name="annotations_filter_all">Tout</string>
+    <string name="annotations_filter_highlights">Surlignages</string>
+    <string name="annotations_filter_bookmarks">Marque-pages</string>
+    <string name="annotations_highlights_section">Surlignages</string>
+    <string name="annotations_bookmarks_section">Marque-pages</string>
+    <string name="annotations_empty">Aucun surlignage ni marque-page pour l’instant. Surlignez du texte pendant la lecture pour le retrouver ici.</string>
+    <string name="annotations_unknown_book">Livre inconnu</string>
+    <string name="annotations_delete">Supprimer</string>
+    <string name="annotations_delete_title">Supprimer cet élément ?</string>
+    <string name="annotations_delete_message">L’élément sera supprimé de cet appareil. Cette action est irréversible.</string>
+    <string name="annotations_cancel">Annuler</string>
+    <string name="annotations_export">Exporter</string>
+    <string name="annotations_exported">Notes exportées</string>
+    <string name="annotations_export_failed">Échec de l’exportation</string>
+</resources>

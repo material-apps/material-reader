@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Material Reader</string>
+    <string name="library_title">书库</string>
+    <string name="library_open_settings">设置</string>
+    <string name="library_open_notes">笔记</string>
+    <string name="library_empty_title">还没有书籍</string>
+    <string name="library_empty_hint">您添加的书籍将显示在这里。</string>
+    <string name="search_hint">搜索标题或作者</string>
+    <string name="sort_recent">最近</string>
+    <string name="sort_title">标题</string>
+    <string name="sort_author">作者</string>
+    <string name="sort_progress">进度</string>
+    <string name="add_book">添加书籍</string>
+    <string name="import_failed">无法导入该文件。请尝试 EPUB 或 TXT 书籍。</string>
+    <string name="library_no_results">没有符合搜索条件的书籍</string>
+    <string name="remove_book">移除</string>
+    <string name="remove_book_title">要移除这本书吗？</string>
+    <string name="remove_book_message">该书籍文件以及您在这本书中的阅读进度、书签和高亮都将从此设备上删除。</string>
+    <string name="delete_book">删除</string>
+    <string name="cancel">取消</string>
+    <string name="library_continue_title">继续阅读</string>
+    <string name="book_format_txt">TXT</string>
+    <string name="book_format_epub">EPUB</string>
+</resources>

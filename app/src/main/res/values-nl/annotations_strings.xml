@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">Notities &amp; markeringen</string>
+    <string name="annotations_back">Terug</string>
+    <string name="annotations_filter_all">Alles</string>
+    <string name="annotations_filter_highlights">Markeringen</string>
+    <string name="annotations_filter_bookmarks">Bladwijzers</string>
+    <string name="annotations_highlights_section">Markeringen</string>
+    <string name="annotations_bookmarks_section">Bladwijzers</string>
+    <string name="annotations_empty">Nog geen markeringen of bladwijzers. Markeer tekst tijdens het lezen om deze hier terug te vinden.</string>
+    <string name="annotations_unknown_book">Onbekend boek</string>
+    <string name="annotations_delete">Verwijderen</string>
+    <string name="annotations_delete_title">Dit item verwijderen?</string>
+    <string name="annotations_delete_message">Dit wordt van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="annotations_cancel">Annuleren</string>
+    <string name="annotations_export">Exporteren</string>
+    <string name="annotations_exported">Notities geëxporteerd</string>
+    <string name="annotations_export_failed">Exporteren mislukt</string>
+</resources>

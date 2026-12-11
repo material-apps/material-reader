@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">Notas &amp; destaques</string>
+    <string name="annotations_back">Voltar</string>
+    <string name="annotations_filter_all">Tudo</string>
+    <string name="annotations_filter_highlights">Destaques</string>
+    <string name="annotations_filter_bookmarks">Marcadores</string>
+    <string name="annotations_highlights_section">Destaques</string>
+    <string name="annotations_bookmarks_section">Marcadores</string>
+    <string name="annotations_empty">Ainda não há destaques nem marcadores. Destaque texto durante a leitura para encontrá-lo aqui.</string>
+    <string name="annotations_unknown_book">Livro desconhecido</string>
+    <string name="annotations_delete">Excluir</string>
+    <string name="annotations_delete_title">Excluir este item?</string>
+    <string name="annotations_delete_message">Isto será removido deste dispositivo. Esta ação não pode ser desfeita.</string>
+    <string name="annotations_cancel">Cancelar</string>
+    <string name="annotations_export">Exportar</string>
+    <string name="annotations_exported">Notas exportadas</string>
+    <string name="annotations_export_failed">Falha na exportação</string>
+</resources>

@@ -1,0 +1,24 @@
+<resources>
+    <string name="reader_title_fallback">كتاب</string>
+    <string name="reader_back">رجوع</string>
+    <string name="reader_loading">جارٍ فتح الكتاب…</string>
+    <string name="reader_load_failed">تعذّر فتح هذا الكتاب. قد يكون تالفًا أو محميًا بنظام DRM.</string>
+    <string name="reader_empty">لا يحتوي هذا الكتاب على نص قابل للقراءة.</string>
+    <string name="reader_contents">المحتويات</string>
+    <string name="reader_close">إغلاق</string>
+    <string name="reader_progress">%1$s · %2$s</string>
+    <string name="reader_brightness">السطوع</string>
+    <string name="reader_image_placeholder">صورة</string>
+    <string name="reader_theme_system">المظهر: النظام</string>
+    <string name="reader_theme_light">المظهر: فاتح</string>
+    <string name="reader_theme_dark">المظهر: داكن</string>
+    <string name="reader_theme_sepia">المظهر: سيبيا</string>
+    <string name="reader_theme_black">المظهر: أسود</string>
+    <string name="reader_tts_start">القراءة بصوت عالٍ</string>
+    <string name="reader_tts_stop">إيقاف</string>
+    <string name="reader_bookmark">إشارة مرجعية</string>
+    <string name="reader_bookmarked">تمت إضافة إشارة مرجعية</string>
+    <string name="reader_highlight_paragraph">تظليل الفقرة</string>
+    <string name="reader_highlighted">تم تظليل الفقرة</string>
+    <string name="reader_tts_unavailable">القراءة بصوت عالٍ غير متاحة على هذا الجهاز</string>
+</resources>

@@ -1,0 +1,12 @@
+<resources>
+    <string name="audio_title">オーディオブック</string>
+    <string name="audio_back">戻る</string>
+    <string name="audio_empty_title">オーディオブックが読み込まれていません</string>
+    <string name="audio_empty_hint">この端末からMP3またはM4Bのオーディオブックファイルを選択してください。</string>
+    <string name="audio_choose_file">オーディオブックファイルを選択</string>
+    <string name="audio_play">再生</string>
+    <string name="audio_pause">一時停止</string>
+    <string name="audio_load_failed">そのファイルを再生できませんでした。破損しているか、サポートされていない形式の可能性があります。</string>
+    <string name="audio_position_format">%1$s / %2$s</string>
+    <string name="audio_speed_format">%1$s×</string>
+</resources>

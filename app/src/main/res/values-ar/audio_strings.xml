@@ -1,0 +1,12 @@
+<resources>
+    <string name="audio_title">الكتب الصوتية</string>
+    <string name="audio_back">رجوع</string>
+    <string name="audio_empty_title">لم يتم تحميل كتاب صوتي</string>
+    <string name="audio_empty_hint">اختر ملف كتاب صوتي بصيغة MP3 أو M4B من هذا الجهاز.</string>
+    <string name="audio_choose_file">اختيار ملف كتاب صوتي</string>
+    <string name="audio_play">تشغيل</string>
+    <string name="audio_pause">إيقاف مؤقت</string>
+    <string name="audio_load_failed">تعذّر تشغيل هذا الملف. قد يكون تالفًا أو بتنسيق غير مدعوم.</string>
+    <string name="audio_position_format">%1$s / %2$s</string>
+    <string name="audio_speed_format">%1$s×</string>
+</resources>

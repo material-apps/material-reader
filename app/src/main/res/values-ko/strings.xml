@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">Material Reader</string>
+    <string name="library_title">라이브러리</string>
+    <string name="library_open_settings">설정</string>
+    <string name="library_open_notes">메모</string>
+    <string name="library_empty_title">아직 책이 없습니다</string>
+    <string name="library_empty_hint">추가한 책이 여기에 표시됩니다.</string>
+    <string name="search_hint">제목 또는 저자 검색</string>
+    <string name="sort_recent">최근</string>
+    <string name="sort_title">제목</string>
+    <string name="sort_author">저자</string>
+    <string name="sort_progress">진행 상황</string>
+    <string name="add_book">책 추가</string>
+    <string name="import_failed">해당 파일을 가져올 수 없습니다. EPUB 또는 TXT 책을 시도해 보세요.</string>
+    <string name="library_no_results">검색 결과와 일치하는 책이 없습니다</string>
+    <string name="remove_book">제거</string>
+    <string name="remove_book_title">이 책을 제거할까요?</string>
+    <string name="remove_book_message">이 책의 파일과 읽은 진행 상황, 북마크 및 하이라이트가 이 기기에서 삭제됩니다.</string>
+    <string name="delete_book">삭제</string>
+    <string name="cancel">취소</string>
+    <string name="library_continue_title">계속 읽기</string>
+    <string name="book_format_txt">TXT</string>
+    <string name="book_format_epub">EPUB</string>
+</resources>

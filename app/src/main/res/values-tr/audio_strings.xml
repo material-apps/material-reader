@@ -1,0 +1,12 @@
+<resources>
+    <string name="audio_title">Sesli kitaplar</string>
+    <string name="audio_back">Geri</string>
+    <string name="audio_empty_title">Yüklenmiş sesli kitap yok</string>
+    <string name="audio_empty_hint">Bu cihazdan bir MP3 veya M4B sesli kitap dosyası seçin.</string>
+    <string name="audio_choose_file">Sesli kitap dosyası seç</string>
+    <string name="audio_play">Oynat</string>
+    <string name="audio_pause">Duraklat</string>
+    <string name="audio_load_failed">Bu dosya oynatılamadı. Bozuk veya desteklenmeyen bir biçimde olabilir.</string>
+    <string name="audio_position_format">%1$s / %2$s</string>
+    <string name="audio_speed_format">%1$s×</string>
+</resources>
