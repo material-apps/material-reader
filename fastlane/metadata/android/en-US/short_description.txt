@@ -1,0 +1,1 @@
+Offline EPUB & TXT reader with highlights, notes and read-aloud.

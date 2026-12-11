@@ -1,0 +1,12 @@
+<resources>
+    <string name="audio_title">Audiobooks</string>
+    <string name="audio_back">Back</string>
+    <string name="audio_empty_title">No audiobook loaded</string>
+    <string name="audio_empty_hint">Choose an MP3 or M4B audiobook file from this device.</string>
+    <string name="audio_choose_file">Choose audiobook file</string>
+    <string name="audio_play">Play</string>
+    <string name="audio_pause">Pause</string>
+    <string name="audio_load_failed">Could not play that file. It may be damaged or in an unsupported format.</string>
+    <string name="audio_position_format">%1$s / %2$s</string>
+    <string name="audio_speed_format">%1$s×</string>
+</resources>

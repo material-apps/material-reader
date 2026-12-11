@@ -1,0 +1,15 @@
+Material Reader is an offline book reader for Android, built with Material 3 Expressive.
+
+Import EPUB and TXT books from your device using the system file picker, then find them again in your library. Search, sort, and use Continue reading to return to where you left off.
+
+Open a book in the scroll reader, follow the table of contents, and adjust the theme, font, and brightness to suit the light around you. Keep your place with bookmarks, and save passages as highlights with your own notes. The notes hub brings bookmarks, highlights, and notes together in one place, ready to export when you need a copy.
+
+Listen instead of reading with read aloud, using built-in offline voices with sentence highlighting. The audiobook player supports MP3 and M4B files.
+
+Back up your library, progress, bookmarks, highlights, and notes to a ZIP file, and restore it on this device whenever you need to start again.
+
+Material Reader is phone-first: large-screen layouts are not yet optimized.
+
+Your books stay on your device. There are no accounts, ads, analytics, trackers, or permissions, and nothing is downloaded in the background.
+
+Material Reader is open source under the GPL-3.0 license and is currently in development.

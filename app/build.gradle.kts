@@ -105,4 +105,5 @@ dependencies {
     implementation("androidx.compose.material3:material3")
     // Official Material Color Utilities Kotlin port (HCT / SchemeTonalSpot).
     implementation("com.materialkolor:material-color-utilities:2.1.1")
+    implementation("org.jsoup:jsoup:1.18.3")
 }

@@ -1,0 +1,6 @@
+Initial development release.
+
+- Import EPUB and TXT books from your device
+- Reading library with progress, bookmarks, highlights and notes
+- Read aloud and audiobook playback
+- Local backup and restore

@@ -1,0 +1,18 @@
+<resources>
+    <string name="annotations_title">Notes &amp; highlights</string>
+    <string name="annotations_back">Back</string>
+    <string name="annotations_filter_all">All</string>
+    <string name="annotations_filter_highlights">Highlights</string>
+    <string name="annotations_filter_bookmarks">Bookmarks</string>
+    <string name="annotations_highlights_section">Highlights</string>
+    <string name="annotations_bookmarks_section">Bookmarks</string>
+    <string name="annotations_empty">No highlights or bookmarks yet. Highlight text while reading to find it here.</string>
+    <string name="annotations_unknown_book">Unknown book</string>
+    <string name="annotations_delete">Delete</string>
+    <string name="annotations_delete_title">Delete this item?</string>
+    <string name="annotations_delete_message">This will remove it from this device. This cannot be undone.</string>
+    <string name="annotations_cancel">Cancel</string>
+    <string name="annotations_export">Export</string>
+    <string name="annotations_exported">Notes exported</string>
+    <string name="annotations_export_failed">Export failed</string>
+</resources>

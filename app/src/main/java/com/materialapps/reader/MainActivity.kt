@@ -3,28 +3,31 @@ package com.materialapps.reader
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.materialapps.reader.ui.AudiobookScreen
+import com.materialapps.reader.ui.LibraryScreen
+import com.materialapps.reader.ui.NotesHubScreen
+import com.materialapps.reader.ui.ReaderScreen
+import com.materialapps.reader.ui.SettingsScreen
+
+private sealed interface Destination {
+    data object Library : Destination
+    data object Settings : Destination
+    data object Notes : Destination
+    data object Audiobooks : Destination
+    data class Reading(val bookId: String) : Destination
+}
 
 class MainActivity : ComponentActivity() {
 
@@ -48,41 +51,23 @@ class MainActivity : ComponentActivity() {
             }
             ReaderTheme(darkTheme = dark) {
                 PreloadReaderFont()
-                LibraryPlaceholder()
+                var destination by remember { mutableStateOf<Destination>(Destination.Library) }
+                BackHandler(enabled = destination != Destination.Library) {
+                    destination = Destination.Library
+                }
+                Surface(
+                    color = readerPageColor(),
+                    modifier = Modifier.fillMaxSize(),
+                ) {
+                    when (val dest = destination) {
+                        Destination.Library -> LibraryScreen(onOpenBook = { destination = Destination.Reading(it.id) }, onOpenSettings = { destination = Destination.Settings }, onOpenNotes = { destination = Destination.Notes }, onOpenAudiobooks = { destination = Destination.Audiobooks })
+                        Destination.Settings -> SettingsScreen(onBack = { destination = Destination.Library })
+                        Destination.Notes -> NotesHubScreen(onOpenBook = { destination = Destination.Reading(it.id) }, onBack = { destination = Destination.Library })
+                        Destination.Audiobooks -> AudiobookScreen(onBack = { destination = Destination.Library })
+                        is Destination.Reading -> ReaderScreen(bookId = dest.bookId, onBack = { destination = Destination.Library })
+                    }
+                }
             }
         }
-    }
-}
-
-@Composable
-private fun LibraryPlaceholder() {
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(readerPageColor())
-            .padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            painter = painterResource(R.drawable.ic_menu_book),
-            contentDescription = stringResource(R.string.library_title),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(64.dp),
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.library_empty_title),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-            textAlign = TextAlign.Center,
-        )
-        Text(
-            text = stringResource(R.string.library_empty_hint),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
-        )
     }
 }
