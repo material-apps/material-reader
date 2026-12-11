@@ -211,7 +211,7 @@ object TxtParser {
 
     /** Reads [input] fully as UTF-8 (the text parser strips any BOM) and delegates. */
     fun parse(input: InputStream, fallbackTitle: String): ParsedBook {
-        val text = input.readBytes().decodeToString(Charsets.UTF_8)
+        val text = input.readBytes().decodeToString()
         return parse(text, fallbackTitle)
     }
 }
@@ -289,7 +289,7 @@ object EpubParser {
             normalizeEntryName(it).equals("META-INF/container.xml", ignoreCase = true)
         }
         val containerOpfPath = containerKey?.let { key ->
-            val containerText = entries.getValue(key).decodeToString(Charsets.UTF_8)
+            val containerText = entries.getValue(key).decodeToString()
             Regex("full-path=\"([^\"]+)\"").find(containerText)?.groupValues?.getOrNull(1)
         }?.let { rawPath ->
             normalizePath(decodePercent(rawPath.substringBefore('#')))
@@ -299,7 +299,7 @@ object EpubParser {
             ?: throw IllegalArgumentException("EPUB book data not found")
 
         val opfDir = if ('/' in opfKey) opfKey.substringBeforeLast('/') else ""
-        val opfText = entries.getValue(opfKey).decodeToString(Charsets.UTF_8)
+        val opfText = entries.getValue(opfKey).decodeToString()
         val opfDoc = Jsoup.parse(opfText, "", Parser.xmlParser())
 
         fun firstMetadataText(primarySelector: String, fallbackSelector: String): String? {
@@ -352,7 +352,7 @@ object EpubParser {
             val href = manifestHrefById[idref] ?: continue
             val resolved = resolveHref(opfDir, href)
             val key = findEntryKey(entries, resolved) ?: continue
-            val html = entries.getValue(key).decodeToString(Charsets.UTF_8)
+            val html = entries.getValue(key).decodeToString()
             val doc = Jsoup.parse(html, "")
             val root: Element = doc.body() ?: doc
 
@@ -472,7 +472,7 @@ object EpubParser {
             for (b in ch.toString().encodeToByteArray()) bytes.add(b)
             i++
         }
-        return ByteArray(bytes.size) { index -> bytes[index] }.decodeToString(Charsets.UTF_8)
+        return ByteArray(bytes.size) { index -> bytes[index] }.decodeToString()
     }
 
     private fun collapseWhitespace(text: String): String =

@@ -369,7 +369,7 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
     fun applyBrightness(value: Float) {
         val window = activity?.window ?: return
         val params = window.attributes
-        params.brightness = value
+        params.screenBrightness = value
         window.attributes = params
     }
 
