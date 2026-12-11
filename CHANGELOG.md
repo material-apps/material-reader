@@ -30,6 +30,7 @@ and versions follow the `1.0.0` / `10000` scheme (versionName / versionCode).
     settings; restore from the same backup format.
 - Fully offline, zero permissions, no ads/analytics/trackers;
   phone-first design.
+- Full translations in 15 locales
 
 ### Notes
 

@@ -36,6 +36,7 @@ How to use this file:
 - [ ] Lint report has been read and checked by a person. Note:
   `abortOnError=false`, so lint warnings do not fail the build.
   Warnings must still be reviewed.
+- [x] Translations CI: run `48823046072` success.
 
 ## 2. Library / Import Runtime (real device)
 
@@ -130,8 +131,9 @@ How to use this file:
 - [ ] RTL smoke test: switch to an RTL locale (for example `ar`
   from `locales_config`). Layout does not break. Strings fall back
   to English where no translation exists.
-- [ ] All 15 locales are present with English fallback. Note:
-  full translations are a separate pending task.
+- [x] All 15 locales present: all 101 keys translated in ar, de, es,
+  fr, hi, id, it, ja, ko, nl, pt, tr, zh-rCN, zh-rTW (+in mirror);
+  parity/AAPT verified; CI run `48823046072` success.
 
 ## 8. Large Screen
 
