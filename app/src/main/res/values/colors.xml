@@ -1,0 +1,11 @@
+<resources>
+    <!-- Brand fallback seed (brand yellow): #FFC107 -->
+    <color name="seed">#FFC107</color>
+    <color name="bg">#FEFBFF</color>
+    <color name="surface">#FEFBFF</color>
+    <color name="text">#1B1B1F</color>
+    <color name="text_muted">#47464F</color>
+
+    <!-- Adaptive launcher icon: brand-yellow (seed) plate behind the open-book mark. -->
+    <color name="ic_launcher_background">#FFC107</color>
+</resources>
