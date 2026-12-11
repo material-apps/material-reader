@@ -494,6 +494,8 @@ slice 1's constraints (zero permissions, < 10 MB, phone-first, offline).
 
 ### S2 — Navigation shell + library + SAF import + TXT scroll reader
 
+Status: DONE — implemented `0c6b261`, CI success `48817724129` after fix `91d9185`.
+
 Acceptance criteria:
 
 - [ ] Navigation shell (bottom bar / nav rail phone pattern) with Library, Notes
@@ -517,6 +519,9 @@ Acceptance criteria:
 
 ### S3 — EPUB parser + covers + TOC
 
+Status: DONE (text-model EPUB, cover extraction to `covers/<id>.cover`, TOC
+dialog) — same commits `0c6b261` / `91d9185`, CI `48817724129`.
+
 Acceptance criteria:
 
 - [ ] `.epub` accepted by the picker; copy-to-internal-storage flow (§3.1) for EPUB.
@@ -532,6 +537,9 @@ Acceptance criteria:
 
 ### S4 — Bookmarks, highlights, notes hub, export, in-book search
 
+Status: PARTIAL — bookmarks, paragraph highlights, hub, Markdown export done;
+in-book full-text search NOT yet implemented.
+
 Acceptance criteria:
 
 - [ ] Full annotation model (§2.3): bookmarks + highlights merged in one table,
@@ -546,6 +554,9 @@ Acceptance criteria:
 - [ ] en strings complete; zero permissions still (SAF only).
 
 ### S5 — Per-book settings + statistics (simple) + backup/restore
+
+Status: PARTIAL — global reader/TTS settings + backup/restore zip done;
+per-book settings and reading stats NOT yet implemented.
 
 Acceptance criteria:
 
@@ -563,6 +574,9 @@ Acceptance criteria:
 
 ### S6 — TTS reader
 
+Status: DONE — system TTS, offline voices, sentence queue + block/sentence
+highlight.
+
 Acceptance criteria:
 
 - [ ] System `TextToSpeech` playback (§2.5): sentence-chunked queue from the open
@@ -574,6 +588,9 @@ Acceptance criteria:
 - [ ] Offline voices only; no `INTERNET` permission; no bundled engine/voices; APK size unchanged materially.
 
 ### S7 — Audiobook files + background-permission decision
+
+Status: PARTIAL — in-app MP3/M4B player done; background playback/service +
+`FOREGROUND_SERVICE_MEDIA_PLAYBACK` permission NOT implemented (undecided).
 
 Acceptance criteria:
 
@@ -588,6 +605,8 @@ Acceptance criteria:
 - [ ] No streaming/network code; en strings complete.
 
 ### S8 — PDF mode decision
+
+Status: NOT DONE — undecided, no PDF code.
 
 Acceptance criteria:
 
@@ -676,13 +695,17 @@ reshape the slice noted.
 
 ## Appendix — slice index
 
-| Slice | Theme | § |
-| --- | --- | --- |
-| S1 (done) | Placeholder scaffold, empty library, zero permissions | §0 |
-| S2 | Navigation shell, library, SAF TXT import, scroll reader | §5 |
-| S3 | EPUB parser, covers, TOC (parser dependency decision) | §5, §4.3 |
-| S4 | Annotations, Notes hub, export, in-book search | §5, §2.3 |
-| S5 | Per-book settings, simple stats, backup/restore | §5, §2.4, §3.4 |
-| S6 | System TTS reader | §5, §2.5 |
-| S7 | Audiobook files + background-permission decision | §5, §2.6 |
-| S8 | PDF mode decision (`PdfRenderer`) | §5, §4.5 |
+| Slice | Theme | § | Status |
+| --- | --- | --- | --- |
+| S1 (done) | Placeholder scaffold, empty library, zero permissions | §0 | DONE |
+| S2 | Navigation shell, library, SAF TXT import, scroll reader | §5 | DONE (`0c6b261`, CI `48817724129` after `91d9185`) |
+| S3 | EPUB parser, covers, TOC (parser dependency decision) | §5, §4.3 | DONE — text-model EPUB, cover extraction to `covers/<id>.cover`, TOC dialog (`0c6b261` / `91d9185`) |
+| S4 | Annotations, Notes hub, export, in-book search | §5, §2.3 | PARTIAL — bookmarks, paragraph highlights, hub, Markdown export done; in-book full-text search NOT yet implemented |
+| S5 | Per-book settings, simple stats, backup/restore | §5, §2.4, §3.4 | PARTIAL — global reader/TTS settings + backup/restore zip done; per-book settings and reading stats NOT yet implemented |
+| S6 | System TTS reader | §5, §2.5 | DONE — system TTS, offline voices, sentence queue + block/sentence highlight |
+| S7 | Audiobook files + background-permission decision | §5, §2.6 | PARTIAL — in-app MP3/M4B player done; background playback/service + `FOREGROUND_SERVICE_MEDIA_PLAYBACK` permission NOT implemented (undecided) |
+| S8 | PDF mode decision (`PdfRenderer`) | §5, §4.5 | NOT DONE — undecided, no PDF code |
+
+Translations: 15 locales complete (`8c13054` + zh dir fix `f5be2d6`, CI
+`48823046072`); unit tests in CI (`e2849f0`, 16 tests); release dry-run
+verified APK 2064807 bytes (run `48819438353`).
