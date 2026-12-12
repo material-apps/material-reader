@@ -697,7 +697,7 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenBookInfo: (Book) -> Unit) {
                                 .weight(1f),
                             contentPadding = PaddingValues(bottom = 88.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            verticalItemSpacing = 12.dp,
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
                             items(displayedBooks, key = { it.id }) { book ->
                                 BookGridCard(

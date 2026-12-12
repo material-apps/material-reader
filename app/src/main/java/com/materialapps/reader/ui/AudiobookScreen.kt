@@ -74,6 +74,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.materialapps.reader.R
+import com.materialapps.reader.full
 import com.materialapps.reader.audio.AudioPlayerState
 import com.materialapps.reader.audio.AudiobookPlayer
 import com.materialapps.reader.data.AudioBook
