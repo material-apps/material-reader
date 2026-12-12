@@ -17,7 +17,8 @@ import org.json.JSONObject
  *
  * Export writes a zip containing:
  * - `backup.json` — one JSON object with format/app/createdAt, settings,
- *   books, bookmarks and highlights (see the schema in this KDoc below).
+ *   books, bookmarks, highlights, shelves and bookShelves (see the schema
+ *   in this KDoc below).
  * - `books/<fileName>` — the book file for every library book whose file
  *   exists (missing files are skipped silently).
  * - `covers/<bookId>.cover` — the deterministic cover at
@@ -37,7 +38,9 @@ import org.json.JSONObject
  *  "bookmarks": [{id, bookId, anchor, excerpt,
  *                 chapterTitle(string|null), createdAt}],
  *  "highlights": [{id, bookId, anchorStart, anchorEnd, text,
- *                  note(string|null), colorIndex, createdAt}]
+ *                  note(string|null), colorIndex, createdAt}],
+ *  "shelves": [{id, name, sortOrder, createdAt}],
+ *  "bookShelves": [{bookId, shelfId}]
  * }
  * ```
  * Nullable fields are written as JSON null ([JSONObject.NULL]).
@@ -52,6 +55,9 @@ import org.json.JSONObject
  * parse exception preserved as the cause where one exists. Books whose
  * `format` name is unknown are skipped together with their bookmarks and
  * highlights; annotations referencing a non-kept book are skipped.
+ * `shelves`/`bookShelves` are optional (older v1 backups without them
+ * import as before); assignments referencing a non-kept book, or a shelf
+ * absent from the database at restore time, are skipped.
  *
  * Memory caveat (v1): backup.json, book files and cover files are buffered
  * in memory during import so that parsing can complete before any write.
@@ -83,10 +89,20 @@ object BookBackup {
         var books: List<Book> = emptyList()
         var bookmarks: List<Bookmark> = emptyList()
         var highlights: List<Highlight> = emptyList()
+        var shelves: List<Shelf> = emptyList()
+        var bookShelfAssignments: List<Pair<String, String>> = emptyList()
         LibraryStore(context).use { store ->
             books = store.listBooks("", BookSort.RECENT)
             bookmarks = store.allBookmarks()
             highlights = store.allHighlights()
+            shelves = store.listShelves()
+            val assignments = mutableListOf<Pair<String, String>>()
+            for (book in books) {
+                for (shelfId in store.shelfIdsForBook(book.id)) {
+                    assignments.add(book.id to shelfId)
+                }
+            }
+            bookShelfAssignments = assignments
         }
         val settings = ReaderSettingsStore(context).load()
 
@@ -170,6 +186,26 @@ object BookBackup {
             highlightsJson.put(highlightJson)
         }
 
+        val shelvesJson = JSONArray()
+        for (shelf in shelves) {
+            val shelfJson = JSONObject().apply {
+                put("id", shelf.id)
+                put("name", shelf.name)
+                put("sortOrder", shelf.sortOrder)
+                put("createdAt", shelf.createdAt)
+            }
+            shelvesJson.put(shelfJson)
+        }
+
+        val bookShelvesJson = JSONArray()
+        for ((bookId, shelfId) in bookShelfAssignments) {
+            val assignmentJson = JSONObject().apply {
+                put("bookId", bookId)
+                put("shelfId", shelfId)
+            }
+            bookShelvesJson.put(assignmentJson)
+        }
+
         val root = JSONObject().apply {
             put("format", FORMAT_VERSION)
             put("app", APP_ID)
@@ -178,6 +214,8 @@ object BookBackup {
             put("books", booksJson)
             put("bookmarks", bookmarksJson)
             put("highlights", highlightsJson)
+            put("shelves", shelvesJson)
+            put("bookShelves", bookShelvesJson)
         }
 
         val usedEntries = mutableSetOf<String>()
@@ -277,6 +315,8 @@ object BookBackup {
         val keptBooks = mutableListOf<Book>()
         val keptBookmarks = mutableListOf<Bookmark>()
         val keptHighlights = mutableListOf<Highlight>()
+        val keptShelves = mutableListOf<Shelf>()
+        val shelfAssignmentsByBook = linkedMapOf<String, MutableList<String>>()
         var parsedSettings: ReaderSettings? = null
         try {
             val jsonBytes = backupJsonBytes
@@ -351,6 +391,36 @@ object BookBackup {
                 )
             }
 
+            // Optional in v1: absent (older backups) -> no shelves restored.
+            // Entries are parsed strictly like bookmarks/highlights, so a
+            // malformed entry fails the whole import as invalid; unknown
+            // book references are skipped below.
+            val shelvesArray = root.optJSONArray("shelves") ?: JSONArray()
+            for (i in 0 until shelvesArray.length()) {
+                val obj = shelvesArray.getJSONObject(i)
+                keptShelves.add(
+                    Shelf(
+                        id = obj.getString("id"),
+                        name = obj.getString("name"),
+                        sortOrder = obj.getInt("sortOrder"),
+                        createdAt = obj.getLong("createdAt")
+                    )
+                )
+            }
+
+            val bookShelvesArray = root.optJSONArray("bookShelves") ?: JSONArray()
+            for (i in 0 until bookShelvesArray.length()) {
+                val obj = bookShelvesArray.getJSONObject(i)
+                val bookId = obj.getString("bookId")
+                if (bookId !in keptBookIds) continue
+                val shelfId = obj.getString("shelfId")
+                // Shelf existence is enforced at write time by
+                // setBookShelves (after shelves are upserted), mirroring
+                // the unknown-reference skip for annotations.
+                shelfAssignmentsByBook.getOrPut(bookId) { mutableListOf() }
+                    .add(shelfId)
+            }
+
             if (root.has("settings") && !root.isNull("settings")) {
                 val obj = root.getJSONObject("settings")
                 val themeMode = runCatching {
@@ -407,6 +477,10 @@ object BookBackup {
 
         LibraryStore(context).use { store ->
             for (book in keptBooks) store.insertBook(book)
+            for (shelf in keptShelves) store.upsertShelf(shelf)
+            for ((bookId, shelfIds) in shelfAssignmentsByBook) {
+                store.setBookShelves(bookId, shelfIds)
+            }
             for (bookmark in keptBookmarks) store.addBookmark(bookmark)
             for (highlight in keptHighlights) store.addHighlight(highlight)
         }

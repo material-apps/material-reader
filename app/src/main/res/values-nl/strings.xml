@@ -20,4 +20,26 @@
     <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
+    <string name="library_view_grid">Rasterweergave</string>
+    <string name="library_view_list">Lijstweergave</string>
+    <string name="library_all_books">Alle boeken</string>
+    <string name="library_recent_title">Recent</string>
+    <string name="library_shelf_empty">Nog geen boeken op deze plank</string>
+    <string name="library_shelf_chip_count">%1$s (%2$d)</string>
+    <string name="library_status_all">Alle statussen</string>
+    <string name="library_status_unread">Niet gelezen</string>
+    <string name="library_status_reading">Aan het lezen</string>
+    <string name="library_status_finished">Uitgelezen</string>
+    <string name="library_shelf_actions">Plankopties</string>
+    <string name="library_shelf_create">Nieuwe plank</string>
+    <string name="library_shelf_name_hint">Planknaam</string>
+    <string name="library_shelf_delete_title">Plank verwijderen?</string>
+    <string name="library_shelf_delete_message">Boeken op deze plank blijven in je bibliotheek. Alleen de plank wordt verwijderd.</string>
+    <string name="library_rename_shelf">Plank hernoemen</string>
+    <string name="library_add_to_shelf">Aan plank toevoegen</string>
+    <string name="library_selected_count">%1$d geselecteerd</string>
+    <string name="library_delete_selected_message">%1$d boeken worden van dit apparaat verwijderd. Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="library_status_empty">Geen boeken komen overeen met dit filter</string>
+    <string name="library_create">Aanmaken</string>
+    <string name="library_clear_selection">Selectie wissen</string>
 </resources>

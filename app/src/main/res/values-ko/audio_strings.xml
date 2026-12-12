@@ -9,4 +9,25 @@
     <string name="audio_load_failed">해당 파일을 재생할 수 없습니다. 손상되었거나 지원되지 않는 형식일 수 있습니다.</string>
     <string name="audio_position_format">%1$s / %2$s</string>
     <string name="audio_speed_format">%1$s×</string>
+    <string name="audio_search_hint">오디오북 검색</string>
+    <string name="audio_import_files">파일 가져오기</string>
+    <string name="audio_import_folder">폴더 가져오기</string>
+    <string name="audio_importing">가져오는 중…</string>
+    <string name="audio_import_failed">가져오기에 실패했습니다. MP3 또는 M4B와 같은 오디오 파일을 사용해 보세요.</string>
+    <string name="audio_import_done">오디오북이 추가되었습니다</string>
+    <string name="audio_delete_title">오디오북을 삭제할까요?</string>
+    <string name="audio_delete_message">오디오 파일과 재생 위치가 이 기기에서 삭제됩니다.</string>
+    <string name="audio_deleted">오디오북이 삭제되었습니다</string>
+    <string name="audio_book_actions">오디오북 옵션</string>
+    <string name="audio_bookmark_add">북마크 추가</string>
+    <string name="audio_bookmark_title_hint">제목 (선택 사항)</string>
+    <string name="audio_bookmark_note_hint">메모 (선택 사항)</string>
+    <string name="audio_sleep">수면 타이머</string>
+    <string name="audio_sleep_end_chapter">챕터 끝</string>
+    <string name="audio_sleep_finished">수면 타이머가 종료되었습니다</string>
+    <string name="audio_chapters">챕터</string>
+    <string name="audio_bookmarks">북마크</string>
+    <string name="audio_no_audiobooks_title">아직 오디오북이 없습니다</string>
+    <string name="audio_no_audiobooks_hint">이 기기에서 MP3 또는 M4B 오디오북을 가져오세요.</string>
+    <string name="audio_finished">완료</string>
 </resources>

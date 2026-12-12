@@ -27,4 +27,6 @@
     <string name="bookinfo_progress_label">Progression</string>
     <string name="bookinfo_highlights_label">Surlignages</string>
     <string name="bookinfo_bookmarks_label">Marque-pages</string>
+    <string name="bookinfo_reading_time">Temps de lecture</string>
+    <string name="bookinfo_duration_format">%1$dh %2$dm</string>
 </resources>

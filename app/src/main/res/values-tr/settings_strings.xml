@@ -31,4 +31,9 @@
     <string name="settings_restore">Geri yükle</string>
     <string name="settings_cancel">Vazgeç</string>
     <string name="settings_restored">Yedek geri yüklendi</string>
+    <string name="settings_stats_title">Okuma istatistikleri</string>
+    <string name="settings_stats_total">Toplam okuma süresi</string>
+    <string name="settings_stats_today">Bugün</string>
+    <string name="settings_stats_finished">Bitirilen kitaplar</string>
+    <string name="settings_stats_duration_format">%1$dh %2$dm</string>
 </resources>

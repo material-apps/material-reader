@@ -27,4 +27,6 @@
     <string name="bookinfo_progress_label">진행 상황</string>
     <string name="bookinfo_highlights_label">하이라이트</string>
     <string name="bookinfo_bookmarks_label">북마크</string>
+    <string name="bookinfo_reading_time">읽기 시간</string>
+    <string name="bookinfo_duration_format">%1$dh %2$dm</string>
 </resources>

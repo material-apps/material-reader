@@ -20,4 +20,26 @@
     <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
+    <string name="library_view_grid">ग्रिड दृश्य</string>
+    <string name="library_view_list">सूची दृश्य</string>
+    <string name="library_all_books">सभी पुस्तकें</string>
+    <string name="library_recent_title">हालिया</string>
+    <string name="library_shelf_empty">इस शेल्फ़ में अभी कोई पुस्तक नहीं</string>
+    <string name="library_shelf_chip_count">%1$s (%2$d)</string>
+    <string name="library_status_all">सभी स्थितियाँ</string>
+    <string name="library_status_unread">अपठित</string>
+    <string name="library_status_reading">पढ़ी जा रही हैं</string>
+    <string name="library_status_finished">समाप्त</string>
+    <string name="library_shelf_actions">शेल्फ़ विकल्प</string>
+    <string name="library_shelf_create">नया शेल्फ़</string>
+    <string name="library_shelf_name_hint">शेल्फ़ का नाम</string>
+    <string name="library_shelf_delete_title">शेल्फ़ मिटाएँ?</string>
+    <string name="library_shelf_delete_message">इस शेल्फ़ की पुस्तकें आपके पुस्तकालय में रहेंगी। केवल शेल्फ़ हटाया जाएगा।</string>
+    <string name="library_rename_shelf">शेल्फ़ का नाम बदलें</string>
+    <string name="library_add_to_shelf">शेल्फ़ में जोड़ें</string>
+    <string name="library_selected_count">%1$d चयनित</string>
+    <string name="library_delete_selected_message">%1$d पुस्तकें इस डिवाइस से मिटा दी जाएँगी। इसे पूर्ववत नहीं किया जा सकता।</string>
+    <string name="library_status_empty">इस फ़िल्टर से कोई पुस्तक मेल नहीं खाती</string>
+    <string name="library_create">बनाएँ</string>
+    <string name="library_clear_selection">चयन साफ़ करें</string>
 </resources>

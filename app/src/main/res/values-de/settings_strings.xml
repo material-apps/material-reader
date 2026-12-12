@@ -31,4 +31,9 @@
     <string name="settings_restore">Wiederherstellen</string>
     <string name="settings_cancel">Abbrechen</string>
     <string name="settings_restored">Sicherung wiederhergestellt</string>
+    <string name="settings_stats_title">Lesestatistik</string>
+    <string name="settings_stats_total">Gesamte Lesezeit</string>
+    <string name="settings_stats_today">Heute</string>
+    <string name="settings_stats_finished">Gelesene Bücher</string>
+    <string name="settings_stats_duration_format">%1$dh %2$dm</string>
 </resources>

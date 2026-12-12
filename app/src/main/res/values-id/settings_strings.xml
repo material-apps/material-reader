@@ -31,4 +31,9 @@
     <string name="settings_restore">Pulihkan</string>
     <string name="settings_cancel">Batal</string>
     <string name="settings_restored">Cadangan dipulihkan</string>
+    <string name="settings_stats_title">Statistik membaca</string>
+    <string name="settings_stats_total">Total waktu membaca</string>
+    <string name="settings_stats_today">Hari ini</string>
+    <string name="settings_stats_finished">Buku selesai</string>
+    <string name="settings_stats_duration_format">%1$dh %2$dm</string>
 </resources>

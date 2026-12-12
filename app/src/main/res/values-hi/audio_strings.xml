@@ -9,4 +9,25 @@
     <string name="audio_load_failed">उस फ़ाइल को चलाया नहीं जा सका। यह क्षतिग्रस्त हो सकती है या असमर्थित प्रारूप में हो सकती है।</string>
     <string name="audio_position_format">%1$s / %2$s</string>
     <string name="audio_speed_format">%1$s×</string>
+    <string name="audio_search_hint">ऑडियोबुक खोजें</string>
+    <string name="audio_import_files">फ़ाइलें आयात करें</string>
+    <string name="audio_import_folder">फ़ोल्डर आयात करें</string>
+    <string name="audio_importing">आयात किया जा रहा है…</string>
+    <string name="audio_import_failed">आयात विफल रहा। MP3 या M4B जैसी ऑडियो फ़ाइलें आज़माएँ।</string>
+    <string name="audio_import_done">ऑडियोबुक जोड़ा गया</string>
+    <string name="audio_delete_title">ऑडियोबुक मिटाएँ?</string>
+    <string name="audio_delete_message">ऑडियो फ़ाइलें और प्लेबैक स्थिति इस डिवाइस से मिटा दी जाएँगी।</string>
+    <string name="audio_deleted">ऑडियोबुक मिटाया गया</string>
+    <string name="audio_book_actions">ऑडियोबुक विकल्प</string>
+    <string name="audio_bookmark_add">बुकमार्क जोड़ें</string>
+    <string name="audio_bookmark_title_hint">शीर्षक (वैकल्पिक)</string>
+    <string name="audio_bookmark_note_hint">नोट (वैकल्पिक)</string>
+    <string name="audio_sleep">स्लीप टाइमर</string>
+    <string name="audio_sleep_end_chapter">अध्याय का अंत</string>
+    <string name="audio_sleep_finished">स्लीप टाइमर समाप्त</string>
+    <string name="audio_chapters">अध्याय</string>
+    <string name="audio_bookmarks">बुकमार्क</string>
+    <string name="audio_no_audiobooks_title">अभी कोई ऑडियोबुक नहीं</string>
+    <string name="audio_no_audiobooks_hint">इस डिवाइस से MP3 या M4B ऑडियोबुक आयात करें।</string>
+    <string name="audio_finished">समाप्त</string>
 </resources>

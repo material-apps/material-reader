@@ -31,4 +31,9 @@
     <string name="settings_restore">復元</string>
     <string name="settings_cancel">キャンセル</string>
     <string name="settings_restored">バックアップを復元しました</string>
+    <string name="settings_stats_title">読書統計</string>
+    <string name="settings_stats_total">総読書時間</string>
+    <string name="settings_stats_today">今日</string>
+    <string name="settings_stats_finished">読み終わった本</string>
+    <string name="settings_stats_duration_format">%1$dh %2$dm</string>
 </resources>

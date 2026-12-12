@@ -27,4 +27,6 @@
     <string name="bookinfo_progress_label">التقدم</string>
     <string name="bookinfo_highlights_label">التظليلات</string>
     <string name="bookinfo_bookmarks_label">الإشارات المرجعية</string>
+    <string name="bookinfo_reading_time">وقت القراءة</string>
+    <string name="bookinfo_duration_format">%1$dh %2$dm</string>
 </resources>

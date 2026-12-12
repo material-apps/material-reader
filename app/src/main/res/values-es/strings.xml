@@ -20,4 +20,26 @@
     <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
+    <string name="library_view_grid">Vista en cuadrícula</string>
+    <string name="library_view_list">Vista en lista</string>
+    <string name="library_all_books">Todos los libros</string>
+    <string name="library_recent_title">Recientes</string>
+    <string name="library_shelf_empty">Aún no hay libros en este estante</string>
+    <string name="library_shelf_chip_count">%1$s (%2$d)</string>
+    <string name="library_status_all">Todos los estados</string>
+    <string name="library_status_unread">Sin leer</string>
+    <string name="library_status_reading">Leyendo</string>
+    <string name="library_status_finished">Terminados</string>
+    <string name="library_shelf_actions">Opciones del estante</string>
+    <string name="library_shelf_create">Nuevo estante</string>
+    <string name="library_shelf_name_hint">Nombre del estante</string>
+    <string name="library_shelf_delete_title">¿Eliminar estante?</string>
+    <string name="library_shelf_delete_message">Los libros de este estante permanecen en tu biblioteca. Solo se elimina el estante.</string>
+    <string name="library_rename_shelf">Renombrar estante</string>
+    <string name="library_add_to_shelf">Añadir al estante</string>
+    <string name="library_selected_count">%1$d seleccionados</string>
+    <string name="library_delete_selected_message">Se eliminarán %1$d libros de este dispositivo. Esto no se puede deshacer.</string>
+    <string name="library_status_empty">Ningún libro coincide con este filtro</string>
+    <string name="library_create">Crear</string>
+    <string name="library_clear_selection">Borrar selección</string>
 </resources>

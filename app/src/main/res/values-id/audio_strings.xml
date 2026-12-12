@@ -9,4 +9,25 @@
     <string name="audio_load_failed">Tidak dapat memutar file tersebut. File mungkin rusak atau dalam format yang tidak didukung.</string>
     <string name="audio_position_format">%1$s / %2$s</string>
     <string name="audio_speed_format">%1$s×</string>
+    <string name="audio_search_hint">Cari buku audio</string>
+    <string name="audio_import_files">Impor file</string>
+    <string name="audio_import_folder">Impor folder</string>
+    <string name="audio_importing">Mengimpor…</string>
+    <string name="audio_import_failed">Impor gagal. Coba file audio seperti MP3 atau M4B.</string>
+    <string name="audio_import_done">Buku audio ditambahkan</string>
+    <string name="audio_delete_title">Hapus buku audio?</string>
+    <string name="audio_delete_message">File audio dan posisi pemutaran akan dihapus dari perangkat ini.</string>
+    <string name="audio_deleted">Buku audio dihapus</string>
+    <string name="audio_book_actions">Opsi buku audio</string>
+    <string name="audio_bookmark_add">Tambah penanda</string>
+    <string name="audio_bookmark_title_hint">Judul (opsional)</string>
+    <string name="audio_bookmark_note_hint">Catatan (opsional)</string>
+    <string name="audio_sleep">Timer tidur</string>
+    <string name="audio_sleep_end_chapter">Akhir bab</string>
+    <string name="audio_sleep_finished">Timer tidur selesai</string>
+    <string name="audio_chapters">Bab</string>
+    <string name="audio_bookmarks">Penanda</string>
+    <string name="audio_no_audiobooks_title">Belum ada buku audio</string>
+    <string name="audio_no_audiobooks_hint">Impor buku audio MP3 atau M4B dari perangkat ini.</string>
+    <string name="audio_finished">Selesai</string>
 </resources>

@@ -20,4 +20,26 @@
     <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
+    <string name="library_view_grid">عرض الشبكة</string>
+    <string name="library_view_list">عرض القائمة</string>
+    <string name="library_all_books">جميع الكتب</string>
+    <string name="library_recent_title">الأحدث</string>
+    <string name="library_shelf_empty">لا توجد كتب في هذا الرف بعد</string>
+    <string name="library_shelf_chip_count">%1$s (%2$d)</string>
+    <string name="library_status_all">جميع الحالات</string>
+    <string name="library_status_unread">غير مقروءة</string>
+    <string name="library_status_reading">قيد القراءة</string>
+    <string name="library_status_finished">منتهية</string>
+    <string name="library_shelf_actions">خيارات الرف</string>
+    <string name="library_shelf_create">رف جديد</string>
+    <string name="library_shelf_name_hint">اسم الرف</string>
+    <string name="library_shelf_delete_title">حذف الرف؟</string>
+    <string name="library_shelf_delete_message">تبقى الكتب الموجودة في هذا الرف في مكتبتك. سيتم إزالة الرف فقط.</string>
+    <string name="library_rename_shelf">إعادة تسمية الرف</string>
+    <string name="library_add_to_shelf">إضافة إلى الرف</string>
+    <string name="library_selected_count">تم تحديد %1$d</string>
+    <string name="library_delete_selected_message">سيتم حذف %1$d كتاب من هذا الجهاز. لا يمكن التراجع عن هذا.</string>
+    <string name="library_status_empty">لا توجد كتب تطابق هذا المرشّح</string>
+    <string name="library_create">إنشاء</string>
+    <string name="library_clear_selection">مسح التحديد</string>
 </resources>

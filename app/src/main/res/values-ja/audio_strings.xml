@@ -9,4 +9,25 @@
     <string name="audio_load_failed">そのファイルを再生できませんでした。破損しているか、サポートされていない形式の可能性があります。</string>
     <string name="audio_position_format">%1$s / %2$s</string>
     <string name="audio_speed_format">%1$s×</string>
+    <string name="audio_search_hint">オーディオブックを検索</string>
+    <string name="audio_import_files">ファイルを取り込む</string>
+    <string name="audio_import_folder">フォルダを取り込む</string>
+    <string name="audio_importing">取り込み中…</string>
+    <string name="audio_import_failed">取り込みに失敗しました。MP3やM4Bなどのオーディオファイルをお試しください。</string>
+    <string name="audio_import_done">オーディオブックを追加しました</string>
+    <string name="audio_delete_title">オーディオブックを削除しますか？</string>
+    <string name="audio_delete_message">オーディオファイルと再生位置がこの端末から削除されます。</string>
+    <string name="audio_deleted">オーディオブックを削除しました</string>
+    <string name="audio_book_actions">オーディオブックのオプション</string>
+    <string name="audio_bookmark_add">しおりを追加</string>
+    <string name="audio_bookmark_title_hint">タイトル（任意）</string>
+    <string name="audio_bookmark_note_hint">メモ（任意）</string>
+    <string name="audio_sleep">スリープタイマー</string>
+    <string name="audio_sleep_end_chapter">章の終わり</string>
+    <string name="audio_sleep_finished">スリープタイマーが終了しました</string>
+    <string name="audio_chapters">チャプター</string>
+    <string name="audio_bookmarks">しおり</string>
+    <string name="audio_no_audiobooks_title">オーディオブックがありません</string>
+    <string name="audio_no_audiobooks_hint">この端末からMP3またはM4Bのオーディオブックを取り込んでください。</string>
+    <string name="audio_finished">終了</string>
 </resources>

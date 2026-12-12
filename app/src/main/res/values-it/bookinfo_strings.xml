@@ -27,4 +27,6 @@
     <string name="bookinfo_progress_label">Avanzamento</string>
     <string name="bookinfo_highlights_label">Evidenziazioni</string>
     <string name="bookinfo_bookmarks_label">Segnalibri</string>
+    <string name="bookinfo_reading_time">Tempo di lettura</string>
+    <string name="bookinfo_duration_format">%1$dh %2$dm</string>
 </resources>

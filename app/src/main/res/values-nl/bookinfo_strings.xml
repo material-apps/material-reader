@@ -27,4 +27,6 @@
     <string name="bookinfo_progress_label">Voortgang</string>
     <string name="bookinfo_highlights_label">Markeringen</string>
     <string name="bookinfo_bookmarks_label">Bladwijzers</string>
+    <string name="bookinfo_reading_time">Leestijd</string>
+    <string name="bookinfo_duration_format">%1$dh %2$dm</string>
 </resources>

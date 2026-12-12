@@ -9,4 +9,25 @@
     <string name="audio_load_failed">Kan dat bestand niet afspelen. Het kan beschadigd of in een niet-ondersteund formaat zijn.</string>
     <string name="audio_position_format">%1$s / %2$s</string>
     <string name="audio_speed_format">%1$s×</string>
+    <string name="audio_search_hint">Audioboeken zoeken</string>
+    <string name="audio_import_files">Bestanden importeren</string>
+    <string name="audio_import_folder">Map importeren</string>
+    <string name="audio_importing">Importeren…</string>
+    <string name="audio_import_failed">Importeren mislukt. Probeer audiobestanden zoals MP3 of M4B.</string>
+    <string name="audio_import_done">Audioboek toegevoegd</string>
+    <string name="audio_delete_title">Audioboek verwijderen?</string>
+    <string name="audio_delete_message">De audiobestanden en afspeelpositie worden van dit apparaat verwijderd.</string>
+    <string name="audio_deleted">Audioboek verwijderd</string>
+    <string name="audio_book_actions">Audioboekopties</string>
+    <string name="audio_bookmark_add">Bladwijzer toevoegen</string>
+    <string name="audio_bookmark_title_hint">Titel (optioneel)</string>
+    <string name="audio_bookmark_note_hint">Notitie (optioneel)</string>
+    <string name="audio_sleep">Slaaptimer</string>
+    <string name="audio_sleep_end_chapter">Einde van hoofdstuk</string>
+    <string name="audio_sleep_finished">Slaaptimer afgelopen</string>
+    <string name="audio_chapters">Hoofdstukken</string>
+    <string name="audio_bookmarks">Bladwijzers</string>
+    <string name="audio_no_audiobooks_title">Nog geen audioboeken</string>
+    <string name="audio_no_audiobooks_hint">Importeer MP3- of M4B-audioboeken van dit apparaat.</string>
+    <string name="audio_finished">Voltooid</string>
 </resources>

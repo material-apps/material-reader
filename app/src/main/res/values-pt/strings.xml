@@ -20,4 +20,26 @@
     <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
+    <string name="library_view_grid">Visualização em grade</string>
+    <string name="library_view_list">Visualização em lista</string>
+    <string name="library_all_books">Todos os livros</string>
+    <string name="library_recent_title">Recentes</string>
+    <string name="library_shelf_empty">Ainda não há livros nesta prateleira</string>
+    <string name="library_shelf_chip_count">%1$s (%2$d)</string>
+    <string name="library_status_all">Todos os status</string>
+    <string name="library_status_unread">Não lidos</string>
+    <string name="library_status_reading">Lendo</string>
+    <string name="library_status_finished">Concluídos</string>
+    <string name="library_shelf_actions">Opções da prateleira</string>
+    <string name="library_shelf_create">Nova prateleira</string>
+    <string name="library_shelf_name_hint">Nome da prateleira</string>
+    <string name="library_shelf_delete_title">Excluir esta prateleira?</string>
+    <string name="library_shelf_delete_message">Os livros desta prateleira permanecem na biblioteca. Apenas a prateleira é removida.</string>
+    <string name="library_rename_shelf">Renomear prateleira</string>
+    <string name="library_add_to_shelf">Adicionar à prateleira</string>
+    <string name="library_selected_count">%1$d selecionados</string>
+    <string name="library_delete_selected_message">%1$d livros serão excluídos deste dispositivo. Isso não pode ser desfeito.</string>
+    <string name="library_status_empty">Nenhum livro corresponde a este filtro</string>
+    <string name="library_create">Criar</string>
+    <string name="library_clear_selection">Limpar seleção</string>
 </resources>

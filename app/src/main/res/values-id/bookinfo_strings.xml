@@ -27,4 +27,6 @@
     <string name="bookinfo_progress_label">Kemajuan</string>
     <string name="bookinfo_highlights_label">Sorotan</string>
     <string name="bookinfo_bookmarks_label">Penanda</string>
+    <string name="bookinfo_reading_time">Waktu membaca</string>
+    <string name="bookinfo_duration_format">%1$dh %2$dm</string>
 </resources>

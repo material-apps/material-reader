@@ -2,6 +2,8 @@ package com.materialapps.reader.parser
 
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
+import org.jsoup.nodes.Node
+import org.jsoup.nodes.TextNode
 import org.jsoup.parser.Parser
 import java.io.IOException
 import java.io.InputStream
@@ -22,15 +24,43 @@ import java.util.zip.ZipInputStream
  * the 2-char separator that follows it. Example: blocks ["12345", "", "ab"]
  * give plainText "12345\n\n\n\nab" and offsets [0, 7, 9].
  */
+/**
+ * An inline styling/link range over a paragraph or footnote text.
+ *
+ * [start] (inclusive) and [end] (exclusive) are offsets into the owning
+ * text *after* whitespace normalization (see EpubParser.extractInline in
+ * this file), so `text.substring(span.start, span.end)` is the styled
+ * substring. [target] is set only for links: the fragment id (without '#')
+ * for [Kind.LINK_FOOTNOTE], or the full URL for [Kind.LINK_EXTERNAL].
+ */
+data class InlineSpan(
+    val start: Int,
+    val end: Int,
+    val kind: Kind,
+    val target: String? = null,
+) {
+    enum class Kind { BOLD, ITALIC, LINK_EXTERNAL, LINK_FOOTNOTE }
+}
+
 sealed interface BookBlock {
-    /** A plain paragraph of text. */
-    data class Paragraph(val text: String) : BookBlock
+    /**
+     * A plain paragraph of text. [spans] are inline styles/links over
+     * [text] (empty for TXT paragraphs and plain EPUB paragraphs); the
+     * default keeps existing `Paragraph(text)` constructions compiling.
+     */
+    data class Paragraph(val text: String, val spans: List<InlineSpan> = emptyList()) : BookBlock
 
     /** A heading; [level] is 1..6. */
     data class Heading(val level: Int, val text: String) : BookBlock
 
-    /** An image. No image loading in this slice; [alt] is rendered as placeholder text. */
-    data class Image(val alt: String) : BookBlock
+    /**
+     * An image. [alt] is rendered as placeholder text and contributes to
+     * [BookChapter.plainText]. [src] is the normalized zip entry name of
+     * the retained image (see [ParsedBook.images]), or null when unknown;
+     * [alt] stays the first parameter (with [src] defaulted) so existing
+     * positional `Image(alt)` constructions keep compiling.
+     */
+    data class Image(val alt: String, val src: String? = null) : BookBlock
 
     /** A scene break (EPUB `hr` or a TXT `***`/`* * *`/`⁂` paragraph); contributes "⁂". */
     data object Separator : BookBlock
@@ -48,6 +78,8 @@ data class BookChapter(
     val index: Int,
     val title: String,
     val blocks: List<BookBlock>,
+    /** Footnote definitions collected from this chapter (EPUB only; empty for TXT). */
+    val footnotes: List<Footnote> = emptyList(),
 ) {
     /**
      * Blocks' texts joined with "\n\n" (Image contributes its alt).
@@ -74,6 +106,19 @@ data class BookChapter(
 }
 
 /**
+ * A footnote definition from an EPUB chapter: [id] is the defining
+ * element's id (without '#'), referenced by [InlineSpan]s of kind
+ * [InlineSpan.Kind.LINK_FOOTNOTE] in the chapter's paragraphs. [text] is
+ * the definition's whitespace-normalized text and [spans] its inline
+ * styles/links over that text.
+ */
+data class Footnote(
+    val id: String,
+    val text: String,
+    val spans: List<InlineSpan> = emptyList(),
+)
+
+/**
  * A parsed book.
  *
  * [coverBytes] is the raw cover image bytes (JPEG/PNG/etc. from an EPUB,
@@ -86,6 +131,13 @@ data class BookChapter(
  * [language] is a lowercase BCP-47-style tag (e.g. "en-us"): from EPUB
  * `dc:language` when present, otherwise a best-effort detection over a text
  * sample (see [BookParsers.detectLanguage]); null when undetectable.
+ * [images] maps normalized EPUB zip entry names to retained image bytes
+ * (each entry capped by the EPUB parser, with a cumulative cap; see
+ * EpubParser). Memory note: retained bytes are held in memory for the
+ * lifetime of this book object — callers should treat the arrays as
+ * read-only. Equality and hashing compare [images] by keys plus
+ * per-entry byte content (following the [coverBytes] precedent), so
+ * comparing two books with many/large images is proportionally costly.
  */
 data class ParsedBook(
     val title: String?,
@@ -94,6 +146,7 @@ data class ParsedBook(
     val coverBytes: ByteArray? = null,
     val isbn: String? = null,
     val language: String? = null,
+    val images: Map<String, ByteArray> = emptyMap(),
 ) {
     val chapterCount: Int
         get() = chapters.size
@@ -111,11 +164,18 @@ data class ParsedBook(
         if (language != other.language) return false
         val mine = coverBytes
         val theirs = other.coverBytes
-        return if (mine == null || theirs == null) {
+        val coverEqual = if (mine == null || theirs == null) {
             mine == null && theirs == null
         } else {
             mine.contentEquals(theirs)
         }
+        if (!coverEqual) return false
+        if (images.size != other.images.size) return false
+        for ((key, bytes) in images) {
+            val otherBytes = other.images[key] ?: return false
+            if (!bytes.contentEquals(otherBytes)) return false
+        }
+        return true
     }
 
     override fun hashCode(): Int {
@@ -125,6 +185,13 @@ data class ParsedBook(
         result = 31 * result + (coverBytes?.contentHashCode() ?: 0)
         result = 31 * result + (isbn?.hashCode() ?: 0)
         result = 31 * result + (language?.hashCode() ?: 0)
+        // Order-independent sum so equal maps (by keys + byte content)
+        // hash equally regardless of iteration order.
+        var imagesHash = 0
+        for ((key, bytes) in images) {
+            imagesHash += 31 * key.hashCode() + bytes.contentHashCode()
+        }
+        result = 31 * result + imagesHash
         return result
     }
 }
@@ -387,8 +454,9 @@ object TxtParser {
 
 object EpubParser {
     private const val MAX_COVER_BYTES = 2_000_000
+    private const val MAX_RETAINED_IMAGE_BYTES = 8_000_000
     private val TEXT_EXTENSIONS = setOf("opf", "xml", "xhtml", "html", "htm", "ncx")
-    private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif")
+    private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif", "svg")
     private val CANDIDATE_TAGS = setOf(
         "h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "blockquote", "pre", "tr", "img", "hr",
     )
@@ -398,24 +466,30 @@ object EpubParser {
      * Parses an EPUB (zip) stream into a [ParsedBook] using jsoup.
      *
      * Entries are retained in memory only if they are text-like (opf/xml/
-     * xhtml/html/htm/ncx) or potential cover images (jpg/jpeg/png/webp/gif,
-     * capped at [MAX_COVER_BYTES] each); all other media are skipped without
-     * being retained. This holds the whole book's text in memory, which is
+     * xhtml/html/htm/ncx) or images (jpg/jpeg/png/webp/gif/svg, each capped
+     * at [MAX_COVER_BYTES]); image entries are additionally exposed via
+     * [ParsedBook.images] up to a cumulative [MAX_RETAINED_IMAGE_BYTES]
+     * in zip entry order. All other media are skipped without being
+     * retained. This holds the whole book's text in memory, which is
      * acceptable for v1 but heavy for very large books.
      *
      * The OPF package document is located via META-INF/container.xml
      * (falling back to the first .opf entry); title/author/manifest/spine
      * come from the OPF. Spine documents are converted in order: h1-h6 to
-     * [BookBlock.Heading], p/li/blockquote/pre/tr to [BookBlock.Paragraph],
-     * img to [BookBlock.Image] (alt text only), hr to [BookBlock.Separator],
-     * skipping candidates nested
-     * inside another candidate so e.g. li>p yields a single block.
+     * [BookBlock.Heading], p/li/blockquote/pre/tr to [BookBlock.Paragraph]
+     * (with inline spans from extractInline), img to [BookBlock.Image]
+     * (alt plus resolved retained-entry src), hr to [BookBlock.Separator],
+     * skipping candidates nested inside another candidate so e.g. li>p
+     * yields a single block, and excluding footnote-definition subtrees
+     * from the main flow (they are collected per chapter instead).
      *
      * @throws IllegalArgumentException for DRM-protected, missing, invalid,
      * or content-free EPUBs.
      */
     fun parse(input: InputStream, fallbackTitle: String): ParsedBook {
         val entries = linkedMapOf<String, ByteArray>()
+        val retainedImages = linkedMapOf<String, ByteArray>()
+        var retainedImageBytes = 0
         val seenEntryNames = mutableSetOf<String>()
         try {
             ZipInputStream(input).use { zip ->
@@ -433,6 +507,15 @@ object EpubParser {
                                 val bytes = zip.readBytes()
                                 if (isFirstEntry && (!isImage || bytes.size <= MAX_COVER_BYTES)) {
                                     entries[name] = bytes
+                                    // Exposed retention is cumulative-capped in
+                                    // entry order; the internal entries map above
+                                    // keeps cover candidates available for lookup.
+                                    if (isImage &&
+                                        retainedImageBytes + bytes.size <= MAX_RETAINED_IMAGE_BYTES
+                                    ) {
+                                        retainedImages[name] = bytes
+                                        retainedImageBytes += bytes.size
+                                    }
                                 }
                             } else {
                                 val buffer = ByteArray(8192)
@@ -542,28 +625,58 @@ object EpubParser {
             val doc = Jsoup.parse(html, "")
             val root: Element = doc.body() ?: doc
 
+            val chapterDir = if ('/' in key) key.substringBeforeLast('/') else ""
+
+            // Footnote definitions (outermost containers only): collected
+            // per chapter and excluded from the main flow below. Reference
+            // anchors (<a epub:type="footnote" href="#...">) are not
+            // definitions — see isFootnoteDefinition.
+            val footnotes = mutableListOf<Footnote>()
+            val seenFootnoteIds = mutableSetOf<String>()
+            for (footnoteElement in doc.getAllElements()) {
+                if (!isFootnoteDefinition(footnoteElement)) continue
+                if (footnoteElement.parents().any { parent -> isFootnoteDefinition(parent) }) {
+                    continue
+                }
+                val id = footnoteElement.id().trim()
+                if (id.isEmpty() || id in seenFootnoteIds) continue
+                val (text, spans) = extractInline(footnoteElement)
+                if (text.isEmpty()) continue
+                seenFootnoteIds.add(id)
+                footnotes.add(Footnote(id = id, text = text, spans = spans))
+            }
+
             val blocks = mutableListOf<BookBlock>()
             val candidates = root.select(CANDIDATE_SELECTOR).filter { element ->
                 element.parents().none { parent ->
                     parent.tagName().lowercase() in CANDIDATE_TAGS
-                }
+                } && !isInFootnoteDefinition(element)
             }
             for (element in candidates) {
                 val tag = element.tagName().lowercase()
                 when (tag) {
                     "hr" -> blocks.add(BookBlock.Separator)
-                    "img" -> blocks.add(BookBlock.Image(element.attr("alt")))
+                    "img" -> {
+                        val resolvedSrc = resolveImageSrc(
+                            chapterDir,
+                            element.attr("src").trim(),
+                            retainedImages,
+                        )
+                        blocks.add(
+                            BookBlock.Image(alt = element.attr("alt"), src = resolvedSrc),
+                        )
+                    }
                     "h1", "h2", "h3", "h4", "h5", "h6" -> {
-                        val text = collapseWhitespace(element.text())
+                        val text = extractInline(element).first
                         if (text.isNotEmpty()) {
                             val level = tag[1].digitToIntOrNull() ?: 1
                             blocks.add(BookBlock.Heading(level = level, text = text))
                         }
                     }
                     else -> {
-                        val text = collapseWhitespace(element.text())
+                        val (text, spans) = extractInline(element)
                         if (text.isNotEmpty()) {
-                            blocks.add(BookBlock.Paragraph(text = text))
+                            blocks.add(BookBlock.Paragraph(text = text, spans = spans))
                         }
                     }
                 }
@@ -584,7 +697,14 @@ object EpubParser {
             val docTitle = collapseWhitespace(doc.title()).takeIf { it.isNotEmpty() }
             val chapterIndex = chapters.size
             val chapterTitle = firstHeading ?: docTitle ?: "Chapter ${chapterIndex + 1}"
-            chapters.add(BookChapter(index = chapterIndex, title = chapterTitle, blocks = blocks))
+            chapters.add(
+                BookChapter(
+                    index = chapterIndex,
+                    title = chapterTitle,
+                    blocks = blocks,
+                    footnotes = footnotes,
+                ),
+            )
         }
 
         if (chapters.isEmpty()) {
@@ -606,6 +726,7 @@ object EpubParser {
             language = opfLanguage ?: chapters.firstOrNull()?.plainText()
                 ?.take(4000)
                 ?.let { sample -> BookParsers.detectLanguage(sample) },
+            images = retainedImages,
         )
     }
 
@@ -708,6 +829,189 @@ object EpubParser {
             digit * (10 - index)
         } % 11 == 0
         else -> false
+    }
+
+    /**
+     * Extracts whitespace-normalized text plus inline spans from [element]
+     * by recursively walking its child nodes in raw coordinates, then
+     * remapping span offsets onto the normalized text:
+     * - text nodes contribute their whole raw text; `<br>` contributes a
+     *   space; inline `<img>` contributes its alt text (plain, no span);
+     * - strong/b -> BOLD, em/i -> ITALIC, nested spans allowed;
+     * - `<a href="#id">` -> LINK_FOOTNOTE (target = id without '#'),
+     *   `<a href="http(s)://...">` -> LINK_EXTERNAL (target = href),
+     *   other hrefs produce no span;
+     * - script/style subtrees are skipped entirely; all other elements
+     *   (span/sup/font/...) simply recurse.
+     *
+     * Normalization collapses each whitespace run to a single space and
+     * trims the ends. A raw-index -> normalized-index map is built during
+     * the collapse (every char of a collapsed run maps to the single
+     * space; trimmed leading/trailing chars stay unmapped). Each span is
+     * remapped to (first kept char at/after its raw start, last kept char
+     * at/before its raw end + 1), so spans covering only trimmed
+     * whitespace are dropped as empty.
+     */
+    private fun extractInline(element: Element): Pair<String, List<InlineSpan>> {
+        val raw = StringBuilder()
+        val rawSpans = mutableListOf<InlineSpan>()
+
+        fun walk(node: Node) {
+            when (node) {
+                is TextNode -> raw.append(node.wholeText)
+                is Element -> {
+                    val tag = node.tagName().lowercase()
+                    when (tag) {
+                        "script", "style" -> Unit
+                        "br" -> raw.append(' ')
+                        "img" -> {
+                            val alt = node.attr("alt")
+                            if (alt.isNotBlank()) raw.append(alt)
+                        }
+                        "strong", "b" -> {
+                            val start = raw.length
+                            node.childNodes().forEach { walk(it) }
+                            val end = raw.length
+                            if (end > start) {
+                                rawSpans.add(InlineSpan(start, end, InlineSpan.Kind.BOLD))
+                            }
+                        }
+                        "em", "i" -> {
+                            val start = raw.length
+                            node.childNodes().forEach { walk(it) }
+                            val end = raw.length
+                            if (end > start) {
+                                rawSpans.add(InlineSpan(start, end, InlineSpan.Kind.ITALIC))
+                            }
+                        }
+                        "a" -> {
+                            val href = node.attr("href").trim()
+                            val start = raw.length
+                            node.childNodes().forEach { walk(it) }
+                            val end = raw.length
+                            val link: Pair<InlineSpan.Kind, String>? = when {
+                                href.startsWith("#") ->
+                                    InlineSpan.Kind.LINK_FOOTNOTE to href.removePrefix("#")
+                                href.startsWith("http://", ignoreCase = true) ||
+                                    href.startsWith("https://", ignoreCase = true) ->
+                                    InlineSpan.Kind.LINK_EXTERNAL to href
+                                else -> null
+                            }
+                            if (link != null && end > start) {
+                                rawSpans.add(InlineSpan(start, end, link.first, link.second))
+                            }
+                        }
+                        else -> node.childNodes().forEach { walk(it) }
+                    }
+                }
+                else -> node.childNodes().forEach { walk(it) }
+            }
+        }
+
+        walk(element)
+        return normalizeWithSpans(raw.toString(), rawSpans)
+    }
+
+    /** Collapses whitespace runs to single spaces, trims ends, remaps spans. */
+    private fun normalizeWithSpans(
+        raw: String,
+        rawSpans: List<InlineSpan>,
+    ): Pair<String, List<InlineSpan>> {
+        val normalized = StringBuilder(raw.length)
+        val rawToNorm = IntArray(raw.length) { -1 }
+        var i = 0
+        while (i < raw.length && raw[i].isWhitespace()) i++
+        while (i < raw.length) {
+            if (raw[i].isWhitespace()) {
+                val runStart = i
+                while (i < raw.length && raw[i].isWhitespace()) i++
+                if (i >= raw.length) break
+                val spaceIndex = normalized.length
+                normalized.append(' ')
+                for (j in runStart until i) rawToNorm[j] = spaceIndex
+            } else {
+                rawToNorm[i] = normalized.length
+                normalized.append(raw[i])
+                i++
+            }
+        }
+
+        val spans = rawSpans.mapNotNull { span ->
+            val start = span.start.coerceIn(0, raw.length)
+            val end = span.end.coerceIn(start, raw.length)
+            if (end <= start) {
+                null
+            } else {
+                var normStart = -1
+                for (j in start until raw.length) {
+                    if (rawToNorm[j] >= 0) {
+                        normStart = rawToNorm[j]
+                        break
+                    }
+                }
+                var normEnd = -1
+                for (j in end - 1 downTo start) {
+                    if (rawToNorm[j] >= 0) {
+                        normEnd = rawToNorm[j] + 1
+                        break
+                    }
+                }
+                if (normStart < 0 || normEnd <= normStart) {
+                    null
+                } else {
+                    InlineSpan(normStart, normEnd, span.kind, span.target)
+                }
+            }
+        }.sortedWith(compareBy({ it.start }, { it.end }))
+        return normalized.toString() to spans
+    }
+
+    /**
+     * Whether [element] is a footnote *definition* container: it carries
+     * an `epub:type` token "footnote" or a "footnote" class token.
+     * Detected by scanning attributes/classes directly rather than a
+     * jsoup CSS selector, whose handling of the namespaced `epub:type`
+     * attribute varies. Reference anchors (`<a epub:type="footnote"
+     * href="#...">`) are explicitly not definitions.
+     */
+    private fun isFootnoteDefinition(element: Element): Boolean {
+        if (element.tagName().lowercase() == "a") return false
+        val hasEpubType = element.attributes().any { attribute ->
+            attribute.key.equals("epub:type", ignoreCase = true) &&
+                attribute.value.split(Regex("\\s+"))
+                    .any { it.equals("footnote", ignoreCase = true) }
+        }
+        if (hasEpubType) return true
+        return element.classNames().any { it.equals("footnote", ignoreCase = true) }
+    }
+
+    /** Whether [element] is, or sits inside, a footnote definition. */
+    private fun isInFootnoteDefinition(element: Element): Boolean =
+        isFootnoteDefinition(element) ||
+            element.parents().any { parent -> isFootnoteDefinition(parent) }
+
+    /**
+     * Resolves an `<img src>` against the chapter entry's directory
+     * (percent-decoded, `../` normalized via [resolveHref]). Returns the
+     * actual retained-entry key when present in [retainedImages], the
+     * resolved name anyway otherwise (the UI falls back to alt text),
+     * the raw value for external/data URLs, or null for a blank src.
+     */
+    private fun resolveImageSrc(
+        chapterDir: String,
+        rawSrc: String,
+        retainedImages: Map<String, ByteArray>,
+    ): String? {
+        if (rawSrc.isEmpty()) return null
+        if (rawSrc.startsWith("http://", ignoreCase = true) ||
+            rawSrc.startsWith("https://", ignoreCase = true) ||
+            rawSrc.startsWith("data:", ignoreCase = true)
+        ) {
+            return rawSrc
+        }
+        val resolved = resolveHref(chapterDir, rawSrc)
+        if (resolved.isEmpty()) return null
+        return findEntryKey(retainedImages, resolved) ?: resolved
     }
 
     private fun collapseWhitespace(text: String): String =

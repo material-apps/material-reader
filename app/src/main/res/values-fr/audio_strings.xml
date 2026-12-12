@@ -9,4 +9,25 @@
     <string name="audio_load_failed">Impossible de lire ce fichier. Il est peut-être endommagé ou dans un format non pris en charge.</string>
     <string name="audio_position_format">%1$s / %2$s</string>
     <string name="audio_speed_format">%1$s×</string>
+    <string name="audio_search_hint">Rechercher des livres audio</string>
+    <string name="audio_import_files">Importer des fichiers</string>
+    <string name="audio_import_folder">Importer un dossier</string>
+    <string name="audio_importing">Import en cours…</string>
+    <string name="audio_import_failed">Échec de l’importation. Essayez des fichiers audio comme MP3 ou M4B.</string>
+    <string name="audio_import_done">Livre audio ajouté</string>
+    <string name="audio_delete_title">Supprimer le livre audio ?</string>
+    <string name="audio_delete_message">Les fichiers audio et la position de lecture seront supprimés de cet appareil.</string>
+    <string name="audio_deleted">Livre audio supprimé</string>
+    <string name="audio_book_actions">Options du livre audio</string>
+    <string name="audio_bookmark_add">Ajouter un marque-page</string>
+    <string name="audio_bookmark_title_hint">Titre (facultatif)</string>
+    <string name="audio_bookmark_note_hint">Note (facultatif)</string>
+    <string name="audio_sleep">Minuteur de veille</string>
+    <string name="audio_sleep_end_chapter">Fin du chapitre</string>
+    <string name="audio_sleep_finished">Minuteur de veille terminé</string>
+    <string name="audio_chapters">Chapitres</string>
+    <string name="audio_bookmarks">Marque-pages</string>
+    <string name="audio_no_audiobooks_title">Aucun livre audio pour l’instant</string>
+    <string name="audio_no_audiobooks_hint">Importez des livres audio MP3 ou M4B depuis cet appareil.</string>
+    <string name="audio_finished">Terminé</string>
 </resources>

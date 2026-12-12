@@ -2,6 +2,7 @@ package com.materialapps.reader.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import org.json.JSONObject
 
 enum class ReaderThemeMode { SYSTEM, LIGHT, DARK, SEPIA, BLACK }
 
@@ -10,7 +11,7 @@ data class ReaderSettings(
     val lineHeight: Float = 1.6f,
     val themeMode: ReaderThemeMode = ReaderThemeMode.SYSTEM,
     val brightness: Float? = null, // null = system brightness
-    val isScrollMode: Boolean = true,
+    val isScrollMode: Boolean = false,
     val ttsRate: Float = 1.0f,
     val ttsPitch: Float = 1.0f,
     val justifyText: Boolean = false,
@@ -49,7 +50,7 @@ class ReaderSettingsStore(context: Context) {
                 lineHeight = if (lineHeight.isFinite() && lineHeight > 0f) lineHeight else DEFAULT_LINE_HEIGHT,
                 themeMode = themeMode,
                 brightness = brightnessRaw?.takeIf { it.isFinite() }?.coerceIn(0f, 1f),
-                isScrollMode = prefs.getBoolean(KEY_SCROLL_MODE, true),
+                isScrollMode = prefs.getBoolean(KEY_SCROLL_MODE, false),
                 ttsRate = prefs.getFloat(KEY_TTS_RATE, DEFAULT_TTS_RATE),
                 ttsPitch = prefs.getFloat(KEY_TTS_PITCH, DEFAULT_TTS_PITCH),
                 justifyText = prefs.getBoolean(KEY_JUSTIFY_TEXT, false),
@@ -99,3 +100,91 @@ class ReaderSettingsStore(context: Context) {
         val DEFAULT_THEME_MODE = ReaderThemeMode.SYSTEM
     }
 }
+
+/** Per-book settings overrides, stored as one JSON object per book id. */
+object BookSettingsStore {
+    private const val PREFS = "book_prefs"
+
+    fun loadOverrides(context: Context, bookId: String): JSONObject? {
+        return try {
+            val raw = context.applicationContext
+                .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(bookId, null) ?: return null
+            JSONObject(raw)
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    fun saveOverrides(context: Context, bookId: String, overrides: JSONObject?) {
+        val editor = context.applicationContext
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+        if (overrides == null || overrides.length() == 0) {
+            editor.remove(bookId)
+        } else {
+            editor.putString(bookId, overrides.toString())
+        }
+        editor.apply()
+    }
+
+    fun clearOverrides(context: Context, bookId: String) {
+        context.applicationContext
+            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .remove(bookId)
+            .apply()
+    }
+}
+
+fun ReaderSettings.applyOverrides(overrides: JSONObject?): ReaderSettings {
+    if (overrides == null) return this
+    return copy(
+        fontScale = overrides.optDouble("fontScale", fontScale.toDouble()).toFloat(),
+        lineHeight = overrides.optDouble("lineHeight", lineHeight.toDouble()).toFloat(),
+        themeMode = runCatching {
+            ReaderThemeMode.valueOf(overrides.optString("themeMode"))
+        }.getOrDefault(themeMode),
+        brightness = if (overrides.has("brightness")) {
+            if (overrides.isNull("brightness")) null
+            else overrides.optDouble("brightness").toFloat()
+        } else brightness,
+        isScrollMode = overrides.optBoolean("isScrollMode", isScrollMode),
+        ttsRate = overrides.optDouble("ttsRate", ttsRate.toDouble()).toFloat(),
+        ttsPitch = overrides.optDouble("ttsPitch", ttsPitch.toDouble()).toFloat(),
+        justifyText = overrides.optBoolean("justifyText", justifyText),
+        horizontalMarginDp = overrides
+            .optDouble("horizontalMarginDp", horizontalMarginDp.toDouble())
+            .toFloat()
+            .coerceIn(16f, 48f),
+    )
+}
+
+fun ReaderSettings.diffOverrides(global: ReaderSettings): JSONObject {
+    val o = JSONObject()
+    if (fontScale != global.fontScale) o.put("fontScale", fontScale.toDouble())
+    if (lineHeight != global.lineHeight) o.put("lineHeight", lineHeight.toDouble())
+    if (themeMode != global.themeMode) o.put("themeMode", themeMode.name)
+    if (brightness != global.brightness) {
+        o.put("brightness", brightness?.toDouble() ?: JSONObject.NULL)
+    }
+    if (isScrollMode != global.isScrollMode) o.put("isScrollMode", isScrollMode)
+    if (ttsRate != global.ttsRate) o.put("ttsRate", ttsRate.toDouble())
+    if (ttsPitch != global.ttsPitch) o.put("ttsPitch", ttsPitch.toDouble())
+    if (justifyText != global.justifyText) o.put("justifyText", justifyText)
+    if (horizontalMarginDp != global.horizontalMarginDp) {
+        o.put("horizontalMarginDp", horizontalMarginDp.toDouble())
+    }
+    return o
+}
+
+fun ReaderSettings.coerced(): ReaderSettings = copy(
+    fontScale = if (fontScale.isFinite()) fontScale.coerceIn(0.7f, 2.0f) else 1.0f,
+    lineHeight = if (lineHeight.isFinite()) lineHeight.coerceIn(1.2f, 2.2f) else 1.6f,
+    brightness = brightness?.takeIf { it.isFinite() }?.coerceIn(0f, 1f),
+    horizontalMarginDp = if (horizontalMarginDp.isFinite()) {
+        horizontalMarginDp.coerceIn(16f, 48f)
+    } else {
+        24f
+    },
+)

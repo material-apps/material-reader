@@ -20,4 +20,26 @@
     <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
+    <string name="library_view_grid">Izgara görünümü</string>
+    <string name="library_view_list">Liste görünümü</string>
+    <string name="library_all_books">Tüm kitaplar</string>
+    <string name="library_recent_title">En son</string>
+    <string name="library_shelf_empty">Bu rafta henüz kitap yok</string>
+    <string name="library_shelf_chip_count">%1$s (%2$d)</string>
+    <string name="library_status_all">Tüm durumlar</string>
+    <string name="library_status_unread">Okunmadı</string>
+    <string name="library_status_reading">Okunuyor</string>
+    <string name="library_status_finished">Bitirildi</string>
+    <string name="library_shelf_actions">Raf seçenekleri</string>
+    <string name="library_shelf_create">Yeni raf</string>
+    <string name="library_shelf_name_hint">Raf adı</string>
+    <string name="library_shelf_delete_title">Raf silinsin mi?</string>
+    <string name="library_shelf_delete_message">Bu raftaki kitaplar kitaplığınızda kalır. Yalnızca raf kaldırılır.</string>
+    <string name="library_rename_shelf">Rafı yeniden adlandır</string>
+    <string name="library_add_to_shelf">Rafa ekle</string>
+    <string name="library_selected_count">%1$d seçildi</string>
+    <string name="library_delete_selected_message">%1$d kitap bu cihazdan silinecek. Bu işlem geri alınamaz.</string>
+    <string name="library_status_empty">Bu filtreyle eşleşen kitap yok</string>
+    <string name="library_create">Oluştur</string>
+    <string name="library_clear_selection">Seçimi temizle</string>
 </resources>

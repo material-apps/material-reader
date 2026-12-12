@@ -31,4 +31,9 @@
     <string name="settings_restore">Herstellen</string>
     <string name="settings_cancel">Annuleren</string>
     <string name="settings_restored">Back-up hersteld</string>
+    <string name="settings_stats_title">Leesstatistieken</string>
+    <string name="settings_stats_total">Totale leestijd</string>
+    <string name="settings_stats_today">Vandaag</string>
+    <string name="settings_stats_finished">Uitgelezen boeken</string>
+    <string name="settings_stats_duration_format">%1$dh %2$dm</string>
 </resources>

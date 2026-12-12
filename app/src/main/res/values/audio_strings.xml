@@ -9,4 +9,25 @@
     <string name="audio_load_failed">Could not play that file. It may be damaged or in an unsupported format.</string>
     <string name="audio_position_format">%1$s / %2$s</string>
     <string name="audio_speed_format">%1$s×</string>
+    <string name="audio_search_hint">Search audiobooks</string>
+    <string name="audio_import_files">Import files</string>
+    <string name="audio_import_folder">Import folder</string>
+    <string name="audio_importing">Importing…</string>
+    <string name="audio_import_failed">Import failed. Try audio files like MP3 or M4B.</string>
+    <string name="audio_import_done">Audiobook added</string>
+    <string name="audio_delete_title">Delete audiobook?</string>
+    <string name="audio_delete_message">The audio files and playback position will be deleted from this device.</string>
+    <string name="audio_deleted">Audiobook deleted</string>
+    <string name="audio_book_actions">Audiobook options</string>
+    <string name="audio_bookmark_add">Add bookmark</string>
+    <string name="audio_bookmark_title_hint">Title (optional)</string>
+    <string name="audio_bookmark_note_hint">Note (optional)</string>
+    <string name="audio_sleep">Sleep timer</string>
+    <string name="audio_sleep_end_chapter">End of chapter</string>
+    <string name="audio_sleep_finished">Sleep timer finished</string>
+    <string name="audio_chapters">Chapters</string>
+    <string name="audio_bookmarks">Bookmarks</string>
+    <string name="audio_no_audiobooks_title">No audiobooks yet</string>
+    <string name="audio_no_audiobooks_hint">Import MP3 or M4B audiobooks from this device.</string>
+    <string name="audio_finished">Finished</string>
 </resources>

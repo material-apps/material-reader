@@ -27,4 +27,6 @@
     <string name="bookinfo_progress_label">प्रगति</string>
     <string name="bookinfo_highlights_label">हाइलाइट</string>
     <string name="bookinfo_bookmarks_label">बुकमार्क</string>
+    <string name="bookinfo_reading_time">पढ़ने का समय</string>
+    <string name="bookinfo_duration_format">%1$dh %2$dm</string>
 </resources>

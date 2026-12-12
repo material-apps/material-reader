@@ -38,6 +38,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -50,9 +52,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.materialapps.reader.R
 import com.materialapps.reader.data.BookBackup
+import com.materialapps.reader.data.BookSort
+import com.materialapps.reader.data.LibraryStore
 import com.materialapps.reader.data.ReaderSettings
 import com.materialapps.reader.data.ReaderSettingsStore
 import com.materialapps.reader.data.ReaderThemeMode
+import java.util.Calendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -65,6 +70,9 @@ fun SettingsScreen(onBack: () -> Unit) {
     val scrollState = rememberScrollState()
 
     var settings by remember { mutableStateOf<ReaderSettings?>(null) }
+    var statsTotalSeconds by remember { mutableLongStateOf(0L) }
+    var statsTodaySeconds by remember { mutableLongStateOf(0L) }
+    var finishedBooks by remember { mutableIntStateOf(0) }
     var showLicenses by remember { mutableStateOf(false) }
     var pendingRestoreUri by remember { mutableStateOf<Uri?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
@@ -74,9 +82,31 @@ fun SettingsScreen(onBack: () -> Unit) {
     }
 
     LaunchedEffect(Unit) {
-        settings = withContext(Dispatchers.IO) {
-            ReaderSettingsStore(appContext).load()
+        val loaded = withContext(Dispatchers.IO) {
+            val loadedSettings = ReaderSettingsStore(appContext).load()
+            val stats = runCatching {
+                LibraryStore(appContext).use { store ->
+                    val total = store.totalActiveSeconds()
+                    val dayStart = Calendar.getInstance().apply {
+                        set(Calendar.HOUR_OF_DAY, 0)
+                        set(Calendar.MINUTE, 0)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
+                    }.timeInMillis
+                    val today = store.readingSessions()
+                        .filter { it.startedAt >= dayStart }
+                        .sumOf { it.activeSeconds }
+                    val finished = store.listBooks("", BookSort.RECENT, null)
+                        .count { it.progressPercent >= 0.99f }
+                    Triple(total, today, finished)
+                }
+            }.getOrDefault(Triple(0L, 0L, 0))
+            Pair(loadedSettings, stats)
         }
+        settings = loaded.first
+        statsTotalSeconds = loaded.second.first
+        statsTodaySeconds = loaded.second.second
+        finishedBooks = loaded.second.third
     }
 
     fun persist(newSettings: ReaderSettings) {
@@ -277,6 +307,45 @@ fun SettingsScreen(onBack: () -> Unit) {
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         Text(
+                            text = stringResource(R.string.settings_stats_title),
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(stringResource(R.string.settings_stats_total))
+                            Text(formatDuration(statsTotalSeconds))
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(stringResource(R.string.settings_stats_today))
+                            Text(formatDuration(statsTodaySeconds))
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(stringResource(R.string.settings_stats_finished))
+                            Text(finishedBooks.toString())
+                        }
+                    }
+                }
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = MaterialTheme.shapes.large,
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    ),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Text(
                             text = stringResource(R.string.settings_backup_section),
                             style = MaterialTheme.typography.titleMedium
                         )
@@ -380,4 +449,11 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
         )
     }
+}
+
+@Composable
+private fun formatDuration(totalSeconds: Long): String {
+    val hours = totalSeconds / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    return stringResource(R.string.settings_stats_duration_format, hours, minutes)
 }

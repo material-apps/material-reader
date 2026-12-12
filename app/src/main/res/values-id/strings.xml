@@ -20,4 +20,26 @@
     <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
+    <string name="library_view_grid">Tampilan grid</string>
+    <string name="library_view_list">Tampilan daftar</string>
+    <string name="library_all_books">Semua buku</string>
+    <string name="library_recent_title">Terbaru</string>
+    <string name="library_shelf_empty">Belum ada buku di rak ini</string>
+    <string name="library_shelf_chip_count">%1$s (%2$d)</string>
+    <string name="library_status_all">Semua status</string>
+    <string name="library_status_unread">Belum dibaca</string>
+    <string name="library_status_reading">Sedang membaca</string>
+    <string name="library_status_finished">Selesai</string>
+    <string name="library_shelf_actions">Opsi rak</string>
+    <string name="library_shelf_create">Rak baru</string>
+    <string name="library_shelf_name_hint">Nama rak</string>
+    <string name="library_shelf_delete_title">Hapus rak?</string>
+    <string name="library_shelf_delete_message">Buku dalam rak ini tetap berada di perpustakaan Anda. Hanya rak yang dihapus.</string>
+    <string name="library_rename_shelf">Ganti nama rak</string>
+    <string name="library_add_to_shelf">Tambah ke rak</string>
+    <string name="library_selected_count">%1$d dipilih</string>
+    <string name="library_delete_selected_message">%1$d buku akan dihapus dari perangkat ini. Ini tidak dapat dibatalkan.</string>
+    <string name="library_status_empty">Tidak ada buku yang cocok dengan filter ini</string>
+    <string name="library_create">Buat</string>
+    <string name="library_clear_selection">Bersihkan pilihan</string>
 </resources>

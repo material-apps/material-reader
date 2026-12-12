@@ -31,4 +31,9 @@
     <string name="settings_restore">पुनर्स्थापित करें</string>
     <string name="settings_cancel">रद्द करें</string>
     <string name="settings_restored">बैकअप पुनर्स्थापित किया गया</string>
+    <string name="settings_stats_title">पढ़ने के आँकड़े</string>
+    <string name="settings_stats_total">कुल पढ़ने का समय</string>
+    <string name="settings_stats_today">आज</string>
+    <string name="settings_stats_finished">समाप्त पुस्तकें</string>
+    <string name="settings_stats_duration_format">%1$dh %2$dm</string>
 </resources>

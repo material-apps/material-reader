@@ -31,4 +31,9 @@
     <string name="settings_restore">Restore</string>
     <string name="settings_cancel">Cancel</string>
     <string name="settings_restored">Backup restored</string>
+    <string name="settings_stats_title">Reading stats</string>
+    <string name="settings_stats_total">Total reading time</string>
+    <string name="settings_stats_today">Today</string>
+    <string name="settings_stats_finished">Finished books</string>
+    <string name="settings_stats_duration_format">%1$dh %2$dm</string>
 </resources>

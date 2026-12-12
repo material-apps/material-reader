@@ -20,4 +20,26 @@
     <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
+    <string name="library_view_grid">Rasteransicht</string>
+    <string name="library_view_list">Listenansicht</string>
+    <string name="library_all_books">Alle Bücher</string>
+    <string name="library_recent_title">Zuletzt</string>
+    <string name="library_shelf_empty">Noch keine Bücher in diesem Regal</string>
+    <string name="library_shelf_chip_count">%1$s (%2$d)</string>
+    <string name="library_status_all">Alle Status</string>
+    <string name="library_status_unread">Ungelesen</string>
+    <string name="library_status_reading">Am Lesen</string>
+    <string name="library_status_finished">Gelesen</string>
+    <string name="library_shelf_actions">Regaloptionen</string>
+    <string name="library_shelf_create">Neues Regal</string>
+    <string name="library_shelf_name_hint">Regalname</string>
+    <string name="library_shelf_delete_title">Regal löschen?</string>
+    <string name="library_shelf_delete_message">Bücher in diesem Regal bleiben in deiner Bibliothek. Nur das Regal wird entfernt.</string>
+    <string name="library_rename_shelf">Regal umbenennen</string>
+    <string name="library_add_to_shelf">Zum Regal hinzufügen</string>
+    <string name="library_selected_count">%1$d ausgewählt</string>
+    <string name="library_delete_selected_message">%1$d Bücher werden von diesem Gerät gelöscht. Dies kann nicht rückgängig gemacht werden.</string>
+    <string name="library_status_empty">Keine Bücher entsprechen diesem Filter</string>
+    <string name="library_create">Erstellen</string>
+    <string name="library_clear_selection">Auswahl aufheben</string>
 </resources>

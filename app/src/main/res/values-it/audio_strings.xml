@@ -9,4 +9,25 @@
     <string name="audio_load_failed">Impossibile riprodurre il file. Potrebbe essere danneggiato o in un formato non supportato.</string>
     <string name="audio_position_format">%1$s / %2$s</string>
     <string name="audio_speed_format">%1$s×</string>
+    <string name="audio_search_hint">Cerca audiolibri</string>
+    <string name="audio_import_files">Importa file</string>
+    <string name="audio_import_folder">Importa cartella</string>
+    <string name="audio_importing">Importazione…</string>
+    <string name="audio_import_failed">Importazione non riuscita. Prova file audio come MP3 o M4B.</string>
+    <string name="audio_import_done">Audiolibro aggiunto</string>
+    <string name="audio_delete_title">Eliminare l’audiolibro?</string>
+    <string name="audio_delete_message">I file audio e la posizione di riproduzione verranno eliminati da questo dispositivo.</string>
+    <string name="audio_deleted">Audiolibro eliminato</string>
+    <string name="audio_book_actions">Opzioni audiolibro</string>
+    <string name="audio_bookmark_add">Aggiungi segnalibro</string>
+    <string name="audio_bookmark_title_hint">Titolo (facoltativo)</string>
+    <string name="audio_bookmark_note_hint">Nota (facoltativa)</string>
+    <string name="audio_sleep">Timer di spegnimento</string>
+    <string name="audio_sleep_end_chapter">Fine del capitolo</string>
+    <string name="audio_sleep_finished">Timer di spegnimento completato</string>
+    <string name="audio_chapters">Capitoli</string>
+    <string name="audio_bookmarks">Segnalibro</string>
+    <string name="audio_no_audiobooks_title">Nessun audiolibro</string>
+    <string name="audio_no_audiobooks_hint">Importa audiolibri MP3 o M4B da questo dispositivo.</string>
+    <string name="audio_finished">Terminato</string>
 </resources>

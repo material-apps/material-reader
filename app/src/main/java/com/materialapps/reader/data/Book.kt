@@ -42,6 +42,13 @@ data class Highlight(
     val createdAt: Long
 )
 
+data class Shelf(
+    val id: String,
+    val name: String,
+    val sortOrder: Int,
+    val createdAt: Long
+)
+
 data class BookInfoCache(
     val bookId: String,
     val olKey: String?,
@@ -57,6 +64,49 @@ data class BookInfoCache(
     val coverUrl: String?,
     val editionKey: String?,
     val fetchedAt: Long
+)
+
+data class ReadingSession(
+    val id: String,
+    val bookId: String,
+    val startedAt: Long,
+    val endedAt: Long,
+    val activeSeconds: Long
+)
+
+data class AudioBook(
+    val id: String,
+    val title: String,
+    val author: String?,
+    val coverFileName: String?,
+    val durationMs: Long,
+    val positionMs: Long,
+    val currentFileId: String?,
+    val speed: Float,
+    val finished: Boolean,
+    val lastPlayedAt: Long?,
+    val addedAt: Long
+)
+
+data class AudioFileRow(
+    val id: String,
+    val audioBookId: String,
+    val fileName: String,
+    val name: String,
+    val orderIndex: Int,
+    val durationMs: Long,
+    val sizeBytes: Long
+)
+
+data class AudioBookmark(
+    val id: String,
+    val audioBookId: String,
+    val fileId: String,
+    val positionMs: Long,
+    val title: String?,
+    val note: String?,
+    val kind: String,
+    val createdAt: Long
 )
 
 enum class BookSort { RECENT, TITLE, AUTHOR, PROGRESS }

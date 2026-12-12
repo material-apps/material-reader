@@ -20,4 +20,26 @@
     <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
+    <string name="library_view_grid">Vista griglia</string>
+    <string name="library_view_list">Vista elenco</string>
+    <string name="library_all_books">Tutti i libri</string>
+    <string name="library_recent_title">Recenti</string>
+    <string name="library_shelf_empty">Nessun libro ancora in questo scaffale</string>
+    <string name="library_shelf_chip_count">%1$s (%2$d)</string>
+    <string name="library_status_all">Tutti gli stati</string>
+    <string name="library_status_unread">Non letto</string>
+    <string name="library_status_reading">In lettura</string>
+    <string name="library_status_finished">Terminato</string>
+    <string name="library_shelf_actions">Opzioni scaffale</string>
+    <string name="library_shelf_create">Nuovo scaffale</string>
+    <string name="library_shelf_name_hint">Nome scaffale</string>
+    <string name="library_shelf_delete_title">Eliminare lo scaffale?</string>
+    <string name="library_shelf_delete_message">I libri in questo scaffale restano nella tua libreria. Viene rimosso solo lo scaffale.</string>
+    <string name="library_rename_shelf">Rinomina scaffale</string>
+    <string name="library_add_to_shelf">Aggiungi allo scaffale</string>
+    <string name="library_selected_count">%1$d selezionati</string>
+    <string name="library_delete_selected_message">%1$d libri verranno eliminati da questo dispositivo. Questa operazione non può essere annullata.</string>
+    <string name="library_status_empty">Nessun libro corrisponde a questo filtro</string>
+    <string name="library_create">Crea</string>
+    <string name="library_clear_selection">Cancella selezione</string>
 </resources>

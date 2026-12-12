@@ -27,4 +27,6 @@
     <string name="bookinfo_progress_label">進度</string>
     <string name="bookinfo_highlights_label">醒目提示</string>
     <string name="bookinfo_bookmarks_label">書籤</string>
+    <string name="bookinfo_reading_time">閱讀時間</string>
+    <string name="bookinfo_duration_format">%1$dh %2$dm</string>
 </resources>

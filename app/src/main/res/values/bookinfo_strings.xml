@@ -27,4 +27,6 @@
     <string name="bookinfo_progress_label">Progress</string>
     <string name="bookinfo_highlights_label">Highlights</string>
     <string name="bookinfo_bookmarks_label">Bookmarks</string>
+    <string name="bookinfo_reading_time">Reading time</string>
+    <string name="bookinfo_duration_format">%1$dh %2$dm</string>
 </resources>

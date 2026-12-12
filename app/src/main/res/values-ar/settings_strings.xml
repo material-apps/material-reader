@@ -31,4 +31,9 @@
     <string name="settings_restore">استعادة</string>
     <string name="settings_cancel">إلغاء</string>
     <string name="settings_restored">تمت استعادة النسخة الاحتياطية</string>
+    <string name="settings_stats_title">إحصاءات القراءة</string>
+    <string name="settings_stats_total">إجمالي وقت القراءة</string>
+    <string name="settings_stats_today">اليوم</string>
+    <string name="settings_stats_finished">الكتب المنتهية</string>
+    <string name="settings_stats_duration_format">%1$dh %2$dm</string>
 </resources>

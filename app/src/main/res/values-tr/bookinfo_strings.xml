@@ -27,4 +27,6 @@
     <string name="bookinfo_progress_label">İlerleme</string>
     <string name="bookinfo_highlights_label">Vurgulamalar</string>
     <string name="bookinfo_bookmarks_label">Yer işaretleri</string>
+    <string name="bookinfo_reading_time">Okuma süresi</string>
+    <string name="bookinfo_duration_format">%1$dh %2$dm</string>
 </resources>

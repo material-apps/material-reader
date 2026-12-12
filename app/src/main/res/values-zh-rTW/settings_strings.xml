@@ -31,4 +31,9 @@
     <string name="settings_restore">還原</string>
     <string name="settings_cancel">取消</string>
     <string name="settings_restored">備份已還原</string>
+    <string name="settings_stats_title">閱讀統計</string>
+    <string name="settings_stats_total">總閱讀時間</string>
+    <string name="settings_stats_today">今天</string>
+    <string name="settings_stats_finished">已讀完書籍</string>
+    <string name="settings_stats_duration_format">%1$dh %2$dm</string>
 </resources>

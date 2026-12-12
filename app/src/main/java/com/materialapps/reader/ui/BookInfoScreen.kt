@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -99,6 +100,7 @@ fun BookInfoScreen(bookId: String, onBack: () -> Unit) {
     var embeddedIsbn by remember { mutableStateOf<String?>(null) }
     var highlightCount by remember { mutableIntStateOf(0) }
     var bookmarkCount by remember { mutableIntStateOf(0) }
+    var readingSeconds by remember { mutableLongStateOf(0L) }
     var isLoading by remember { mutableStateOf(true) }
 
     var queryTitle by remember { mutableStateOf("") }
@@ -118,6 +120,7 @@ fun BookInfoScreen(bookId: String, onBack: () -> Unit) {
             var loadedCache: BookInfoCache? = null
             var loadedHighlights = 0
             var loadedBookmarks = 0
+            var loadedReadingSeconds = 0L
             var loadedTitle = ""
             var loadedAuthor: String? = null
             var loadedIsbn: String? = null
@@ -131,6 +134,7 @@ fun BookInfoScreen(bookId: String, onBack: () -> Unit) {
                         loadedCache = store.getBookInfoCache(bookId)
                         loadedHighlights = store.highlightsForBook(bookId).size
                         loadedBookmarks = store.bookmarksForBook(bookId).size
+                        loadedReadingSeconds = store.totalActiveSeconds(bookId)
                         val parsed = try {
                             val file = BookImporter.bookFile(appContext, storedBook)
                             file.inputStream().use { input ->
@@ -166,6 +170,7 @@ fun BookInfoScreen(bookId: String, onBack: () -> Unit) {
                 cache = loadedCache,
                 highlightCount = loadedHighlights,
                 bookmarkCount = loadedBookmarks,
+                readingSeconds = loadedReadingSeconds,
                 embeddedTitle = loadedTitle,
                 embeddedAuthor = loadedAuthor,
                 embeddedIsbn = loadedIsbn,
@@ -177,6 +182,7 @@ fun BookInfoScreen(bookId: String, onBack: () -> Unit) {
         cache = loaded.cache
         highlightCount = loaded.highlightCount
         bookmarkCount = loaded.bookmarkCount
+        readingSeconds = loaded.readingSeconds
         embeddedTitle = loaded.embeddedTitle
         embeddedAuthor = loaded.embeddedAuthor
         embeddedIsbn = loaded.embeddedIsbn
@@ -448,6 +454,14 @@ fun BookInfoScreen(bookId: String, onBack: () -> Unit) {
                         InfoRow(
                             labelRes = R.string.bookinfo_bookmarks_label,
                             valueText = bookmarkCount.toString(),
+                        )
+                        InfoRow(
+                            labelRes = R.string.bookinfo_reading_time,
+                            valueText = stringResource(
+                                R.string.bookinfo_duration_format,
+                                readingSeconds / 3600,
+                                (readingSeconds % 3600) / 60,
+                            ),
                         )
                     }
                 }
@@ -757,6 +771,7 @@ private data class LoadedBookInfo(
     val cache: BookInfoCache?,
     val highlightCount: Int,
     val bookmarkCount: Int,
+    val readingSeconds: Long,
     val embeddedTitle: String,
     val embeddedAuthor: String?,
     val embeddedIsbn: String?,

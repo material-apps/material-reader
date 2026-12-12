@@ -231,7 +231,7 @@ class BookParserTest {
             listOf<BookBlock>(
                 BookBlock.Heading(1, "Chapter One"),
                 BookBlock.Paragraph("Hello world."),
-                BookBlock.Image("Cover art"),
+                BookBlock.Image(alt = "Cover art", src = "OEBPS/cover.jpg"),
             ),
             chapter.blocks,
         )
@@ -465,6 +465,101 @@ class BookParserTest {
     }
 
     @Test
+    fun epubInlineSpans() {
+        val chapterXhtml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <html xmlns="http://www.w3.org/1999/xhtml">
+              <head><title>Chapter One</title></head>
+              <body>
+                <h1>Chapter One</h1>
+                <p>Hello <strong>bold</strong> and <em>ital</em> <a href="https://example.com">link</a>.</p>
+              </body>
+            </html>
+        """.trimIndent()
+
+        val book = parseEpub(chapterXhtml)
+
+        val chapter = book.chapters[0]
+        val paragraph = chapter.blocks.filterIsInstance<BookBlock.Paragraph>().first()
+        assertEquals("Hello bold and ital link.", paragraph.text)
+
+        val bold = paragraph.spans.firstOrNull { it.kind == InlineSpan.Kind.BOLD }
+        assertNotNull(bold)
+        assertEquals("bold", paragraph.text.substring(bold!!.start, bold!!.end))
+
+        val italic = paragraph.spans.firstOrNull { it.kind == InlineSpan.Kind.ITALIC }
+        assertNotNull(italic)
+        assertEquals("ital", paragraph.text.substring(italic!!.start, italic!!.end))
+
+        val link = paragraph.spans.firstOrNull { it.kind == InlineSpan.Kind.LINK_EXTERNAL }
+        assertNotNull(link)
+        assertEquals("https://example.com", link!!.target)
+        assertEquals("link", paragraph.text.substring(link!!.start, link!!.end))
+    }
+
+    @Test
+    fun epubFootnote() {
+        val chapterXhtml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops">
+              <head><title>Chapter One</title></head>
+              <body>
+                <p>Text.<a epub:type="footnote" href="#fn1" id="fnr1"><sup>1</sup></a></p>
+                <aside epub:type="footnote" id="fn1"><p>Footnote body.</p></aside>
+              </body>
+            </html>
+        """.trimIndent()
+
+        val book = parseEpub(chapterXhtml)
+
+        val chapter = book.chapters[0]
+        assertEquals(1, chapter.footnotes.size)
+        val footnote = chapter.footnotes[0]
+        assertEquals("fn1", footnote.id)
+        assertTrue(footnote.text.contains("Footnote body."))
+
+        val paragraph = chapter.blocks.filterIsInstance<BookBlock.Paragraph>().first()
+        val footnoteLink = paragraph.spans.firstOrNull {
+            it.kind == InlineSpan.Kind.LINK_FOOTNOTE
+        }
+        assertNotNull(footnoteLink)
+        assertEquals("fn1", footnoteLink!!.target)
+
+        // The footnote definition must not be duplicated in the main flow.
+        assertTrue(
+            chapter.blocks.filterIsInstance<BookBlock.Paragraph>()
+                .none { it.text.contains("Footnote body.") },
+        )
+    }
+
+    @Test
+    fun epubImageRetained() {
+        val chapterXhtml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <html xmlns="http://www.w3.org/1999/xhtml">
+              <head><title>Chapter One</title></head>
+              <body>
+                <h1>Chapter One</h1>
+                <p>Pic chapter.</p>
+                <img src="pic.jpg" alt="A picture"/>
+              </body>
+            </html>
+        """.trimIndent()
+
+        val book = parseEpub(
+            chapterXhtml,
+            extraEntries = linkedMapOf("OEBPS/pic.jpg" to byteArrayOf(9, 8, 7)),
+        )
+
+        val chapter = book.chapters[0]
+        val image = chapter.blocks.filterIsInstance<BookBlock.Image>().first()
+        assertEquals("A picture", image.alt)
+        assertNotNull(image.src)
+        assertTrue(image.src!!.endsWith("pic.jpg"))
+        assertArrayEquals(byteArrayOf(9, 8, 7), book.images[image.src!!])
+    }
+
+    @Test
     fun formatForFileNameCases() {
         assertEquals(BookSourceFormat.EPUB, BookParsers.formatForFileName("Book.EPUB"))
         assertEquals(BookSourceFormat.TXT, BookParsers.formatForFileName("a/b/x.txt"))
@@ -475,6 +570,46 @@ class BookParserTest {
     fun titleFromFileNameCases() {
         assertEquals("My Book", BookParsers.titleFromFileName("My Book.epub"))
         assertEquals("x", BookParsers.titleFromFileName("a/b/x.txt"))
+    }
+
+    /** Builds a minimal one-chapter EPUB around [chapterXhtml] and parses it. */
+    private fun parseEpub(
+        chapterXhtml: String,
+        extraEntries: Map<String, ByteArray> = emptyMap(),
+    ): ParsedBook {
+        val containerXml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+              <rootfiles>
+                <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+              </rootfiles>
+            </container>
+        """.trimIndent()
+        val contentOpf = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" version="3.0">
+              <metadata>
+                <dc:identifier id="bookid">urn:test:book</dc:identifier>
+                <dc:title>Inline Title</dc:title>
+                <dc:creator>Test Author</dc:creator>
+                <dc:language>en</dc:language>
+              </metadata>
+              <manifest>
+                <item id="ch1" href="ch1.xhtml" media-type="application/xhtml+xml"/>
+              </manifest>
+              <spine>
+                <itemref idref="ch1"/>
+              </spine>
+            </package>
+        """.trimIndent()
+
+        val entries = linkedMapOf<String, ByteArray>(
+            "META-INF/container.xml" to containerXml.toByteArray(Charsets.UTF_8),
+            "OEBPS/content.opf" to contentOpf.toByteArray(Charsets.UTF_8),
+            "OEBPS/ch1.xhtml" to chapterXhtml.toByteArray(Charsets.UTF_8),
+        )
+        entries.putAll(extraEntries)
+        return EpubParser.parse(ByteArrayInputStream(zipBytes(entries)), "Fallback Title")
     }
 
     private fun zipBytes(entries: Map<String, ByteArray>): ByteArray {

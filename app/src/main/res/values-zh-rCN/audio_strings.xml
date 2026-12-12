@@ -9,4 +9,25 @@
     <string name="audio_load_failed">无法播放该文件。它可能已损坏或格式不受支持。</string>
     <string name="audio_position_format">%1$s / %2$s</string>
     <string name="audio_speed_format">%1$s×</string>
+    <string name="audio_search_hint">搜索有声书</string>
+    <string name="audio_import_files">导入文件</string>
+    <string name="audio_import_folder">导入文件夹</string>
+    <string name="audio_importing">正在导入…</string>
+    <string name="audio_import_failed">导入失败。请尝试 MP3 或 M4B 等音频文件。</string>
+    <string name="audio_import_done">已添加有声书</string>
+    <string name="audio_delete_title">删除有声书？</string>
+    <string name="audio_delete_message">该有声书的音频文件和播放进度将从此设备删除。</string>
+    <string name="audio_deleted">已删除有声书</string>
+    <string name="audio_book_actions">有声书选项</string>
+    <string name="audio_bookmark_add">添加书签</string>
+    <string name="audio_bookmark_title_hint">标题（可选）</string>
+    <string name="audio_bookmark_note_hint">笔记（可选）</string>
+    <string name="audio_sleep">睡眠定时器</string>
+    <string name="audio_sleep_end_chapter">章节结束时</string>
+    <string name="audio_sleep_finished">睡眠定时器已结束</string>
+    <string name="audio_chapters">章节</string>
+    <string name="audio_bookmarks">书签</string>
+    <string name="audio_no_audiobooks_title">暂无有声书</string>
+    <string name="audio_no_audiobooks_hint">从此设备导入 MP3 或 M4B 有声书。</string>
+    <string name="audio_finished">已完成</string>
 </resources>

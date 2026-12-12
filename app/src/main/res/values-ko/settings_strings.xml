@@ -31,4 +31,9 @@
     <string name="settings_restore">복원</string>
     <string name="settings_cancel">취소</string>
     <string name="settings_restored">백업이 복원되었습니다</string>
+    <string name="settings_stats_title">읽기 통계</string>
+    <string name="settings_stats_total">총 읽기 시간</string>
+    <string name="settings_stats_today">오늘</string>
+    <string name="settings_stats_finished">완료한 책</string>
+    <string name="settings_stats_duration_format">%1$dh %2$dm</string>
 </resources>

@@ -27,4 +27,6 @@
     <string name="bookinfo_progress_label">進行状況</string>
     <string name="bookinfo_highlights_label">ハイライト</string>
     <string name="bookinfo_bookmarks_label">しおり</string>
+    <string name="bookinfo_reading_time">読書時間</string>
+    <string name="bookinfo_duration_format">%1$dh %2$dm</string>
 </resources>

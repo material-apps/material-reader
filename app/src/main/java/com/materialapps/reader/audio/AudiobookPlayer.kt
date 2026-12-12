@@ -133,6 +133,7 @@ class AudiobookPlayer(
      */
     fun play() {
         if (isReleasedFlag) return
+        runCatching { player?.setVolume(1f, 1f) }
         when (state) {
             AudioPlayerState.COMPLETED -> tryStart(seekToZero = true)
             AudioPlayerState.READY, AudioPlayerState.PAUSED ->
@@ -213,6 +214,22 @@ class AudiobookPlayer(
     }
 
     /**
+     * Sets playback volume, coerced to 0f..1f. Used by the sleep-timer fade;
+     * volume is reset to 1f on load/prepare and on [play] so a fade from a
+     * previous session does not persist.
+     */
+    fun setVolume(volume: Float) {
+        if (isReleasedFlag) return
+        val v =
+            if (volume.isNaN() || volume.isInfinite()) {
+                1f
+            } else {
+                volume.coerceIn(0f, 1f)
+            }
+        runCatching { player?.setVolume(v, v) }
+    }
+
+    /**
      * Releases the underlying player and removes ticker callbacks.
      * Idempotent: subsequent calls are no-ops and emit no callback.
      */
@@ -246,6 +263,7 @@ class AudiobookPlayer(
             runCatching {
                 val mp = ensurePlayer()
                 mp.reset()
+                runCatching { mp.setVolume(1f, 1f) }
                 // reset() may drop listeners on some implementations, so
                 // always re-attach them after a reset.
                 attachListeners(mp)
@@ -300,6 +318,7 @@ class AudiobookPlayer(
                         .getOrDefault(0)
                         .coerceAtLeast(0)
                 lastPositionMs = 0
+                runCatching { preparedPlayer.setVolume(1f, 1f) }
                 if (speedField != 1f) {
                     runCatching {
                         preparedPlayer.playbackParams =

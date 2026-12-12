@@ -31,4 +31,9 @@
     <string name="settings_restore">Restaurar</string>
     <string name="settings_cancel">Cancelar</string>
     <string name="settings_restored">Copia de seguridad restaurada</string>
+    <string name="settings_stats_title">Estadísticas de lectura</string>
+    <string name="settings_stats_total">Tiempo total de lectura</string>
+    <string name="settings_stats_today">Hoy</string>
+    <string name="settings_stats_finished">Libros terminados</string>
+    <string name="settings_stats_duration_format">%1$dh %2$dm</string>
 </resources>
