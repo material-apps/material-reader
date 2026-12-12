@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Zero permissions by design. -->
+    <!-- Only permission: INTERNET, used solely for the manual, user-tapped Open Library lookup on the Book Info screen. No accounts, tracking, or automatic network use. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="false"

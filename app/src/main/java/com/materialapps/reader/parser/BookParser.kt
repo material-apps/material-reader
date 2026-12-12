@@ -77,12 +77,15 @@ data class BookChapter(
  * The caller is responsible for persisting it to a cover file. A default
  * of null keeps existing constructions (e.g. [TxtParser]) compiling.
  * Equality and hashing compare [coverBytes] by content, not by reference.
+ * [isbn] is the normalized ISBN extracted from EPUB OPF metadata, or null
+ * when none was found (always null for [TxtParser]).
  */
 data class ParsedBook(
     val title: String?,
     val author: String?,
     val chapters: List<BookChapter>,
     val coverBytes: ByteArray? = null,
+    val isbn: String? = null,
 ) {
     val chapterCount: Int
         get() = chapters.size
@@ -96,6 +99,7 @@ data class ParsedBook(
         if (title != other.title) return false
         if (author != other.author) return false
         if (chapters != other.chapters) return false
+        if (isbn != other.isbn) return false
         val mine = coverBytes
         val theirs = other.coverBytes
         return if (mine == null || theirs == null) {
@@ -110,6 +114,7 @@ data class ParsedBook(
         result = 31 * result + (author?.hashCode() ?: 0)
         result = 31 * result + chapters.hashCode()
         result = 31 * result + (coverBytes?.contentHashCode() ?: 0)
+        result = 31 * result + (isbn?.hashCode() ?: 0)
         return result
     }
 }
@@ -313,6 +318,12 @@ object EpubParser {
         val opfTitle = firstMetadataText("dc\\:title", "title")
         val opfAuthor = firstMetadataText("dc\\:creator", "creator")
 
+        // dc:identifier texts in document order. The opf:scheme attribute is
+        // ignored on purpose; selection is content-based (see extractIsbn).
+        val identifierElements = opfDoc.select("dc\\:identifier")
+            .let { if (it.isNotEmpty()) it else opfDoc.select("identifier") }
+        val opfIsbn = extractIsbn(identifierElements.map { it.text() })
+
         val manifestItems = opfDoc.select("manifest item")
         val manifestHrefById = linkedMapOf<String, String>()
         for (item in manifestItems) {
@@ -415,6 +426,7 @@ object EpubParser {
             author = opfAuthor,
             chapters = chapters,
             coverBytes = coverBytes,
+            isbn = opfIsbn,
         )
     }
 
@@ -473,6 +485,50 @@ object EpubParser {
             i++
         }
         return ByteArray(bytes.size) { index -> bytes[index] }.decodeToString()
+    }
+
+    /**
+     * Picks the ISBN from raw dc:identifier texts: the first candidate with a
+     * valid checksum wins; otherwise the first shape-valid candidate (no
+     * checksum) is returned; otherwise null.
+     */
+    private fun extractIsbn(rawIdentifiers: List<String>): String? {
+        val candidates = rawIdentifiers.mapNotNull { normalizeIsbn(it) }
+        return candidates.firstOrNull { isValidIsbnChecksum(it) } ?: candidates.firstOrNull()
+    }
+
+    /**
+     * Shape-normalizes a raw identifier: trims, strips a case-insensitive
+     * "urn:isbn:" prefix, removes hyphens and spaces, and uppercases.
+     * Returns the normalized candidate only when it has ISBN-13 shape
+     * (13 digits starting 978/979) or ISBN-10 shape (9 digits + digit/X);
+     * checksum validity is checked separately by [isValidIsbnChecksum].
+     */
+    private fun normalizeIsbn(raw: String): String? {
+        var value = raw.trim()
+        if (value.startsWith("urn:isbn:", ignoreCase = true)) {
+            value = value.substring("urn:isbn:".length)
+        }
+        value = value.filter { it != '-' && it != ' ' }.uppercase()
+        return when {
+            value.length == 13 && value.all { it.isDigit() } &&
+                (value.startsWith("978") || value.startsWith("979")) -> value
+            value.length == 10 && value.dropLast(1).all { it.isDigit() } &&
+                (value.last().isDigit() || value.last() == 'X') -> value
+            else -> null
+        }
+    }
+
+    /** Checksum validation for a shape-normalized ISBN-10 or ISBN-13. */
+    private fun isValidIsbnChecksum(candidate: String): Boolean = when (candidate.length) {
+        13 -> candidate.withIndex().sumOf { (index, ch) ->
+            ch.digitToInt() * if (index % 2 == 0) 1 else 3
+        } % 10 == 0
+        10 -> candidate.withIndex().sumOf { (index, ch) ->
+            val digit = if (ch == 'X') 10 else ch.digitToInt()
+            digit * (10 - index)
+        } % 11 == 0
+        else -> false
     }
 
     private fun collapseWhitespace(text: String): String =

@@ -1,8 +1,6 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">المكتبة</string>
-    <string name="library_open_settings">الإعدادات</string>
-    <string name="library_open_notes">الملاحظات</string>
     <string name="library_empty_title">لا توجد كتب بعد</string>
     <string name="library_empty_hint">ستظهر هنا الكتب التي تضيفها.</string>
     <string name="search_hint">ابحث بالعنوان أو المؤلف</string>
@@ -19,6 +17,7 @@
     <string name="delete_book">حذف</string>
     <string name="cancel">إلغاء</string>
     <string name="library_continue_title">متابعة القراءة</string>
+    <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
 </resources>

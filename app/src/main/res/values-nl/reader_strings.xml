@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">Alinea markeren</string>
     <string name="reader_highlighted">Alinea gemarkeerd</string>
     <string name="reader_tts_unavailable">Voorlezen is niet beschikbaar op dit apparaat</string>
+    <string name="reader_display_settings">Weergave</string>
+    <string name="reader_theme">Thema</string>
+    <string name="reader_font_size_label">Lettergrootte</string>
+    <string name="reader_font_decrease">Lettergrootte verkleinen</string>
+    <string name="reader_font_increase">Lettergrootte vergroten</string>
+    <string name="reader_line_spacing">Regelafstand</string>
 </resources>

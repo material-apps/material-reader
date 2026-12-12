@@ -6,6 +6,7 @@ import android.app.Activity
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -154,7 +156,7 @@ fun NotesHubScreen(onOpenBook: (Book) -> Unit, onBack: () -> Unit) {
             TopAppBar(
                 title = { Text(stringResource(R.string.annotations_title)) },
                 actions = {
-                    TextButton(
+                    IconButton(
                         onClick = {
                             exportLauncher.launch(
                                 Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
@@ -165,7 +167,10 @@ fun NotesHubScreen(onOpenBook: (Book) -> Unit, onBack: () -> Unit) {
                             )
                         },
                     ) {
-                        Text(stringResource(R.string.annotations_export))
+                        Icon(
+                            painter = painterResource(R.drawable.ic_share),
+                            contentDescription = stringResource(R.string.annotations_export),
+                        )
                     }
                 },
                 navigationIcon = {
@@ -410,46 +415,55 @@ private fun HighlightCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.largeIncreased,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = h.text,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 6,
-                overflow = TextOverflow.Ellipsis,
-            )
-            h.note?.takeIf { it.isNotBlank() }?.let { note ->
-                Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = note,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    fontStyle = FontStyle.Italic,
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = bookTitle ?: stringResource(R.string.annotations_unknown_book),
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
+                    text = h.text,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 6,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = dateText,
-                    style = MaterialTheme.typography.labelSmall,
-                )
+                h.note?.takeIf { it.isNotBlank() }?.let { note ->
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = note,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontStyle = FontStyle.Italic,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = bookTitle ?: stringResource(R.string.annotations_unknown_book),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = dateText,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
             }
-            TextButton(
-                onClick = onDelete,
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(R.string.annotations_delete))
+            IconButton(onClick = onDelete) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_delete),
+                    contentDescription = stringResource(R.string.annotations_delete),
+                )
             }
         }
     }
@@ -470,45 +484,54 @@ private fun BookmarkCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.largeIncreased,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = b.excerpt.ifBlank { b.anchor },
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-            )
-            b.chapterTitle?.takeIf { it.isNotBlank() }?.let { chapterTitle ->
-                Spacer(Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = chapterTitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.height(8.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = bookTitle ?: stringResource(R.string.annotations_unknown_book),
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
+                    text = b.excerpt.ifBlank { b.anchor },
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 4,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.weight(1f))
-                Text(
-                    text = dateText,
-                    style = MaterialTheme.typography.labelSmall,
-                )
+                b.chapterTitle?.takeIf { it.isNotBlank() }?.let { chapterTitle ->
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = chapterTitle,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = bookTitle ?: stringResource(R.string.annotations_unknown_book),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.weight(1f))
+                    Text(
+                        text = dateText,
+                        style = MaterialTheme.typography.labelSmall,
+                    )
+                }
             }
-            TextButton(
-                onClick = onDelete,
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(R.string.annotations_delete))
+            IconButton(onClick = onDelete) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_delete),
+                    contentDescription = stringResource(R.string.annotations_delete),
+                )
             }
         }
     }

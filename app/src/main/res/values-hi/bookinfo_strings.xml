@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookinfo_consent_title">पुस्तक विवरण ऑनलाइन खोजें?</string>
+    <string name="bookinfo_consent_body">इससे इस पुस्तक का ISBN या शीर्षक और लेखक openlibrary.org को उसकी कवर छवि और विवरण खोजने के लिए भेजा जाएगा। पुस्तकें आयात करते समय कुछ भी स्वतः नहीं भेजा जाता है। पुस्तक जानकारी Open Library द्वारा प्रदान की जाती है, जो Internet Archive की एक परियोजना है।</string>
+    <string name="bookinfo_consent_accept">खोजें</string>
+    <string name="bookinfo_consent_decline">अभी नहीं</string>
+    <string name="bookinfo_error_network">Open Library तक नहीं पहुँचा जा सका। अपना कनेक्शन जाँचें और फिर से प्रयास करें।</string>
+    <string name="bookinfo_error_rate_limited">Open Library अभी व्यस्त है। थोड़ी देर प्रतीक्षा करें और फिर से प्रयास करें।</string>
+    <string name="bookinfo_error_generic">इसे खोजते समय कुछ गलत हो गया। फिर से प्रयास करें।</string>
+    <string name="bookinfo_title">पुस्तक जानकारी</string>
+    <string name="bookinfo_lookup">ऑनलाइन खोजें</string>
+    <string name="bookinfo_searching">Open Library में खोजा जा रहा है…</string>
+    <string name="bookinfo_not_found">Open Library पर कोई मेल खाती पुस्तक नहीं मिली। नीचे शीर्षक या लेखक संपादित करके देखें।</string>
+    <string name="bookinfo_retry">फिर से प्रयास करें</string>
+    <string name="bookinfo_refresh">ताज़ा करें</string>
+    <string name="bookinfo_ratings_format">%1$s · %2$d रेटिंग</string>
+    <string name="bookinfo_about">इस पुस्तक के बारे में</string>
+    <string name="bookinfo_subjects">विषय</string>
+    <string name="bookinfo_published">प्रकाशित</string>
+    <string name="bookinfo_publisher">प्रकाशक</string>
+    <string name="bookinfo_isbn">ISBN</string>
+    <string name="bookinfo_source_note">पुस्तक जानकारी Open Library से, जो Internet Archive की एक परियोजना है। रेटिंग Open Library समुदाय से हैं।</string>
+    <string name="bookinfo_open_library">Open Library पर खोलें</string>
+    <string name="bookinfo_candidate_hint">कौन सा संस्करण आपका है?</string>
+    <string name="bookinfo_edit_hint">शीर्षक या लेखक गलत हो सकता है — खोजने से पहले संपादित करें:</string>
+    <string name="bookinfo_query_title_label">शीर्षक</string>
+    <string name="bookinfo_query_author_label">लेखक</string>
+    <string name="bookinfo_progress_label">प्रगति</string>
+    <string name="bookinfo_highlights_label">हाइलाइट</string>
+    <string name="bookinfo_bookmarks_label">बुकमार्क</string>
+</resources>

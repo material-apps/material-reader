@@ -1,8 +1,6 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">Bibliothèque</string>
-    <string name="library_open_settings">Paramètres</string>
-    <string name="library_open_notes">Notes</string>
     <string name="library_empty_title">Aucun livre pour l’instant</string>
     <string name="library_empty_hint">Les livres que vous ajoutez apparaîtront ici.</string>
     <string name="search_hint">Rechercher un titre ou un auteur</string>
@@ -19,6 +17,7 @@
     <string name="delete_book">Supprimer</string>
     <string name="cancel">Annuler</string>
     <string name="library_continue_title">Continuer la lecture</string>
+    <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
 </resources>

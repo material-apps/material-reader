@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookinfo_consent_title">オンラインで本の詳細を調べますか？</string>
+    <string name="bookinfo_consent_body">これにより、この本のISBNまたはタイトルと著者がopenlibrary.orgに送信され、カバーと詳細が検索されます。本をインポートするときに自動的に何かが送信されることはありません。本の情報は、Internet ArchiveのプロジェクトであるOpen Libraryによって提供されています。</string>
+    <string name="bookinfo_consent_accept">調べる</string>
+    <string name="bookinfo_consent_decline">今はしない</string>
+    <string name="bookinfo_error_network">Open Libraryに接続できませんでした。接続を確認して、もう一度お試しください。</string>
+    <string name="bookinfo_error_rate_limited">Open Libraryは現在混み合っています。少し待ってからもう一度お試しください。</string>
+    <string name="bookinfo_error_generic">検索中に問題が発生しました。もう一度お試しください。</string>
+    <string name="bookinfo_title">本の情報</string>
+    <string name="bookinfo_lookup">オンラインで調べる</string>
+    <string name="bookinfo_searching">Open Libraryを検索中…</string>
+    <string name="bookinfo_not_found">Open Libraryに一致する本が見つかりませんでした。下のタイトルまたは著者を編集してお試しください。</string>
+    <string name="bookinfo_retry">もう一度試す</string>
+    <string name="bookinfo_refresh">更新</string>
+    <string name="bookinfo_ratings_format">%1$s · %2$d件の評価</string>
+    <string name="bookinfo_about">この本について</string>
+    <string name="bookinfo_subjects">トピック</string>
+    <string name="bookinfo_published">出版</string>
+    <string name="bookinfo_publisher">出版社</string>
+    <string name="bookinfo_isbn">ISBN</string>
+    <string name="bookinfo_source_note">本の情報はInternet ArchiveのプロジェクトであるOpen Libraryから提供されています。評価はOpen Libraryコミュニティによるものです。</string>
+    <string name="bookinfo_open_library">Open Libraryで開く</string>
+    <string name="bookinfo_candidate_hint">どの版がお持ちのものですか？</string>
+    <string name="bookinfo_edit_hint">タイトルまたは著者が間違っている可能性があります。検索前に編集してください:</string>
+    <string name="bookinfo_query_title_label">タイトル</string>
+    <string name="bookinfo_query_author_label">著者</string>
+    <string name="bookinfo_progress_label">進行状況</string>
+    <string name="bookinfo_highlights_label">ハイライト</string>
+    <string name="bookinfo_bookmarks_label">しおり</string>
+</resources>

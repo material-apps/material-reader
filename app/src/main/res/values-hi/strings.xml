@@ -1,8 +1,6 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">पुस्तकालय</string>
-    <string name="library_open_settings">सेटिंग्स</string>
-    <string name="library_open_notes">नोट्स</string>
     <string name="library_empty_title">अभी कोई पुस्तक नहीं</string>
     <string name="library_empty_hint">आपके द्वारा जोड़ी गई पुस्तकें यहाँ दिखाई देंगी।</string>
     <string name="search_hint">शीर्षक या लेखक खोजें</string>
@@ -19,6 +17,7 @@
     <string name="delete_book">मिटाएँ</string>
     <string name="cancel">रद्द करें</string>
     <string name="library_continue_title">पढ़ना जारी रखें</string>
+    <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
 </resources>

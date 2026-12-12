@@ -42,6 +42,23 @@ data class Highlight(
     val createdAt: Long
 )
 
+data class BookInfoCache(
+    val bookId: String,
+    val olKey: String?,
+    val isbn: String?,
+    val title: String?,
+    val author: String?,
+    val publisher: String?,
+    val publishDate: String?,
+    val description: String?,
+    val subjects: List<String>,
+    val ratingAvg: Float?,
+    val ratingsCount: Int?,
+    val coverUrl: String?,
+    val editionKey: String?,
+    val fetchedAt: Long
+)
+
 enum class BookSort { RECENT, TITLE, AUTHOR, PROGRESS }
 
 /** Reading-position anchors in `chapter:offset` form. */

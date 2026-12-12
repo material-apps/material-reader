@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookinfo_consent_title">Cari detail buku secara online?</string>
+    <string name="bookinfo_consent_body">Ini akan mengirim ISBN atau judul dan penulis buku ini ke openlibrary.org untuk menemukan sampul dan detailnya. Tidak ada yang dikirim secara otomatis saat Anda mengimpor buku. Info buku disediakan oleh Open Library, sebuah proyek Internet Archive.</string>
+    <string name="bookinfo_consent_accept">Cari</string>
+    <string name="bookinfo_consent_decline">Nanti saja</string>
+    <string name="bookinfo_error_network">Tidak dapat menjangkau Open Library. Periksa koneksi Anda dan coba lagi.</string>
+    <string name="bookinfo_error_rate_limited">Open Library sedang sibuk saat ini. Tunggu sebentar dan coba lagi.</string>
+    <string name="bookinfo_error_generic">Terjadi kesalahan saat mencari ini. Coba lagi.</string>
+    <string name="bookinfo_title">Info buku</string>
+    <string name="bookinfo_lookup">Cari secara online</string>
+    <string name="bookinfo_searching">Mencari di Open Library…</string>
+    <string name="bookinfo_not_found">Tidak ditemukan buku yang cocok di Open Library. Coba edit judul atau penulis di bawah ini.</string>
+    <string name="bookinfo_retry">Coba lagi</string>
+    <string name="bookinfo_refresh">Segarkan</string>
+    <string name="bookinfo_ratings_format">%1$s · %2$d penilaian</string>
+    <string name="bookinfo_about">Tentang buku ini</string>
+    <string name="bookinfo_subjects">Subjek</string>
+    <string name="bookinfo_published">Diterbitkan</string>
+    <string name="bookinfo_publisher">Penerbit</string>
+    <string name="bookinfo_isbn">ISBN</string>
+    <string name="bookinfo_source_note">Info buku dari Open Library, sebuah proyek Internet Archive. Penilaian berasal dari komunitas Open Library.</string>
+    <string name="bookinfo_open_library">Buka di Open Library</string>
+    <string name="bookinfo_candidate_hint">Edisi mana yang milik Anda?</string>
+    <string name="bookinfo_edit_hint">Judul atau penulis mungkin salah — edit sebelum mencari:</string>
+    <string name="bookinfo_query_title_label">Judul</string>
+    <string name="bookinfo_query_author_label">Penulis</string>
+    <string name="bookinfo_progress_label">Kemajuan</string>
+    <string name="bookinfo_highlights_label">Sorotan</string>
+    <string name="bookinfo_bookmarks_label">Penanda</string>
+</resources>

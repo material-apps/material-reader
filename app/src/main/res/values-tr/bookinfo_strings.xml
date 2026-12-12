@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookinfo_consent_title">Kitap bilgileri çevrimiçi aransın mı?</string>
+    <string name="bookinfo_consent_body">Bu işlem, kapağını ve ayrıntılarını bulmak için bu kitabın ISBN kodunu veya başlığını ve yazarını openlibrary.org adresine gönderecek. Kitapları içe aktardığınızda hiçbir şey otomatik olarak gönderilmez. Kitap bilgileri, bir Internet Archive projesi olan Open Library tarafından sağlanır.</string>
+    <string name="bookinfo_consent_accept">Ara</string>
+    <string name="bookinfo_consent_decline">Şimdi değil</string>
+    <string name="bookinfo_error_network">Open Library sitesine ulaşılamadı. Bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="bookinfo_error_rate_limited">Open Library şu anda yoğun. Bir süre bekleyip tekrar deneyin.</string>
+    <string name="bookinfo_error_generic">Arama sırasında bir şeyler yanlış gitti. Tekrar deneyin.</string>
+    <string name="bookinfo_title">Kitap bilgileri</string>
+    <string name="bookinfo_lookup">Çevrimiçi ara</string>
+    <string name="bookinfo_searching">Open Library içinde arama yapılıyor…</string>
+    <string name="bookinfo_not_found">Open Library üzerinde eşleşen kitap bulunamadı. Aşağıdaki başlığı veya yazarı düzenlemeyi deneyin.</string>
+    <string name="bookinfo_retry">Tekrar dene</string>
+    <string name="bookinfo_refresh">Yenile</string>
+    <string name="bookinfo_ratings_format">%1$s · %2$d değerlendirme</string>
+    <string name="bookinfo_about">Bu kitap hakkında</string>
+    <string name="bookinfo_subjects">Konular</string>
+    <string name="bookinfo_published">Yayınlanma tarihi</string>
+    <string name="bookinfo_publisher">Yayınevi</string>
+    <string name="bookinfo_isbn">ISBN</string>
+    <string name="bookinfo_source_note">Kitap bilgileri, bir Internet Archive projesi olan Open Library sitesinden alınmıştır. Puanlar, Open Library topluluğundan gelmektedir.</string>
+    <string name="bookinfo_open_library">Open Library üzerinde aç</string>
+    <string name="bookinfo_candidate_hint">Hangi baskı sizin kitabınız?</string>
+    <string name="bookinfo_edit_hint">Başlık veya yazar yanlış olabilir — aramadan önce düzenleyin:</string>
+    <string name="bookinfo_query_title_label">Başlık</string>
+    <string name="bookinfo_query_author_label">Yazar</string>
+    <string name="bookinfo_progress_label">İlerleme</string>
+    <string name="bookinfo_highlights_label">Vurgulamalar</string>
+    <string name="bookinfo_bookmarks_label">Yer işaretleri</string>
+</resources>

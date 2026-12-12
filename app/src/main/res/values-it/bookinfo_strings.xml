@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookinfo_consent_title">Cercare i dettagli del libro online?</string>
+    <string name="bookinfo_consent_body">Questo invierà l’ISBN o il titolo e l’autore di questo libro a openlibrary.org per trovarne la copertina e i dettagli. Quando importi libri, non viene inviato nulla automaticamente. Le informazioni sui libri sono fornite da Open Library, un progetto di Internet Archive.</string>
+    <string name="bookinfo_consent_accept">Cerca</string>
+    <string name="bookinfo_consent_decline">Non ora</string>
+    <string name="bookinfo_error_network">Impossibile raggiungere Open Library. Controlla la connessione e riprova.</string>
+    <string name="bookinfo_error_rate_limited">Open Library è occupato in questo momento. Aspetta un momento e riprova.</string>
+    <string name="bookinfo_error_generic">Qualcosa è andato storto durante la ricerca. Riprova.</string>
+    <string name="bookinfo_title">Informazioni sul libro</string>
+    <string name="bookinfo_lookup">Cerca online</string>
+    <string name="bookinfo_searching">Ricerca in Open Library…</string>
+    <string name="bookinfo_not_found">Nessun libro corrispondente trovato in Open Library. Prova a modificare il titolo o l’autore qui sotto.</string>
+    <string name="bookinfo_retry">Riprova</string>
+    <string name="bookinfo_refresh">Aggiorna</string>
+    <string name="bookinfo_ratings_format">%1$s · %2$d valutazioni</string>
+    <string name="bookinfo_about">Informazioni su questo libro</string>
+    <string name="bookinfo_subjects">Soggetti</string>
+    <string name="bookinfo_published">Pubblicato</string>
+    <string name="bookinfo_publisher">Editore</string>
+    <string name="bookinfo_isbn">ISBN</string>
+    <string name="bookinfo_source_note">Informazioni sui libri da Open Library, un progetto di Internet Archive. Le valutazioni provengono dalla comunità di Open Library.</string>
+    <string name="bookinfo_open_library">Apri in Open Library</string>
+    <string name="bookinfo_candidate_hint">Quale edizione è la tua?</string>
+    <string name="bookinfo_edit_hint">Il titolo o l’autore potrebbero essere errati — modificali prima della ricerca:</string>
+    <string name="bookinfo_query_title_label">Titolo</string>
+    <string name="bookinfo_query_author_label">Autore</string>
+    <string name="bookinfo_progress_label">Avanzamento</string>
+    <string name="bookinfo_highlights_label">Evidenziazioni</string>
+    <string name="bookinfo_bookmarks_label">Segnalibri</string>
+</resources>

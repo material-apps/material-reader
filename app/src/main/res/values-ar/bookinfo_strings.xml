@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookinfo_consent_title">البحث عن تفاصيل الكتاب عبر الإنترنت؟</string>
+    <string name="bookinfo_consent_body">سيؤدي هذا إلى إرسال رقم ISBN أو عنوان هذا الكتاب ومؤلفه إلى openlibrary.org للعثور على غلافه وتفاصيله. لا يتم إرسال أي شيء تلقائيًا عند استيراد الكتب. يتم توفير معلومات الكتاب بواسطة Open Library، وهو مشروع تابع لـ Internet Archive.</string>
+    <string name="bookinfo_consent_accept">بحث</string>
+    <string name="bookinfo_consent_decline">ليس الآن</string>
+    <string name="bookinfo_error_network">تعذّر الوصول إلى Open Library. تحقق من اتصالك وحاول مرة أخرى.</string>
+    <string name="bookinfo_error_rate_limited">Open Library مشغول الآن. انتظر لحظة وحاول مرة أخرى.</string>
+    <string name="bookinfo_error_generic">حدث خطأ أثناء البحث عن هذا. حاول مرة أخرى.</string>
+    <string name="bookinfo_title">معلومات الكتاب</string>
+    <string name="bookinfo_lookup">البحث عبر الإنترنت</string>
+    <string name="bookinfo_searching">جارٍ البحث في Open Library…</string>
+    <string name="bookinfo_not_found">لم يتم العثور على كتاب مطابق في Open Library. جرّب تحرير العنوان أو المؤلف أدناه.</string>
+    <string name="bookinfo_retry">حاول مرة أخرى</string>
+    <string name="bookinfo_refresh">تحديث</string>
+    <string name="bookinfo_ratings_format">%1$s · %2$d تقييمات</string>
+    <string name="bookinfo_about">حول هذا الكتاب</string>
+    <string name="bookinfo_subjects">الموضوعات</string>
+    <string name="bookinfo_published">تاريخ النشر</string>
+    <string name="bookinfo_publisher">الناشر</string>
+    <string name="bookinfo_isbn">ISBN</string>
+    <string name="bookinfo_source_note">معلومات الكتاب من Open Library، وهو مشروع تابع لـ Internet Archive. التقييمات من مجتمع Open Library.</string>
+    <string name="bookinfo_open_library">فتح في Open Library</string>
+    <string name="bookinfo_candidate_hint">أي إصدار هو إصدارك؟</string>
+    <string name="bookinfo_edit_hint">قد يكون العنوان أو المؤلف خاطئًا — حرّرهما قبل البحث:</string>
+    <string name="bookinfo_query_title_label">العنوان</string>
+    <string name="bookinfo_query_author_label">المؤلف</string>
+    <string name="bookinfo_progress_label">التقدم</string>
+    <string name="bookinfo_highlights_label">التظليلات</string>
+    <string name="bookinfo_bookmarks_label">الإشارات المرجعية</string>
+</resources>

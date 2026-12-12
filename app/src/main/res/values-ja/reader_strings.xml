@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">段落をハイライト</string>
     <string name="reader_highlighted">段落をハイライトしました</string>
     <string name="reader_tts_unavailable">読み上げはこの端末では利用できません</string>
+    <string name="reader_display_settings">表示</string>
+    <string name="reader_theme">テーマ</string>
+    <string name="reader_font_size_label">文字サイズ</string>
+    <string name="reader_font_decrease">文字サイズを小さくする</string>
+    <string name="reader_font_increase">文字サイズを大きくする</string>
+    <string name="reader_line_spacing">行間</string>
 </resources>

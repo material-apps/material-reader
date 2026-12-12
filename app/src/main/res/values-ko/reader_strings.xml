@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">단락 강조 표시</string>
     <string name="reader_highlighted">단락이 강조 표시되었습니다</string>
     <string name="reader_tts_unavailable">이 기기에서는 소리 내어 읽기를 사용할 수 없습니다</string>
+    <string name="reader_display_settings">표시</string>
+    <string name="reader_theme">테마</string>
+    <string name="reader_font_size_label">글꼴 크기</string>
+    <string name="reader_font_decrease">글꼴 크기 줄이기</string>
+    <string name="reader_font_increase">글꼴 크기 키우기</string>
+    <string name="reader_line_spacing">줄 간격</string>
 </resources>

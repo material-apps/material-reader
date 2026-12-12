@@ -1,8 +1,6 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">書庫</string>
-    <string name="library_open_settings">設定</string>
-    <string name="library_open_notes">筆記</string>
     <string name="library_empty_title">尚無書籍</string>
     <string name="library_empty_hint">您新增的書籍將顯示在這裡。</string>
     <string name="search_hint">搜尋標題或作者</string>
@@ -19,6 +17,7 @@
     <string name="delete_book">刪除</string>
     <string name="cancel">取消</string>
     <string name="library_continue_title">繼續閱讀</string>
+    <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
 </resources>

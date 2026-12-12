@@ -1,8 +1,6 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">라이브러리</string>
-    <string name="library_open_settings">설정</string>
-    <string name="library_open_notes">메모</string>
     <string name="library_empty_title">아직 책이 없습니다</string>
     <string name="library_empty_hint">추가한 책이 여기에 표시됩니다.</string>
     <string name="search_hint">제목 또는 저자 검색</string>
@@ -19,6 +17,7 @@
     <string name="delete_book">삭제</string>
     <string name="cancel">취소</string>
     <string name="library_continue_title">계속 읽기</string>
+    <string name="library_progress_percent">%1$d%%</string>
     <string name="book_format_txt">TXT</string>
     <string name="book_format_epub">EPUB</string>
 </resources>

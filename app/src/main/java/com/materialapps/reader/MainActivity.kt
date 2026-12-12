@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.materialapps.reader.ui.AudiobookScreen
+import com.materialapps.reader.ui.BookInfoScreen
 import com.materialapps.reader.ui.LibraryScreen
 import com.materialapps.reader.ui.NotesHubScreen
 import com.materialapps.reader.ui.ReaderScreen
@@ -27,6 +28,7 @@ private sealed interface Destination {
     data object Notes : Destination
     data object Audiobooks : Destination
     data class Reading(val bookId: String) : Destination
+    data class BookInfo(val bookId: String) : Destination
 }
 
 class MainActivity : ComponentActivity() {
@@ -60,11 +62,12 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     when (val dest = destination) {
-                        Destination.Library -> LibraryScreen(onOpenBook = { destination = Destination.Reading(it.id) }, onOpenSettings = { destination = Destination.Settings }, onOpenNotes = { destination = Destination.Notes }, onOpenAudiobooks = { destination = Destination.Audiobooks })
+                        Destination.Library -> LibraryScreen(onOpenBook = { destination = Destination.Reading(it.id) }, onOpenSettings = { destination = Destination.Settings }, onOpenNotes = { destination = Destination.Notes }, onOpenAudiobooks = { destination = Destination.Audiobooks }, onOpenBookInfo = { destination = Destination.BookInfo(it.id) })
                         Destination.Settings -> SettingsScreen(onBack = { destination = Destination.Library })
                         Destination.Notes -> NotesHubScreen(onOpenBook = { destination = Destination.Reading(it.id) }, onBack = { destination = Destination.Library })
                         Destination.Audiobooks -> AudiobookScreen(onBack = { destination = Destination.Library })
                         is Destination.Reading -> ReaderScreen(bookId = dest.bookId, onBack = { destination = Destination.Library })
+                        is Destination.BookInfo -> BookInfoScreen(bookId = dest.bookId, onBack = { destination = Destination.Library })
                     }
                 }
             }

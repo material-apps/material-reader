@@ -6,8 +6,10 @@ import android.content.Context
 import android.graphics.BitmapFactory
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,13 +25,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -38,6 +41,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -49,6 +53,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -59,6 +64,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.materialapps.reader.R
+import com.materialapps.reader.full
 import com.materialapps.reader.data.Book
 import com.materialapps.reader.data.BookFormat
 import com.materialapps.reader.data.BookImporter
@@ -68,9 +74,10 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.roundToInt
 
 @Composable
-fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenSettings: () -> Unit, onOpenNotes: () -> Unit, onOpenAudiobooks: () -> Unit) {
+fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenSettings: () -> Unit, onOpenNotes: () -> Unit, onOpenAudiobooks: () -> Unit, onOpenBookInfo: (Book) -> Unit) {
     val context = LocalContext.current
     val appContext = context.applicationContext
     val scope = rememberCoroutineScope()
@@ -116,14 +123,23 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenSettings: () -> Unit, onOpen
             TopAppBar(
                 title = { Text(stringResource(R.string.library_title)) },
                 actions = {
-                    TextButton(onClick = onOpenSettings) {
-                        Text(stringResource(R.string.library_open_settings))
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_settings),
+                            contentDescription = stringResource(R.string.settings_title),
+                        )
                     }
-                    TextButton(onClick = onOpenNotes) {
-                        Text(stringResource(R.string.library_open_notes))
+                    IconButton(onClick = onOpenNotes) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_sticky_note_2),
+                            contentDescription = stringResource(R.string.annotations_title),
+                        )
                     }
-                    TextButton(onClick = onOpenAudiobooks) {
-                        Text(stringResource(R.string.audio_title))
+                    IconButton(onClick = onOpenAudiobooks) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_headphones),
+                            contentDescription = stringResource(R.string.audio_title),
+                        )
                     }
                 },
             )
@@ -138,7 +154,7 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenSettings: () -> Unit, onOpen
                 },
             ) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_menu_book),
+                    painter = painterResource(R.drawable.ic_add),
                     contentDescription = stringResource(R.string.add_book),
                 )
                 Spacer(Modifier.width(8.dp))
@@ -156,8 +172,35 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenSettings: () -> Unit, onOpen
                 value = query,
                 onValueChange = { query = it },
                 placeholder = { Text(stringResource(R.string.search_hint)) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_search),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        IconButton(onClick = { query = "" }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = stringResource(R.string.cancel),
+                            )
+                        }
+                    }
+                },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.full,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                ),
+                modifier = Modifier
+                    .height(56.dp)
+                    .fillMaxWidth(),
             )
             Row(
                 modifier = Modifier
@@ -238,12 +281,23 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenSettings: () -> Unit, onOpen
                             .weight(1f),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(
-                            text = stringResource(R.string.library_no_results),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                        )
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_search),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(64.dp),
+                            )
+                            Spacer(Modifier.height(16.dp))
+                            Text(
+                                text = stringResource(R.string.library_no_results),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
 
@@ -262,11 +316,10 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenSettings: () -> Unit, onOpen
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(top = 12.dp),
                                 )
-                                BookCard(
+                                ContinueHeroCard(
                                     book = continueBook,
                                     onClick = { onOpenBook(continueBook) },
-                                    onRemove = { pendingDelete = continueBook },
-                                    showDelete = false,
+                                    onInfoBook = { onOpenBookInfo(continueBook) },
                                 )
                             }
                         }
@@ -280,6 +333,7 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenSettings: () -> Unit, onOpen
                                     book = book,
                                     onClick = { onOpenBook(book) },
                                     onRemove = { pendingDelete = book },
+                                    onInfoBook = { onOpenBookInfo(book) },
                                 )
                             }
                         }
@@ -360,6 +414,7 @@ private fun BookCard(
     book: Book,
     onClick: () -> Unit,
     onRemove: () -> Unit,
+    onInfoBook: () -> Unit,
     showDelete: Boolean = true,
 ) {
     val cover = rememberBookCover(LocalContext.current, book)
@@ -368,7 +423,11 @@ private fun BookCard(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.largeIncreased,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -378,14 +437,14 @@ private fun BookCard(
                         contentDescription = book.title,
                         modifier = Modifier
                             .size(56.dp)
-                            .clip(RoundedCornerShape(12.dp)),
+                            .clip(MaterialTheme.shapes.medium),
                         contentScale = ContentScale.Crop,
                     )
                 } else {
                     Box(
                         modifier = Modifier
                             .size(56.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(MaterialTheme.shapes.medium)
                             .background(MaterialTheme.colorScheme.secondaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -426,9 +485,18 @@ private fun BookCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+                IconButton(onClick = onInfoBook) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_info),
+                        contentDescription = stringResource(R.string.bookinfo_title),
+                    )
+                }
                 if (showDelete) {
-                    TextButton(onClick = onRemove) {
-                        Text(stringResource(R.string.remove_book))
+                    IconButton(onClick = onRemove) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_delete),
+                            contentDescription = stringResource(R.string.remove_book),
+                        )
                     }
                 }
             }
@@ -437,6 +505,107 @@ private fun BookCard(
                 LinearProgressIndicator(
                     progress = { book.progressPercent.coerceIn(0f, 1f) },
                     modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ContinueHeroCard(
+    book: Book,
+    onClick: () -> Unit,
+    onInfoBook: () -> Unit,
+) {
+    val cover = rememberBookCover(LocalContext.current, book)
+    val percent = book.progressPercent.coerceIn(0f, 1f)
+    Card(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp),
+        shape = MaterialTheme.shapes.largeIncreased,
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (cover != null) {
+                Image(
+                    bitmap = cover,
+                    contentDescription = book.title,
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            shape = MaterialTheme.shapes.medium,
+                        ),
+                    contentScale = ContentScale.Crop,
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(72.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                        .border(
+                            width = 1.dp,
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                            shape = MaterialTheme.shapes.medium,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_menu_book),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.size(36.dp),
+                    )
+                }
+            }
+            Spacer(Modifier.width(16.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = book.title,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                book.author?.takeIf { it.isNotBlank() }?.let { author ->
+                    Text(
+                        text = author,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                LinearProgressIndicator(
+                    progress = { percent },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                )
+                Text(
+                    text = stringResource(
+                        R.string.library_progress_percent,
+                        (percent * 100).roundToInt(),
+                    ),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            IconButton(onClick = onInfoBook) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_info),
+                    contentDescription = stringResource(R.string.bookinfo_title),
                 )
             }
         }

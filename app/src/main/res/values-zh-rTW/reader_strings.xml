@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">醒目提示段落</string>
     <string name="reader_highlighted">已醒目提示段落</string>
     <string name="reader_tts_unavailable">此裝置不支援朗讀</string>
+    <string name="reader_display_settings">顯示</string>
+    <string name="reader_theme">主題</string>
+    <string name="reader_font_size_label">字型大小</string>
+    <string name="reader_font_decrease">縮小字型大小</string>
+    <string name="reader_font_increase">放大字型大小</string>
+    <string name="reader_line_spacing">行距</string>
 </resources>

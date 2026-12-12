@@ -11,10 +11,12 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -107,7 +109,7 @@ fun AudiobookScreen(onBack: () -> Unit) {
             val currentTitle = title
             if (currentTitle == null) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_menu_book),
+                    painter = painterResource(R.drawable.ic_headphones),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(64.dp),
@@ -186,15 +188,28 @@ fun AudiobookScreen(onBack: () -> Unit) {
                     },
                     enabled = durationMs > 0 && playerState != AudioPlayerState.PREPARING,
                 ) {
-                    Text(
-                        stringResource(
-                            if (playerState == AudioPlayerState.PLAYING) {
-                                R.string.audio_pause
-                            } else {
-                                R.string.audio_play
-                            },
-                        ),
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            painter = painterResource(
+                                if (playerState == AudioPlayerState.PLAYING) {
+                                    R.drawable.ic_pause
+                                } else {
+                                    R.drawable.ic_play
+                                },
+                            ),
+                            contentDescription = null,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(
+                                if (playerState == AudioPlayerState.PLAYING) {
+                                    R.string.audio_pause
+                                } else {
+                                    R.string.audio_play
+                                },
+                            ),
+                        )
+                    }
                 }
             }
 

@@ -174,6 +174,63 @@ class BookParserTest {
     }
 
     @Test
+    fun epubIsbnExtracted() {
+        val containerXml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+              <rootfiles>
+                <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+              </rootfiles>
+            </container>
+        """.trimIndent()
+
+        // The junk urn:uuid identifier comes first to prove ISBN selection
+        // skips non-ISBN identifiers. 9780134685991 checksum: alternating
+        // 1/3 weighted sum = 130, 130 % 10 == 0 (valid ISBN-13).
+        val contentOpf = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" version="3.0">
+              <metadata>
+                <dc:identifier>urn:uuid:abc</dc:identifier>
+                <dc:identifier>urn:isbn:978-0-13-468599-1</dc:identifier>
+                <dc:title>Isbn Title</dc:title>
+                <dc:creator>Isbn Author</dc:creator>
+                <dc:language>en</dc:language>
+              </metadata>
+              <manifest>
+                <item id="ch1" href="ch1.xhtml" media-type="application/xhtml+xml"/>
+              </manifest>
+              <spine>
+                <itemref idref="ch1"/>
+              </spine>
+            </package>
+        """.trimIndent()
+
+        val chapterXhtml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <html xmlns="http://www.w3.org/1999/xhtml">
+              <head><title>Chapter One</title></head>
+              <body>
+                <h1>Chapter One</h1>
+                <p>Hello world.</p>
+              </body>
+            </html>
+        """.trimIndent()
+
+        val zipBytes = zipBytes(
+            linkedMapOf<String, ByteArray>(
+                "META-INF/container.xml" to containerXml.toByteArray(Charsets.UTF_8),
+                "OEBPS/content.opf" to contentOpf.toByteArray(Charsets.UTF_8),
+                "OEBPS/ch1.xhtml" to chapterXhtml.toByteArray(Charsets.UTF_8),
+            ),
+        )
+
+        val book = EpubParser.parse(ByteArrayInputStream(zipBytes), "Fallback Title")
+
+        assertEquals("9780134685991", book.isbn)
+    }
+
+    @Test
     fun epubDrmRejected() {
         val containerXml = """
             <?xml version="1.0" encoding="UTF-8"?>

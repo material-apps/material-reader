@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookinfo_consent_title">Boekgegevens online opzoeken?</string>
+    <string name="bookinfo_consent_body">Hierbij worden de ISBN of titel en auteur van dit boek naar openlibrary.org verzonden om de cover en gegevens ervan te vinden. Er wordt niets automatisch verzonden wanneer je boeken importeert. Boekgegevens worden geleverd door Open Library, een project van het Internet Archive.</string>
+    <string name="bookinfo_consent_accept">Opzoeken</string>
+    <string name="bookinfo_consent_decline">Niet nu</string>
+    <string name="bookinfo_error_network">Open Library kon niet worden bereikt. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="bookinfo_error_rate_limited">Open Library is op dit moment druk bezet. Wacht even en probeer het opnieuw.</string>
+    <string name="bookinfo_error_generic">Er ging iets mis bij het opzoeken. Probeer het opnieuw.</string>
+    <string name="bookinfo_title">Boekgegevens</string>
+    <string name="bookinfo_lookup">Online opzoeken</string>
+    <string name="bookinfo_searching">Open Library doorzoeken…</string>
+    <string name="bookinfo_not_found">Geen overeenkomend boek gevonden op Open Library. Probeer de titel of auteur hieronder te bewerken.</string>
+    <string name="bookinfo_retry">Opnieuw proberen</string>
+    <string name="bookinfo_refresh">Vernieuwen</string>
+    <string name="bookinfo_ratings_format">%1$s · %2$d beoordelingen</string>
+    <string name="bookinfo_about">Over dit boek</string>
+    <string name="bookinfo_subjects">Onderwerpen</string>
+    <string name="bookinfo_published">Gepubliceerd</string>
+    <string name="bookinfo_publisher">Uitgever</string>
+    <string name="bookinfo_isbn">ISBN</string>
+    <string name="bookinfo_source_note">Boekgegevens van Open Library, een project van het Internet Archive. Beoordelingen zijn afkomstig van de Open Library-community.</string>
+    <string name="bookinfo_open_library">Openen op Open Library</string>
+    <string name="bookinfo_candidate_hint">Welke editie is die van jou?</string>
+    <string name="bookinfo_edit_hint">Titel of auteur kan onjuist zijn — bewerk vóór het zoeken:</string>
+    <string name="bookinfo_query_title_label">Titel</string>
+    <string name="bookinfo_query_author_label">Auteur</string>
+    <string name="bookinfo_progress_label">Voortgang</string>
+    <string name="bookinfo_highlights_label">Markeringen</string>
+    <string name="bookinfo_bookmarks_label">Bladwijzers</string>
+</resources>

@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
+import org.json.JSONArray
 import java.io.Closeable
 
 /**
@@ -54,15 +55,17 @@ class LibraryStore(context: Context) : Closeable {
                     created_at INTEGER NOT NULL
                 )"""
             )
+            db.execSQL(CREATE_BOOK_INFO_CACHE)
             db.execSQL("CREATE INDEX idx_bookmarks_book ON bookmarks (book_id, created_at)")
             db.execSQL("CREATE INDEX idx_highlights_book ON highlights (book_id, created_at)")
         }
 
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-            db.execSQL("DROP TABLE IF EXISTS highlights")
-            db.execSQL("DROP TABLE IF EXISTS bookmarks")
-            db.execSQL("DROP TABLE IF EXISTS books")
-            onCreate(db)
+            // Non-destructive: v2 only adds book_info_cache. (v1 previously
+            // dropped all tables here, losing user data; never do that again.)
+            if (oldVersion < 2) {
+                db.execSQL(CREATE_BOOK_INFO_CACHE)
+            }
         }
     }
 
@@ -148,12 +151,31 @@ class LibraryStore(context: Context) : Closeable {
         try {
             db.delete(TABLE_BOOKMARKS, "book_id = ?", arrayOf(id))
             db.delete(TABLE_HIGHLIGHTS, "book_id = ?", arrayOf(id))
+            db.delete(TABLE_BOOK_INFO_CACHE, "book_id = ?", arrayOf(id))
             deleted = db.delete(TABLE_BOOKS, "id = ?", arrayOf(id)) > 0
             db.setTransactionSuccessful()
         } finally {
             db.endTransaction()
         }
         return deleted
+    }
+
+    fun getBookInfoCache(bookId: String): BookInfoCache? {
+        var found: BookInfoCache? = null
+        helper.readableDatabase.query(
+            TABLE_BOOK_INFO_CACHE, null, "book_id = ?", arrayOf(bookId), null, null, null, "1"
+        ).use { cursor ->
+            if (cursor.moveToFirst()) {
+                found = cursor.toBookInfoCache()
+            }
+        }
+        return found
+    }
+
+    fun upsertBookInfoCache(info: BookInfoCache) {
+        helper.writableDatabase.insertWithOnConflict(
+            TABLE_BOOK_INFO_CACHE, null, info.toValues(), SQLiteDatabase.CONFLICT_REPLACE
+        )
     }
 
     fun addBookmark(b: Bookmark) {
@@ -277,6 +299,29 @@ class LibraryStore(context: Context) : Closeable {
         put(COL_CREATED_AT, createdAt)
     }
 
+    private fun ContentValues.putNullableString(column: String, value: String?) {
+        if (value == null) putNull(column) else put(column, value)
+    }
+
+    private fun BookInfoCache.toValues(): ContentValues = ContentValues().apply {
+        put(COL_INFO_BOOK_ID, bookId)
+        putNullableString(COL_OL_KEY, olKey)
+        putNullableString(COL_ISBN, isbn)
+        putNullableString(COL_TITLE, title)
+        putNullableString(COL_AUTHOR, author)
+        putNullableString(COL_PUBLISHER, publisher)
+        putNullableString(COL_PUBLISH_DATE, publishDate)
+        putNullableString(COL_DESCRIPTION, description)
+        put(COL_SUBJECTS_JSON, JSONArray(subjects).toString())
+        val avg = ratingAvg
+        if (avg == null) putNull(COL_RATING_AVG) else put(COL_RATING_AVG, avg)
+        val count = ratingsCount
+        if (count == null) putNull(COL_RATINGS_COUNT) else put(COL_RATINGS_COUNT, count)
+        putNullableString(COL_COVER_URL, coverUrl)
+        putNullableString(COL_EDITION_KEY, editionKey)
+        put(COL_FETCHED_AT, fetchedAt)
+    }
+
     private fun Cursor.stringOrNull(column: String): String? {
         val index = getColumnIndexOrThrow(column)
         return if (isNull(index)) null else getString(index)
@@ -324,13 +369,52 @@ class LibraryStore(context: Context) : Closeable {
         createdAt = getLong(getColumnIndexOrThrow(COL_CREATED_AT))
     )
 
+    private fun Cursor.toBookInfoCache(): BookInfoCache {
+        val subjectsJson = stringOrNull(COL_SUBJECTS_JSON)
+        val subjects = if (subjectsJson == null) {
+            emptyList()
+        } else {
+            try {
+                val array = JSONArray(subjectsJson)
+                List(array.length()) { index -> array.optString(index) }
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
+        val ratingAvgIndex = getColumnIndexOrThrow(COL_RATING_AVG)
+        val ratingsCountIndex = getColumnIndexOrThrow(COL_RATINGS_COUNT)
+        return BookInfoCache(
+            bookId = stringValue(COL_INFO_BOOK_ID),
+            olKey = stringOrNull(COL_OL_KEY),
+            isbn = stringOrNull(COL_ISBN),
+            title = stringOrNull(COL_TITLE),
+            author = stringOrNull(COL_AUTHOR),
+            publisher = stringOrNull(COL_PUBLISHER),
+            publishDate = stringOrNull(COL_PUBLISH_DATE),
+            description = stringOrNull(COL_DESCRIPTION),
+            subjects = subjects,
+            ratingAvg = if (isNull(ratingAvgIndex)) null else getFloat(ratingAvgIndex),
+            ratingsCount = if (isNull(ratingsCountIndex)) null else getInt(ratingsCountIndex),
+            coverUrl = stringOrNull(COL_COVER_URL),
+            editionKey = stringOrNull(COL_EDITION_KEY),
+            fetchedAt = getLong(getColumnIndexOrThrow(COL_FETCHED_AT))
+        )
+    }
+
     private companion object {
         const val DATABASE_NAME = "material_reader.db"
-        const val DATABASE_VERSION = 1
+        const val DATABASE_VERSION = 2
 
         const val TABLE_BOOKS = "books"
         const val TABLE_BOOKMARKS = "bookmarks"
         const val TABLE_HIGHLIGHTS = "highlights"
+        const val TABLE_BOOK_INFO_CACHE = "book_info_cache"
+
+        const val CREATE_BOOK_INFO_CACHE =
+            "CREATE TABLE book_info_cache (book_id TEXT PRIMARY KEY, ol_key TEXT, " +
+                "isbn TEXT, title TEXT, author TEXT, publisher TEXT, publish_date TEXT, " +
+                "description TEXT, subjects_json TEXT, rating_avg REAL, " +
+                "ratings_count INTEGER, cover_url TEXT, edition_key TEXT, fetched_at INTEGER)"
 
         const val COL_ID = "id"
         const val COL_TITLE = "title"
@@ -356,5 +440,18 @@ class LibraryStore(context: Context) : Closeable {
         const val COL_TEXT = "text"
         const val COL_NOTE = "note"
         const val COL_COLOR_INDEX = "color_index"
+
+        const val COL_INFO_BOOK_ID = "book_id"
+        const val COL_OL_KEY = "ol_key"
+        const val COL_ISBN = "isbn"
+        const val COL_PUBLISHER = "publisher"
+        const val COL_PUBLISH_DATE = "publish_date"
+        const val COL_DESCRIPTION = "description"
+        const val COL_SUBJECTS_JSON = "subjects_json"
+        const val COL_RATING_AVG = "rating_avg"
+        const val COL_RATINGS_COUNT = "ratings_count"
+        const val COL_COVER_URL = "cover_url"
+        const val COL_EDITION_KEY = "edition_key"
+        const val COL_FETCHED_AT = "fetched_at"
     }
 }

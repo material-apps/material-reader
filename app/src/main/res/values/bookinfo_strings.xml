@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookinfo_consent_title">Look up book details online?</string>
+    <string name="bookinfo_consent_body">This will send this book\'s ISBN or title and author to openlibrary.org to find its cover and details. Nothing is sent automatically when you import books. Book info is provided by Open Library, a project of the Internet Archive.</string>
+    <string name="bookinfo_consent_accept">Look up</string>
+    <string name="bookinfo_consent_decline">Not now</string>
+    <string name="bookinfo_error_network">Couldn’t reach Open Library. Check your connection and try again.</string>
+    <string name="bookinfo_error_rate_limited">Open Library is busy right now. Wait a moment and try again.</string>
+    <string name="bookinfo_error_generic">Something went wrong looking this up. Try again.</string>
+    <string name="bookinfo_title">Book info</string>
+    <string name="bookinfo_lookup">Look up online</string>
+    <string name="bookinfo_searching">Searching Open Library…</string>
+    <string name="bookinfo_not_found">No matching book found on Open Library. Try editing the title or author below.</string>
+    <string name="bookinfo_retry">Try again</string>
+    <string name="bookinfo_refresh">Refresh</string>
+    <string name="bookinfo_ratings_format">%1$s · %2$d ratings</string>
+    <string name="bookinfo_about">About this book</string>
+    <string name="bookinfo_subjects">Subjects</string>
+    <string name="bookinfo_published">Published</string>
+    <string name="bookinfo_publisher">Publisher</string>
+    <string name="bookinfo_isbn">ISBN</string>
+    <string name="bookinfo_source_note">Book info from Open Library, a project of the Internet Archive. Ratings are from the Open Library community.</string>
+    <string name="bookinfo_open_library">Open on Open Library</string>
+    <string name="bookinfo_candidate_hint">Which edition is yours?</string>
+    <string name="bookinfo_edit_hint">Title or author may be wrong — edit before searching:</string>
+    <string name="bookinfo_query_title_label">Title</string>
+    <string name="bookinfo_query_author_label">Author</string>
+    <string name="bookinfo_progress_label">Progress</string>
+    <string name="bookinfo_highlights_label">Highlights</string>
+    <string name="bookinfo_bookmarks_label">Bookmarks</string>
+</resources>

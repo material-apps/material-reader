@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">अनुच्छेद हाइलाइट करें</string>
     <string name="reader_highlighted">अनुच्छेद हाइलाइट किया गया</string>
     <string name="reader_tts_unavailable">इस डिवाइस पर ज़ोर से पढ़ना उपलब्ध नहीं है</string>
+    <string name="reader_display_settings">प्रदर्शन</string>
+    <string name="reader_theme">थीम</string>
+    <string name="reader_font_size_label">फ़ॉन्ट आकार</string>
+    <string name="reader_font_decrease">फ़ॉन्ट आकार कम करें</string>
+    <string name="reader_font_increase">फ़ॉन्ट आकार बढ़ाएँ</string>
+    <string name="reader_line_spacing">पंक्ति रिक्ति</string>
 </resources>

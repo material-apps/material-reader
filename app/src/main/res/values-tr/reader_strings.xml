@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">Paragrafı vurgula</string>
     <string name="reader_highlighted">Paragraf vurgulandı</string>
     <string name="reader_tts_unavailable">Sesli okuma bu cihazda kullanılamıyor</string>
+    <string name="reader_display_settings">Görüntü</string>
+    <string name="reader_theme">Tema</string>
+    <string name="reader_font_size_label">Yazı tipi boyutu</string>
+    <string name="reader_font_decrease">Yazı tipi boyutunu küçült</string>
+    <string name="reader_font_increase">Yazı tipi boyutunu büyüt</string>
+    <string name="reader_line_spacing">Satır aralığı</string>
 </resources>

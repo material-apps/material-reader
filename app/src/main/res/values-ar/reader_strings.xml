@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">تظليل الفقرة</string>
     <string name="reader_highlighted">تم تظليل الفقرة</string>
     <string name="reader_tts_unavailable">القراءة بصوت عالٍ غير متاحة على هذا الجهاز</string>
+    <string name="reader_display_settings">العرض</string>
+    <string name="reader_theme">المظهر</string>
+    <string name="reader_font_size_label">حجم الخط</string>
+    <string name="reader_font_decrease">تصغير حجم الخط</string>
+    <string name="reader_font_increase">تكبير حجم الخط</string>
+    <string name="reader_line_spacing">تباعد الأسطر</string>
 </resources>

@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">Sorot paragraf</string>
     <string name="reader_highlighted">Paragraf disorot</string>
     <string name="reader_tts_unavailable">Bacakan dengan suara tidak tersedia di perangkat ini</string>
+    <string name="reader_display_settings">Tampilan</string>
+    <string name="reader_theme">Tema</string>
+    <string name="reader_font_size_label">Ukuran font</string>
+    <string name="reader_font_decrease">Kurangi ukuran font</string>
+    <string name="reader_font_increase">Tambah ukuran font</string>
+    <string name="reader_line_spacing">Spasi baris</string>
 </resources>

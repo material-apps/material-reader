@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">Resaltar párrafo</string>
     <string name="reader_highlighted">Párrafo resaltado</string>
     <string name="reader_tts_unavailable">Leer en voz alta no está disponible en este dispositivo</string>
+    <string name="reader_display_settings">Pantalla</string>
+    <string name="reader_theme">Tema</string>
+    <string name="reader_font_size_label">Tamaño de fuente</string>
+    <string name="reader_font_decrease">Reducir el tamaño de fuente</string>
+    <string name="reader_font_increase">Aumentar el tamaño de fuente</string>
+    <string name="reader_line_spacing">Espaciado entre líneas</string>
 </resources>

@@ -1,0 +1,30 @@
+<resources>
+    <string name="bookinfo_consent_title">要線上查詢書籍詳情嗎？</string>
+    <string name="bookinfo_consent_body">這將把這本書的 ISBN 或標題和作者傳送到 openlibrary.org，以查找其封面和詳細資訊。您匯入書籍時，不會自動傳送任何內容。書籍資訊由 Open Library 提供，Open Library 是 Internet Archive 的一個專案。</string>
+    <string name="bookinfo_consent_accept">查詢</string>
+    <string name="bookinfo_consent_decline">暫不</string>
+    <string name="bookinfo_error_network">無法連線到 Open Library。請檢查您的連線後再試一次。</string>
+    <string name="bookinfo_error_rate_limited">Open Library 目前繁忙。請稍候片刻後再試一次。</string>
+    <string name="bookinfo_error_generic">查詢時出現問題。請再試一次。</string>
+    <string name="bookinfo_title">書籍資訊</string>
+    <string name="bookinfo_lookup">線上查詢</string>
+    <string name="bookinfo_searching">正在搜尋 Open Library…</string>
+    <string name="bookinfo_not_found">未在 Open Library 上找到符合的書籍。請嘗試編輯下方的標題或作者。</string>
+    <string name="bookinfo_retry">再試一次</string>
+    <string name="bookinfo_refresh">重新整理</string>
+    <string name="bookinfo_ratings_format">%1$s · %2$d 則評分</string>
+    <string name="bookinfo_about">關於本書</string>
+    <string name="bookinfo_subjects">主題</string>
+    <string name="bookinfo_published">出版日期</string>
+    <string name="bookinfo_publisher">出版社</string>
+    <string name="bookinfo_isbn">ISBN</string>
+    <string name="bookinfo_source_note">書籍資訊來自 Open Library，Open Library 是 Internet Archive 的一個專案。評分來自 Open Library 社群。</string>
+    <string name="bookinfo_open_library">在 Open Library 上開啟</string>
+    <string name="bookinfo_candidate_hint">哪一版是您的？</string>
+    <string name="bookinfo_edit_hint">標題或作者可能有誤——請在搜尋前編輯：</string>
+    <string name="bookinfo_query_title_label">標題</string>
+    <string name="bookinfo_query_author_label">作者</string>
+    <string name="bookinfo_progress_label">進度</string>
+    <string name="bookinfo_highlights_label">醒目提示</string>
+    <string name="bookinfo_bookmarks_label">書籤</string>
+</resources>

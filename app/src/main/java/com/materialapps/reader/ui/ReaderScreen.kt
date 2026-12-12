@@ -3,6 +3,10 @@ package com.materialapps.reader.ui
 import android.app.Activity
 import android.view.WindowManager
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,22 +22,27 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -49,7 +58,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -61,6 +72,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.materialapps.reader.R
+import com.materialapps.reader.full
+import com.materialapps.reader.sheetTop
 import com.materialapps.reader.data.Book
 import com.materialapps.reader.data.BookAnchor
 import com.materialapps.reader.data.BookFormat
@@ -152,14 +165,6 @@ private fun initialFlatIndex(flatBlocks: List<FlatBlock>, chapter: Int, offset: 
     return best
 }
 
-private fun nextThemeMode(mode: ReaderThemeMode): ReaderThemeMode = when (mode) {
-    ReaderThemeMode.SYSTEM -> ReaderThemeMode.LIGHT
-    ReaderThemeMode.LIGHT -> ReaderThemeMode.DARK
-    ReaderThemeMode.DARK -> ReaderThemeMode.SEPIA
-    ReaderThemeMode.SEPIA -> ReaderThemeMode.BLACK
-    ReaderThemeMode.BLACK -> ReaderThemeMode.SYSTEM
-}
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderScreen(bookId: String, onBack: () -> Unit) {
@@ -174,6 +179,15 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
     var loadFailed by remember(bookId) { mutableStateOf(false) }
     var settings by remember(bookId) { mutableStateOf(ReaderSettings()) }
     var showToc by remember(bookId) { mutableStateOf(false) }
+
+    /**
+     * Reading chrome (top and slim bottom bars). A tap on the reading content toggles
+     * it; text selection via long-press is unaffected (v1) because selection is handled
+     * by the [androidx.compose.foundation.text.selection.SelectionContainer] inside
+     * each block, not by tap gestures.
+     */
+    var showChrome by remember { mutableStateOf(true) }
+    var showDisplaySheet by remember { mutableStateOf(false) }
     var initialIndex by remember(bookId) { mutableIntStateOf(0) }
     var lastChapter by remember(bookId) { mutableIntStateOf(0) }
     var lastOffset by remember(bookId) { mutableIntStateOf(0) }
@@ -477,15 +491,6 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
         speakingSentenceRange = items.first().rangeInBlock
     }
 
-    val themeLabelRes = when (settings.themeMode) {
-        ReaderThemeMode.SYSTEM -> R.string.reader_theme_system
-        ReaderThemeMode.LIGHT -> R.string.reader_theme_light
-        ReaderThemeMode.DARK -> R.string.reader_theme_dark
-        ReaderThemeMode.SEPIA -> R.string.reader_theme_sepia
-        ReaderThemeMode.BLACK -> R.string.reader_theme_black
-    }
-    val percentText = "${(lastPercent * 100).toInt()}%"
-
     // Block at the tracked reading position, for bookmark/highlight actions.
     val currentFlatBlock = remember(flatBlocks, lastChapter, lastOffset) {
         if (flatBlocks.isEmpty()) {
@@ -505,94 +510,60 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
             contentColor = pageForeground,
             snackbarHost = { SnackbarHost(snackbarHostState) },
             topBar = {
-                TopAppBar(
-                    title = {
-                        Text(
-                            text = book?.title ?: stringResource(R.string.reader_title_fallback),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_arrow_back),
-                                contentDescription = stringResource(R.string.reader_back),
+                if (showChrome) {
+                    TopAppBar(
+                        title = {
+                            Text(
+                                text = book?.title ?: stringResource(R.string.reader_title_fallback),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                             )
-                        }
-                    },
-                )
+                        },
+                        navigationIcon = {
+                            IconButton(onClick = onBack) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_arrow_back),
+                                    contentDescription = stringResource(R.string.reader_back),
+                                )
+                            }
+                        },
+                    )
+                }
             },
             bottomBar = {
-                Surface(color = MaterialTheme.colorScheme.surface) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    ) {
-                        Text(
-                            text = stringResource(
-                                R.string.reader_progress,
-                                percentText,
-                                currentChapterTitle,
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                if (showChrome) {
+                    Surface(color = MaterialTheme.colorScheme.surface) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            TextButton(onClick = { showToc = true }) {
-                                Text(stringResource(R.string.reader_contents))
-                            }
-                            TextButton(
-                                onClick = {
-                                    val updated = settings.copy(
-                                        fontScale = (settings.fontScale - 0.1f)
-                                            .coerceIn(0.7f, 2.0f),
-                                    )
-                                    settings = updated
-                                    persist(updated)
-                                },
-                            ) {
-                                Text("−")
-                            }
-                            TextButton(
-                                onClick = {
-                                    val updated = settings.copy(
-                                        fontScale = (settings.fontScale + 0.1f)
-                                            .coerceIn(0.7f, 2.0f),
-                                    )
-                                    settings = updated
-                                    persist(updated)
-                                },
-                            ) {
-                                Text("+")
-                            }
-                            TextButton(
-                                onClick = {
-                                    val updated = settings.copy(
-                                        themeMode = nextThemeMode(settings.themeMode),
-                                    )
-                                    settings = updated
-                                    persist(updated)
-                                },
-                                modifier = Modifier.weight(1f),
+                            Column(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(start = 8.dp),
                             ) {
                                 Text(
-                                    text = stringResource(themeLabelRes),
+                                    text = currentChapterTitle,
+                                    style = MaterialTheme.typography.labelMedium,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
+                                LinearProgressIndicator(
+                                    progress = { lastPercent },
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(end = 12.dp),
+                                )
                             }
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            TextButton(
+                            IconButton(onClick = { showToc = true }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_list),
+                                    contentDescription = stringResource(R.string.reader_contents),
+                                )
+                            }
+                            IconButton(
                                 enabled = flatBlocks.isNotEmpty(),
                                 onClick = {
                                     if (isSpeaking) {
@@ -601,16 +572,17 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
                                         startSpeaking()
                                     }
                                 },
-                                modifier = Modifier.weight(1f),
                             ) {
-                                Text(
-                                    text = stringResource(
+                                Icon(
+                                    painter = painterResource(
+                                        if (isSpeaking) R.drawable.ic_pause else R.drawable.ic_play,
+                                    ),
+                                    contentDescription = stringResource(
                                         if (isSpeaking) R.string.reader_tts_stop else R.string.reader_tts_start,
                                     ),
-                                    maxLines = 2,
                                 )
                             }
-                            TextButton(
+                            IconButton(
                                 enabled = book != null && currentFlatBlock != null,
                                 onClick = {
                                     val currentBook = book
@@ -644,76 +616,18 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
                                         }
                                     }
                                 },
-                                modifier = Modifier.weight(1f),
                             ) {
-                                Text(
-                                    text = stringResource(R.string.reader_bookmark),
-                                    maxLines = 2,
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_bookmark),
+                                    contentDescription = stringResource(R.string.reader_bookmark),
                                 )
                             }
-                            TextButton(
-                                enabled = book != null &&
-                                    (currentFlatBlock?.block is BookBlock.Paragraph),
-                                onClick = {
-                                    val currentBook = book
-                                    val flat = currentFlatBlock
-                                    val paragraph = flat?.block as? BookBlock.Paragraph
-                                    if (currentBook != null && flat != null && paragraph != null) {
-                                        val highlight = Highlight(
-                                            id = UUID.randomUUID().toString(),
-                                            bookId = currentBook.id,
-                                            anchorStart = BookAnchor.format(
-                                                flat.chapterIndex,
-                                                flat.startOffset,
-                                            ),
-                                            anchorEnd = BookAnchor.format(
-                                                flat.chapterIndex,
-                                                flat.startOffset + paragraph.text.length,
-                                            ),
-                                            text = paragraph.text,
-                                            note = null,
-                                            colorIndex = 0,
-                                            createdAt = System.currentTimeMillis(),
-                                        )
-                                        scope.launch(Dispatchers.Main) {
-                                            highlights = withContext(Dispatchers.IO) {
-                                                LibraryStore(appContext).use { store ->
-                                                    store.addHighlight(highlight)
-                                                    store.highlightsForBook(currentBook.id)
-                                                }
-                                            }
-                                            snackbarHostState.showSnackbar(highlightedMessage)
-                                        }
-                                    }
-                                },
-                                modifier = Modifier.weight(1f),
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.reader_highlight_paragraph),
-                                    maxLines = 2,
+                            IconButton(onClick = { showDisplaySheet = true }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_more_vert),
+                                    contentDescription = stringResource(R.string.reader_display_settings),
                                 )
                             }
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.reader_brightness),
-                                style = MaterialTheme.typography.bodySmall,
-                            )
-                            Slider(
-                                value = settings.brightness ?: 1.0f,
-                                onValueChange = { value ->
-                                    val updated = settings.copy(brightness = value)
-                                    settings = updated
-                                    persist(updated)
-                                },
-                                valueRange = 0.2f..1f,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(start = 12.dp),
-                            )
                         }
                     }
                 }
@@ -777,31 +691,41 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
                                     .widthIn(max = 720.dp)
                                     .fillMaxHeight(),
                             ) {
-                                LazyColumn(
-                                    state = listState,
-                                    modifier = Modifier.fillMaxSize(),
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .pointerInput(Unit) {
+                                            detectTapGestures(
+                                                onTap = { showChrome = !showChrome },
+                                            )
+                                        },
                                 ) {
-                                    itemsIndexed(
-                                        items = flatBlocks,
-                                        key = { _, flat -> "${flat.chapterIndex}:${flat.blockIndex}" },
-                                    ) { index, flat ->
-                                        val isSpeakingBlock = isSpeaking && index == speakingBlockIndex
-                                        BlockView(
-                                            flatBlock = flat,
-                                            settings = settings,
-                                            isHighlighted = highlights.any { highlight ->
-                                                highlight.anchorStart == BookAnchor.format(
-                                                    flat.chapterIndex,
-                                                    flat.startOffset,
-                                                )
-                                            },
-                                            isSpeaking = isSpeakingBlock,
-                                            speakingRange = if (isSpeakingBlock) {
-                                                speakingSentenceRange
-                                            } else {
-                                                null
-                                            },
-                                        )
+                                    LazyColumn(
+                                        state = listState,
+                                        modifier = Modifier.fillMaxSize(),
+                                    ) {
+                                        itemsIndexed(
+                                            items = flatBlocks,
+                                            key = { _, flat -> "${flat.chapterIndex}:${flat.blockIndex}" },
+                                        ) { index, flat ->
+                                            val isSpeakingBlock = isSpeaking && index == speakingBlockIndex
+                                            BlockView(
+                                                flatBlock = flat,
+                                                settings = settings,
+                                                isHighlighted = highlights.any { highlight ->
+                                                    highlight.anchorStart == BookAnchor.format(
+                                                        flat.chapterIndex,
+                                                        flat.startOffset,
+                                                    )
+                                                },
+                                                isSpeaking = isSpeakingBlock,
+                                                speakingRange = if (isSpeakingBlock) {
+                                                    speakingSentenceRange
+                                                } else {
+                                                    null
+                                                },
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -812,42 +736,245 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
         }
     }
 
+    if (showDisplaySheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showDisplaySheet = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = MaterialTheme.shapes.sheetTop,
+            dragHandle = null,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.reader_display_settings),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Spacer(Modifier.height(16.dp))
+                Text(
+                    text = stringResource(R.string.reader_theme),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    ReaderThemeMode.entries.forEach { mode ->
+                        FilterChip(
+                            selected = settings.themeMode == mode,
+                            onClick = {
+                                val updated = settings.copy(themeMode = mode)
+                                settings = updated
+                                persist(updated)
+                            },
+                            label = {
+                                Text(
+                                    stringResource(
+                                        when (mode) {
+                                            ReaderThemeMode.SYSTEM -> R.string.reader_theme_system
+                                            ReaderThemeMode.LIGHT -> R.string.reader_theme_light
+                                            ReaderThemeMode.DARK -> R.string.reader_theme_dark
+                                            ReaderThemeMode.SEPIA -> R.string.reader_theme_sepia
+                                            ReaderThemeMode.BLACK -> R.string.reader_theme_black
+                                        },
+                                    ),
+                                )
+                            },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.reader_font_size_label),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(
+                        onClick = {
+                            val updated = settings.copy(
+                                fontScale = (settings.fontScale - 0.1f)
+                                    .coerceIn(0.7f, 2.0f),
+                            )
+                            settings = updated
+                            persist(updated)
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_remove),
+                            contentDescription = stringResource(R.string.reader_font_decrease),
+                        )
+                    }
+                    Text("%.1f".format(settings.fontScale))
+                    IconButton(
+                        onClick = {
+                            val updated = settings.copy(
+                                fontScale = (settings.fontScale + 0.1f)
+                                    .coerceIn(0.7f, 2.0f),
+                            )
+                            settings = updated
+                            persist(updated)
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_add),
+                            contentDescription = stringResource(R.string.reader_font_increase),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.reader_line_spacing),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Slider(
+                    value = settings.lineHeight,
+                    onValueChange = { value ->
+                        val updated = settings.copy(lineHeight = value)
+                        settings = updated
+                        persist(updated)
+                    },
+                    valueRange = 1.2f..2.2f,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.reader_brightness),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Slider(
+                    value = settings.brightness ?: 1.0f,
+                    onValueChange = { value ->
+                        val updated = settings.copy(brightness = value)
+                        settings = updated
+                        persist(updated)
+                    },
+                    valueRange = 0.2f..1f,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(16.dp))
+                HorizontalDivider()
+                Spacer(Modifier.height(16.dp))
+                OutlinedButton(
+                    enabled = book != null &&
+                        (currentFlatBlock?.block is BookBlock.Paragraph),
+                    onClick = {
+                        val currentBook = book
+                        val flat = currentFlatBlock
+                        val paragraph = flat?.block as? BookBlock.Paragraph
+                        if (currentBook != null && flat != null && paragraph != null) {
+                            val highlight = Highlight(
+                                id = UUID.randomUUID().toString(),
+                                bookId = currentBook.id,
+                                anchorStart = BookAnchor.format(
+                                    flat.chapterIndex,
+                                    flat.startOffset,
+                                ),
+                                anchorEnd = BookAnchor.format(
+                                    flat.chapterIndex,
+                                    flat.startOffset + paragraph.text.length,
+                                ),
+                                text = paragraph.text,
+                                note = null,
+                                colorIndex = 0,
+                                createdAt = System.currentTimeMillis(),
+                            )
+                            scope.launch(Dispatchers.Main) {
+                                highlights = withContext(Dispatchers.IO) {
+                                    LibraryStore(appContext).use { store ->
+                                        store.addHighlight(highlight)
+                                        store.highlightsForBook(currentBook.id)
+                                    }
+                                }
+                                snackbarHostState.showSnackbar(highlightedMessage)
+                            }
+                        }
+                        showDisplaySheet = false
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.reader_highlight_paragraph))
+                }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
+
     if (showToc) {
         val chapters = parsed?.chapters ?: emptyList()
-        AlertDialog(
+        ModalBottomSheet(
             onDismissRequest = { showToc = false },
-            title = { Text(stringResource(R.string.reader_contents)) },
-            text = {
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            shape = MaterialTheme.shapes.sheetTop,
+            dragHandle = null,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(20.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.reader_contents),
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Spacer(Modifier.height(12.dp))
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(max = 400.dp),
+                        .heightIn(max = 420.dp),
                 ) {
-                    itemsIndexed(chapters) { _, chapter ->
-                        TextButton(
-                            onClick = {
-                                val target = flatBlocks.indexOfFirst { flat ->
-                                    flat.chapterIndex == chapter.index
-                                }
-                                if (target >= 0) {
-                                    scope.launch {
-                                        listState.scrollToItem(target)
+                    itemsIndexed(chapters) { index, chapter ->
+                        val selected = index == lastChapter
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(MaterialTheme.shapes.full)
+                                .background(
+                                    if (selected) {
+                                        MaterialTheme.colorScheme.secondaryContainer
+                                    } else {
+                                        Color.Transparent
+                                    },
+                                    MaterialTheme.shapes.full,
+                                )
+                                .clickable {
+                                    val target = flatBlocks.indexOfFirst { flat ->
+                                        flat.chapterIndex == chapter.index
                                     }
+                                    if (target >= 0) {
+                                        scope.launch {
+                                            listState.scrollToItem(target)
+                                        }
+                                    }
+                                    showToc = false
                                 }
-                                showToc = false
-                            },
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text(chapter.title)
+                            Text(
+                                text = chapter.title,
+                                style = if (selected) {
+                                    MaterialTheme.typography.bodyLargeEmphasized
+                                } else {
+                                    MaterialTheme.typography.bodyLarge
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (selected) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_check),
+                                    contentDescription = null,
+                                )
+                            }
                         }
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showToc = false }) {
-                    Text(stringResource(R.string.reader_close))
-                }
-            },
-        )
+            }
+        }
     }
 }
 
@@ -880,7 +1007,7 @@ private fun BlockView(
             modifier = if (isSpeaking) {
                 Modifier.background(
                     MaterialTheme.colorScheme.secondaryContainer,
-                    RoundedCornerShape(8.dp),
+                    MaterialTheme.shapes.small,
                 )
             } else {
                 Modifier
@@ -904,7 +1031,7 @@ private fun BlockView(
                 modifier = if (isHighlighted) {
                     Modifier.background(
                         MaterialTheme.colorScheme.secondaryContainer,
-                        RoundedCornerShape(8.dp),
+                        MaterialTheme.shapes.small,
                     )
                 } else {
                     Modifier

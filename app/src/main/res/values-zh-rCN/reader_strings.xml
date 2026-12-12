@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">高亮段落</string>
     <string name="reader_highlighted">已高亮段落</string>
     <string name="reader_tts_unavailable">此设备不支持朗读</string>
+    <string name="reader_display_settings">显示</string>
+    <string name="reader_theme">主题</string>
+    <string name="reader_font_size_label">字体大小</string>
+    <string name="reader_font_decrease">减小字体大小</string>
+    <string name="reader_font_increase">增大字体大小</string>
+    <string name="reader_line_spacing">行间距</string>
 </resources>

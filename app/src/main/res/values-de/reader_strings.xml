@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">Absatz markieren</string>
     <string name="reader_highlighted">Absatz markiert</string>
     <string name="reader_tts_unavailable">Vorlesen ist auf diesem Gerät nicht verfügbar</string>
+    <string name="reader_display_settings">Anzeige</string>
+    <string name="reader_theme">Design</string>
+    <string name="reader_font_size_label">Schriftgröße</string>
+    <string name="reader_font_decrease">Schriftgröße verkleinern</string>
+    <string name="reader_font_increase">Schriftgröße vergrößern</string>
+    <string name="reader_line_spacing">Zeilenabstand</string>
 </resources>

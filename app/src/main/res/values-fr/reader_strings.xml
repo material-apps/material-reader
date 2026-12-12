@@ -21,4 +21,10 @@
     <string name="reader_highlight_paragraph">Surligner le paragraphe</string>
     <string name="reader_highlighted">Paragraphe surligné</string>
     <string name="reader_tts_unavailable">La lecture à voix haute n’est pas disponible sur cet appareil</string>
+    <string name="reader_display_settings">Affichage</string>
+    <string name="reader_theme">Thème</string>
+    <string name="reader_font_size_label">Taille de police</string>
+    <string name="reader_font_decrease">Réduire la taille de police</string>
+    <string name="reader_font_increase">Augmenter la taille de police</string>
+    <string name="reader_line_spacing">Interligne</string>
 </resources>
