@@ -39,8 +39,9 @@ no tracking, no sync, no built-in store, no bundled pirate sources.
 Import -> Library -> Continue -> Read / Listen -> Resume
 ```
 
-1. **Import** — pick book or audio files with the system file picker (SAF), including folders for audiobooks. The app copies files
-into its own private storage. No storage or all-files permission is needed. 2. **Library** — books and audiobooks appear together,
+1. **Import** — pick book or audio files with the system file picker (SAF). Today the app copies EPUB/TXT books into its own
+private storage and streams a single audio file from the picker `Uri` only (audio folders/library are **Planned, Phase 6**).
+No storage or all-files permission is needed. 2. **Library** — books appear today; audiobooks join the same library in Phase 6,
 with covers, title, author, progress, and (later) shelves, filters, and sort. 3. **Continue** — a hero card offers the most recent
 item and position in one tap. 4. **Read / listen** — open the item, page or scroll, adjust comfort settings, bookmark, highlight,
 take notes, search, or listen (TTS or audiobook files). 5. **Resume** — position, bookmarks, highlights, and per-book settings are
@@ -77,8 +78,9 @@ This section replaces the old v1 §2. Designs are research-backed targets for §
 everything else is planned.
 
 ### 2.1 Homescreen / Library
-**Current:** library with Continue card, recent/all books, grid/list basics, title/author search, sort basics, SAF import, empty
-state, covers derived from EPUB files with a generated placeholder otherwise.
+**Current:** library with Continue card, recent/all books in a `LazyColumn` list only (no grid view today; grid is
+**Planned, Phase 1**), title/author search, sort basics, SAF import, empty state, covers derived from EPUB files with a
+generated placeholder otherwise.
 
 **Planned (Phase 1, §5):**
 
@@ -165,8 +167,9 @@ Explicitly out of the reader: WebView rendering, store/catalogue links inside pa
 automatic network lookup. Script content in books is disabled (§4).
 
 ### 2.3 Annotations / Study
-**Current:** bookmarks (anchor save/jump), paragraph highlights with colors, notes on both, one merged annotations table, a
-cross-book Notes hub, and Markdown/text export of annotations via SAF.
+**Current:** bookmarks (anchor save/jump), paragraph highlights with colors, notes on both, stored in **separate**
+`bookmarks` and `highlights` tables in database v2 (the merged annotations view is UI-level only, in the cross-book Notes
+hub — not one merged table), and Markdown/text export of annotations via SAF.
 
 **Planned (Phase 3, §5):**
 
@@ -207,8 +210,10 @@ engine/voice exists. No bundled voices (a single bundled voice is ~20 MB and bre
   across devices).
 
 ### 2.5 Audiobooks
-**Current:** single-file MP3/M4B player in-app (play/pause, seek, ±30 s, speed, position remembered per file), foreground only, no
-background service.
+**Current:** in-memory single-file playback streamed from a SAF-picker `Uri` each time (play/pause, seek slider, speed
+only; state held in `remember` only — no ±30 s controls, no persisted/remembered position, no library, and no copy into
+internal storage), foreground only, no background service. ±30 s controls and remembered positions are **Planned
+(Phase 6, §5)**.
 
 **Planned (Phase 6, §5): a folder = a book.**
 
@@ -295,39 +300,45 @@ taps "Book Info" and explicitly asks; nothing is fetched automatically.
 
 **Backup (current v1 retained):**
 
-- [x] One user-chosen local backup zip via SAF (manifest + database + settings; book files optional per the shipped behavior),
-  restore with confirmation and graceful failure on a bad archive (§3).
+- [x] One user-chosen local backup zip via SAF in shipped BookBackup v1 format: a single `backup.json` embedding
+  settings + books + bookmarks + highlights JSON, plus `books/` and `covers/` entries whenever those files exist (no
+  `reader.db` entry, no separate manifest/settings files), restore with confirmation and graceful failure on a bad archive
+  (§3.5).
 - [ ] Annotation exports gain JSON/CSV forms later (§2.3); the zip stays the full-backup format.
 - [ ] **KOReader-hash progress interop — optional study only.** Whether the app can cheaply recognize KOReader's file-hash progress
   files is a research question, not a commitment; local-only either way.
 
 ### Settings — where global defaults live
 Global defaults from the old §2.4 are folded into §2.2 (display sheet + reading defaults), §2.4 (TTS), and §2.7 (backup/data). In
-short: reading defaults for new books, TTS voice/rate/pitch, backup/restore, clear-cache and remove-book data actions, and an
+short: reading defaults for new books, TTS voice/rate/pitch, backup/restore, remove-book data actions (a clear-extracted-cache
+action is **Planned** with the extraction cache, §3.4 — it does not exist today), and an
 About/privacy/licenses screen (version, GPL-3.0 notice, license list, one-line privacy statement). No settings screen may require a
 network connection or an account. Language follows the system locale across the 15 shipped locales (§5 i18n rule).
 
 ---
 
 ## 3. Data and storage architecture
-### 3.1 Book and audio files (internal copied storage)
-- [x] On import, the user picks files/folders via the **SAF picker**. The app **copies** them into private internal storage
-  (`filesDir/books/<uuid>.<ext>`, covers under a covers path, audio folders preserved as a set under the audiobook's own directory).
-- [x] After the copy, the app never needs the original location or any storage permission. The uuid is the stable book identity
-  inside the app.
-- [ ] Removing a book/audiobook deletes its files plus its metadata and annotations, after user confirmation. The extracted-EPUB
-  cache goes too.
+### 3.1 Book files (internal copied storage); audio streamed from picker
+- [x] On import of a book, the user picks an EPUB/TXT file via the **SAF picker**. The app **copies** it into private internal
+  storage (`filesDir/books/<uuid>.<ext>`, covers under a covers path). Audio is **not** imported or copied today: it is
+  streamed from the picker `Uri` only (§2.5) — no audio library, no preserved audio folders.
+- [x] After the copy of an EPUB/TXT book, the app never needs the original location or any storage permission. The uuid is the
+  stable book identity inside the app.
+- [ ] Removing a book deletes its copied files plus its metadata and annotations, after user confirmation. (When an
+  extracted-EPUB cache lands — **Planned**, §3.4 — removing a book will delete that too.)
 - [ ] Hash-based de-duplication at import (§2.1): identical files map to the existing entry instead of a silent second copy; a
   failures list reports anything that could not be imported (corrupt, encrypted, unsupported).
-- [x] Supported today: `.epub`, `.txt`, MP3/M4B audio. PDF/FB2/HTML/CBZ join only in their §5 phases. Unsupported files are rejected
-  with a clear message.
+- [x] Supported today as copied/imported library books: `.epub`, `.txt` only (`BookImporter` accepts only TXT/EPUB and copies
+  those). MP3/M4B audio is streamed-from-picker only — not imported, copied, or supported as a library today.
+  PDF/FB2/HTML/CBZ join only in their §5 phases. Unsupported book files are rejected with a clear message.
 
 ### 3.2 Metadata, annotations, and app store (SQLite)
 Use the Android framework SQLite (`SQLiteOpenHelper` / `SQLiteDatabase`) — **no ORM dependency** — to protect the size budget. One
 local database (`reader.db`).
 
-**Current schema: database v2.** Shipped tables include `books` (metadata and anchor progress) and the merged `annotations` table,
-plus `book_info_cache` for OpenLibrary results (§2.6). Exact current columns are whatever the shipped migrations created; this plan
+**Current schema: database v2.** Shipped tables include `books` (metadata and anchor progress) and **separate** `bookmarks`
+and `highlights` tables (the merged annotations view is UI-level only, in the Notes hub — not a single merged table), plus
+`book_info_cache` for OpenLibrary results (§2.6). Exact current columns are whatever the shipped migrations created; this plan
 does not re-litigate them.
 
 **Planned schema: v3 (Phase 1+4+6, non-destructive migrations only):**
@@ -348,38 +359,42 @@ does not re-litigate them.
   annotations, shelves, or stats in a migration. Test the upgrade path with a copy of a v2 database before shipping v3.
 
 ### 3.3 Anchors (planned upgrade before pagination lands)
-- [x] **Current anchors:** `chapterIndex:charOffset` over the chapter's plain text. Progress, highlights, search jumps, and TTS
-  position share it.
-- [ ] **Planned dual anchors:** each position also stores a **block id + intra-block offset + excerpt hash** (a short hash of the
-  surrounding text). This survives re-pagination and reflow, and lets the app re-find a highlight/bookmark if a book is re-imported
-  with slightly different normalization. The dual-anchor migration lands **before** paginated-mode annotation expansion (Phase 5,
-  §5) — pagination must not be built on anchors that break when layout changes.
+- [x] **Current anchors:** `chapterIndex:charOffset` over the chapter's plain text. Progress, highlights, and TTS position share
+  it. In-book search jumps are **Planned (Phase 3, §5)** and will use the same anchor when they land — search is not shipped
+  today.
+- [ ] **Planned dual anchors:** each position also stores a **block id + intra-paragraph offset + excerpt hash** (a short hash of
+  the surrounding text). This survives re-pagination and reflow, and lets the app re-find a highlight/bookmark if a book is
+  re-imported with slightly different normalization. The dual-anchor migration lands at the **start of Phase 2 (Slice 2.0, §5)**,
+  before paged-reader/annotation expansion — pagination must not be built on anchors that break when layout changes. Phase 3
+  selection highlights then build on these dual anchors; Phase 5 no longer "completes" them (§5).
 - [ ] If a file is re-imported differently and no anchor matches, degrade to chapter-level position with a quiet note, never a crash
   or a wrong-page jump presented as exact.
 
 ### 3.4 Extracted EPUB cache
-- [x] EPUB parsing extracts chapter XHTML/images to a cache directory under internal storage, keyed by book uuid. The cache is
-  **disposable**: it can be regenerated from the copied `.epub`. Cleanup: delete with the book, a Settings "clear extracted cache"
-  action, and tolerate the system purging `cacheDir` by re-extracting instead of crashing.
-- [ ] Chapter text for anchors comes from the parsed model (§4); the cache is an optimization, not the source of truth. Lazy
-  per-chapter parsing keeps memory bounded for huge books (§6).
+- [x] **Current:** `EpubParser` parses in memory via `ZipInputStream`. There is **no** on-disk extracted-EPUB cache in
+  `cacheDir` (keyed by uuid or otherwise), and no Settings clear-cache action for extracted EPUBs.
+- [ ] **Planned (Phase 5-ish, §5):** an extracted-EPUB cache under internal storage, keyed by book uuid, **disposable** and
+  regenerable from the copied `.epub`, with delete-with-book cleanup and a Settings "clear extracted cache" action, tolerating
+  the system purging `cacheDir` by re-extracting instead of crashing. Until that phase lands, none of that exists.
+- [ ] Chapter text for anchors comes from the parsed model (§4); a future cache would be an optimization, not the source of
+  truth. Lazy per-chapter parsing keeps memory bounded for huge books (§6).
 
 ### 3.5 Backup format and evolution rules
 **Current (v1, retained):**
 
 ```text
-material-reader-backup.zip
-  backup.json          (manifest: app/db version, createdAt, included flags)
-  reader.db            (metadata + annotations, or exported tables as JSON)
-  settings.*           (global settings export)
-  books/<uuid>.<ext>   (OPTIONAL — book files, only if included)
+material-reader-backup.zip   (shipped BookBackup v1)
+  backup.json          (settings + books + bookmarks + highlights JSON, in that single file)
+  books/<uuid>.<ext>   (book file, included whenever it exists on device)
+  covers/<cover>       (cover file, included whenever it exists on device)
 ```
+No `reader.db` entry and no separate manifest/settings entries in the shipped format.
 
-- [x] Restore reads the manifest, checks version compatibility, confirms before overwriting, and fails gracefully (no partial
+- [x] Restore reads `backup.json`, checks version compatibility, confirms before overwriting, and fails gracefully (no partial
   corrupt state) on a bad zip.
-- [ ] **Evolution rules:** new backup keys are additive and optional (old app versions ignore them); `FORMAT_VERSION` in the
-  manifest bumps **only** when a change is breaking. Annotation JSON/CSV exports (§2.3) are separate user-chosen files, not part of
-  the zip format.
+- [ ] **Evolution rules:** new backup keys are additive and optional (old app versions ignore them); the format version recorded
+  in `backup.json` bumps **only** when a change is breaking. Annotation JSON/CSV exports (§2.3) are separate user-chosen files,
+  not part of the zip format.
 
 ### 3.6 What is never stored
 - No accounts, tokens, or cloud IDs. No analytics events. No crash-report uploads.
@@ -476,7 +491,7 @@ Paged mode is built on **measured text**, not on fixed page guesses:
 | --- | --- | --- |
 | TXT | Shipped | §4.2 parser → text model |
 | EPUB (reflowable) | Shipped (richness Phase 5) | §4.3 jsoup parser → text model |
-| MP3 / M4B audiobooks | Shipped single-file; folder library Phase 6 | Framework player, §2.5 model |
+| MP3 / M4B audiobooks | Streamed single-file playback today from picker `Uri` (no import/copy/library); folder library Phase 6 | Framework player, §2.5 model |
 | PDF | Phase 8 | `androidx.pdf`, `PdfRenderer` fallback < API 35 (§4.5) |
 | CBZ | Phase 9 | Own image pipeline; CBR skipped (§4.6) |
 | FB2 / single-file HTML | Phase 9 | Cheap `ParsedBook` extensions (§4.6) |
@@ -545,24 +560,30 @@ Impact: small (UI + one join table). No new permission (SAF only).
 
 ### Phase 2 — Paged reader (pagination, tap zones, scrubber, TOC go-back)
 Goal: §2.2 paged mode on measured text (§4.4) with tap zones, slide/fade turns, progress scrubber, TOC sheet with Go-Back pill.
-Scroll mode remains the alternate, per-book memory included.
+Scroll mode remains the alternate, per-book memory included. This phase **starts** with the dual-anchor migration (Slice 2.0) as
+a prerequisite, before paged-reader/annotation expansion (§3.3).
 
-Key slices: (1) ReaderScreen decomposition + per-chapter measured pagination with layout-signature cache and char-offset restore;
-(2) tap zones (edges/ center/top-right bookmark), volume-key setting, auto-hide chrome; (3) scrubber with chapter ticks + TOC sheet
-(hierarchical, current highlight, Go-Back pill).
+Key slices: (0) **Slice 2.0 — dual-anchor migration first:** add block-id + intra-paragraph offset + excerpt hash alongside the
+existing `chapterIndex:charOffset`; migrate `bookmarks`/`highlights` rows non-destructively, preserving `chapter:charOffset`
+compat or mapping it to the dual anchor (old anchors still resolvable); (1) ReaderScreen decomposition + per-chapter measured
+pagination with layout-signature cache and char-offset restore; (2) tap zones (edges/ center/top-right bookmark), volume-key
+setting, auto-hide chrome; (3) scrubber with chapter ticks + TOC sheet (hierarchical, current highlight, Go-Back pill).
 
 Acceptance:
 
+- [ ] Slice 2.0: existing bookmarks/highlights land correctly after the dual-anchor migration — migrated rows preserve
+  `chapter:charOffset` compat or map to it (verified against a v2 backup restore).
 - [ ] EPUB and TXT open paged or scroll per the per-book/global rule (§7 proposal).
 - [ ] Changing font size mid-book lands back at the same char offset (±1 page).
-- [ ] Scrubber jump, TOC jump, and search jump all offer Go-Back to the prior spot.
+- [ ] Scrubber jump and TOC jump both offer Go-Back to the prior spot. (Search jumps join in Phase 3.)
 - [ ] No curl transitions; swipe/tap paging holds 60 Hz on a large chapter.
 
 Impact: moderate code, near-zero size. No new permission.
 
 ### Phase 3 — Search + selection annotations
 Goal: in-book search (§2.2) and arbitrary-range highlights with the selection toolbar (§2.3), replacing paragraph-only highlighting.
-Needs Phase 5's dual anchors — so this phase starts the anchor work and Phase 5 completes richness.
+Builds on the dual anchors landed in **Phase 2 Slice 2.0** (§3.3) — selection highlights here build on dual anchors; Phase 5 keeps
+book richness (images/footnotes/spans) and no longer "completes" dual anchors.
 
 Key slices: (1) in-book search (case/whole-word options; grouped results, jump + temporary highlight); (2) selection toolbar
 (copy/highlight colors/ note/define-link-out/share/read-aloud) on any range; (3) hub filters by book/color/type +
@@ -591,16 +612,16 @@ Acceptance:
 
 Impact: small. No new permission; all stats stay on-device.
 
-### Phase 5 — Book richness (images, footnotes, inline spans, dual anchors)
-Goal: real book fidelity on the native pipeline (§4.1): inline images with zoom, footnote popups, inline emphasis/link spans, FXL
-detect-notice, and the dual-anchor migration (§3.3) completed before annotation expansion depends on it.
+### Phase 5 — Book richness (images, footnotes, inline spans)
+Goal: real book fidelity on the native pipeline (§4.1): inline images with zoom, footnote popups, inline emphasis/link spans, and
+FXL detect-notice. Dual anchors already landed in **Phase 2 Slice 2.0** (§3.3) — this phase builds richness on them and does not
+complete/move the dual-anchor migration.
 
-Key slices: (1) dual anchors (block id + intra offset + excerpt hash) migrated non-destructively, old anchors still resolvable; (2)
-inline spans + inline images + zoom viewer; (3) footnotes (blocks, references, popup, jump) + FXL notice.
+Key slices: (1) inline spans + inline images + zoom viewer; (2) footnotes (blocks, references, popup, jump) + FXL notice;
+(3) extracted-EPUB cache (Phase 5-ish, §3.4) keyed by book uuid with delete-with-book + Settings clear action.
 
 Acceptance:
 
-- [ ] Existing highlights/bookmarks still land correctly after the migration (verified against a v2 backup restore).
 - [ ] EPUB with images, footnotes, and emphasis renders recognizably; tap-zoom works.
 - [ ] FXL book shows the honest limited-support notice, never a blank reader.
 - [ ] CSS-fidelity evidence from QA/Phase 0 re-checked against the §4.7 gate.
@@ -717,7 +738,8 @@ Impact: **permission-gated.** Size re-measured; network code stays manual-downlo
 - [ ] **PDF engine variance** — `androidx.pdf` needs newer platform pieces; API < 35 falls back to `PdfRenderer` bitmaps with real
   limits (§4.5). Never promise PDF text features the fallback path cannot deliver.
 - [ ] **EPUB edge cases:** DRM'd files rejected gracefully; FXL detected with an honest notice (§4.3); malformed XHTML handled by
-  jsoup; zip entries with `../` paths or zip bombs extracted defensively into the cache dir.
+  jsoup; zip entries with `../` paths or zip bombs handled defensively in memory via `ZipInputStream` (never extracted to a
+  cache dir today, §3.4).
 - [ ] **TXT edge cases:** legacy encodings misread (best-effort sniffing); single-line/no-chapter files; very long lines. Degrade to
   readable.
 - [ ] **No-tablet testing limitation** — phone-first. CI/emulator large-screen configs cannot truly validate large-screen UX; record
@@ -769,10 +791,10 @@ Impact: **permission-gated.** Size re-measured; network code stays manual-downlo
 | Foundations | Scaffold, scroll reader, jsoup EPUB, annotations base, TTS, single-file audio, DB v2, Book Info, 15 locales, tests, release dry-run | §2, §3, §4 | DONE (historical S1–S6 foundations + partial S7 audio) |
 | 0 | Device QA gates on the current APK; bug list; release size re-verify | §5, QA §§1–7 | NEXT |
 | 1 | Homescreen v2: search pill, hero, recent rail, shelves, filters, FAB import | §2.1, §3.2 | Planned |
-| 2 | Paged reader: measured pagination, tap zones, scrubber, TOC go-back | §2.2, §4.4 | Planned |
+| 2 | Paged reader: Slice 2.0 dual-anchor migration first, then measured pagination, tap zones, scrubber, TOC go-back | §2.2, §3.3, §4.4 | Planned |
 | 3 | In-book search + any-range selection annotations, hub filters | §2.2, §2.3 | Planned |
 | 4 | Per-book settings + session stats foundation, time-left | §2.2, §2.7, §3.2 | Planned |
-| 5 | Book richness: images/zoom, footnotes, inline spans, dual-anchor migration, FXL notice | §3.3, §4.1, §4.3 | Planned |
+| 5 | Book richness: images/zoom, footnotes, inline spans, FXL notice (dual anchors already landed in Phase 2 Slice 2.0) | §3.3, §4.1, §4.3 | Planned |
 | 6 | Audiobook library + player v2 (folder = book, mini-player) | §2.5, §3.2 | Planned (background gated) |
 | 7 | TTS voice picker by language, word timing, sleep timer | §2.4 | Planned (background gated) |
 | 8 | PDF mode (`androidx.pdf`, `PdfRenderer` fallback) | §4.5 | Planned |
