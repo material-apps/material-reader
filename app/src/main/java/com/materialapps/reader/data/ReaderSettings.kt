@@ -12,7 +12,9 @@ data class ReaderSettings(
     val brightness: Float? = null, // null = system brightness
     val isScrollMode: Boolean = true,
     val ttsRate: Float = 1.0f,
-    val ttsPitch: Float = 1.0f
+    val ttsPitch: Float = 1.0f,
+    val justifyText: Boolean = false,
+    val horizontalMarginDp: Float = 24f
 )
 
 /** Persists [ReaderSettings] in SharedPreferences; corrupted values fall back to defaults. */
@@ -36,6 +38,11 @@ class ReaderSettingsStore(context: Context) {
                     prefs.getString(KEY_THEME_MODE, null) ?: DEFAULT_THEME_MODE.name
                 )
             }.getOrDefault(DEFAULT_THEME_MODE)
+            val horizontalMarginDp = prefs
+                .getFloat(KEY_HORIZONTAL_MARGIN_DP, DEFAULT_HORIZONTAL_MARGIN_DP)
+                .takeIf { it.isFinite() }
+                ?.coerceIn(16f, 48f)
+                ?: DEFAULT_HORIZONTAL_MARGIN_DP
 
             ReaderSettings(
                 fontScale = if (fontScale.isFinite() && fontScale > 0f) fontScale else DEFAULT_FONT_SCALE,
@@ -44,7 +51,9 @@ class ReaderSettingsStore(context: Context) {
                 brightness = brightnessRaw?.takeIf { it.isFinite() }?.coerceIn(0f, 1f),
                 isScrollMode = prefs.getBoolean(KEY_SCROLL_MODE, true),
                 ttsRate = prefs.getFloat(KEY_TTS_RATE, DEFAULT_TTS_RATE),
-                ttsPitch = prefs.getFloat(KEY_TTS_PITCH, DEFAULT_TTS_PITCH)
+                ttsPitch = prefs.getFloat(KEY_TTS_PITCH, DEFAULT_TTS_PITCH),
+                justifyText = prefs.getBoolean(KEY_JUSTIFY_TEXT, false),
+                horizontalMarginDp = horizontalMarginDp
             )
         } catch (e: Exception) {
             ReaderSettings()
@@ -65,6 +74,8 @@ class ReaderSettingsStore(context: Context) {
         editor.putBoolean(KEY_SCROLL_MODE, settings.isScrollMode)
         editor.putFloat(KEY_TTS_RATE, settings.ttsRate)
         editor.putFloat(KEY_TTS_PITCH, settings.ttsPitch)
+        editor.putBoolean(KEY_JUSTIFY_TEXT, settings.justifyText)
+        editor.putFloat(KEY_HORIZONTAL_MARGIN_DP, settings.horizontalMarginDp)
         editor.apply()
     }
 
@@ -77,11 +88,14 @@ class ReaderSettingsStore(context: Context) {
         const val KEY_SCROLL_MODE = "isScrollMode"
         const val KEY_TTS_RATE = "tts_rate"
         const val KEY_TTS_PITCH = "tts_pitch"
+        const val KEY_JUSTIFY_TEXT = "justify_text"
+        const val KEY_HORIZONTAL_MARGIN_DP = "horizontal_margin_dp"
 
         const val DEFAULT_FONT_SCALE = 1.0f
         const val DEFAULT_LINE_HEIGHT = 1.6f
         const val DEFAULT_TTS_RATE = 1.0f
         const val DEFAULT_TTS_PITCH = 1.0f
+        const val DEFAULT_HORIZONTAL_MARGIN_DP = 24f
         val DEFAULT_THEME_MODE = ReaderThemeMode.SYSTEM
     }
 }

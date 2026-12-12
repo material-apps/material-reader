@@ -31,6 +31,9 @@ sealed interface BookBlock {
 
     /** An image. No image loading in this slice; [alt] is rendered as placeholder text. */
     data class Image(val alt: String) : BookBlock
+
+    /** A scene break (EPUB `hr` or a TXT `***`/`* * *`/`⁂` paragraph); contributes "⁂". */
+    data object Separator : BookBlock
 }
 
 /** Text contributed by a block to [BookChapter.plainText]: text, or alt for images. */
@@ -38,6 +41,7 @@ private fun blockText(block: BookBlock): String = when (block) {
     is BookBlock.Paragraph -> block.text
     is BookBlock.Heading -> block.text
     is BookBlock.Image -> block.alt
+    is BookBlock.Separator -> "⁂"
 }
 
 data class BookChapter(
@@ -79,6 +83,9 @@ data class BookChapter(
  * Equality and hashing compare [coverBytes] by content, not by reference.
  * [isbn] is the normalized ISBN extracted from EPUB OPF metadata, or null
  * when none was found (always null for [TxtParser]).
+ * [language] is a lowercase BCP-47-style tag (e.g. "en-us"): from EPUB
+ * `dc:language` when present, otherwise a best-effort detection over a text
+ * sample (see [BookParsers.detectLanguage]); null when undetectable.
  */
 data class ParsedBook(
     val title: String?,
@@ -86,6 +93,7 @@ data class ParsedBook(
     val chapters: List<BookChapter>,
     val coverBytes: ByteArray? = null,
     val isbn: String? = null,
+    val language: String? = null,
 ) {
     val chapterCount: Int
         get() = chapters.size
@@ -100,6 +108,7 @@ data class ParsedBook(
         if (author != other.author) return false
         if (chapters != other.chapters) return false
         if (isbn != other.isbn) return false
+        if (language != other.language) return false
         val mine = coverBytes
         val theirs = other.coverBytes
         return if (mine == null || theirs == null) {
@@ -115,6 +124,7 @@ data class ParsedBook(
         result = 31 * result + chapters.hashCode()
         result = 31 * result + (coverBytes?.contentHashCode() ?: 0)
         result = 31 * result + (isbn?.hashCode() ?: 0)
+        result = 31 * result + (language?.hashCode() ?: 0)
         return result
     }
 }
@@ -161,6 +171,153 @@ object BookParsers {
             .joinToString(separator = " ")
         return collapsed.ifEmpty { "Untitled" }
     }
+
+    /**
+     * Best-effort, deterministic language detection over a text [sample]
+     * (callers pass at most the first 4000 chars). Pure Kotlin/stdlib.
+     *
+     * This is a heuristic guess, not a guarantee: an EPUB `dc:language`
+     * value is always preferred when present, and Latin-script detection in
+     * particular is only stopword scoring — short, name-heavy, or code-mixed
+     * samples can easily be misclassified.
+     *
+     * Script counting (by Unicode block ranges, BMP only): Arabic
+     * (0600–06FF, 0750–077F, FB50–FDFF, FE70–FEFF) -> "ar"; Hebrew
+     * (0590–05FF) -> "he"; Cyrillic (0400–04FF) -> "ru"; Greek
+     * (0370–03FF) -> "el"; Devanagari (0900–097F) -> "hi"; Hangul
+     * (AC00–D7AF, 1100–11FF) -> "ko"; Hiragana (3040–309F) or Katakana
+     * (30A0–30FF) -> "ja"; Han (4E00–9FFF) -> "zh"; Latin (A–Z, a–z,
+     * 00C0–024F) is counted separately. The dominant non-Latin script wins
+     * when its letter count is at least 20 AND at least the Latin count
+     * (Chinese/Japanese characters naturally reach high counts quickly;
+     * ties keep the earliest tag in the order above). Below that threshold
+     * the sample falls through to Latin scoring.
+     *
+     * Latin scoring: the sample is lowercased and tokenized into
+     * `[a-zà-ÿ]+` words, each token and stopword is diacritic-folded
+     * (àáâãäå->a, èéêë->e, ìíîï->i, òóôõö->o, ùúûü->u, ýÿ->y, ñ->n,
+     * ç->c) for scoring only, and token hits are counted against ~12-word
+     * stopword lists for en, fr, de, es, it, pt, nl, tr (in that order;
+     * ties keep the earliest). The highest score above zero wins. If every
+     * score is zero (e.g. names/numbers only) the fallback is "en", but
+     * only when Latin letters were seen at all — otherwise (including an
+     * empty sample or a sample with no letters) the result is null.
+     *
+     * @return a lowercase language tag such as "en", "fr" or "ar", or null
+     * when nothing could be detected.
+     */
+    fun detectLanguage(sample: String): String? {
+        if (sample.isEmpty()) return null
+
+        var latinCount = 0
+        var arabicCount = 0
+        var hebrewCount = 0
+        var cyrillicCount = 0
+        var greekCount = 0
+        var devanagariCount = 0
+        var hangulCount = 0
+        var japaneseCount = 0
+        var hanCount = 0
+
+        for (ch in sample) {
+            val code = ch.code
+            when {
+                code in 0x0600..0x06FF || code in 0x0750..0x077F ||
+                    code in 0xFB50..0xFDFF || code in 0xFE70..0xFEFF -> arabicCount++
+                code in 0x0590..0x05FF -> hebrewCount++
+                code in 0x0400..0x04FF -> cyrillicCount++
+                code in 0x0370..0x03FF -> greekCount++
+                code in 0x0900..0x097F -> devanagariCount++
+                code in 0xAC00..0xD7AF || code in 0x1100..0x11FF -> hangulCount++
+                code in 0x3040..0x309F || code in 0x30A0..0x30FF -> japaneseCount++
+                code in 0x4E00..0x9FFF -> hanCount++
+                code in 'A'.code..'Z'.code || code in 'a'.code..'z'.code ||
+                    code in 0x00C0..0x024F -> latinCount++
+            }
+        }
+
+        // Dominant non-Latin script, earliest tag winning ties.
+        val nonLatinCounts = listOf(
+            "ar" to arabicCount,
+            "he" to hebrewCount,
+            "ru" to cyrillicCount,
+            "el" to greekCount,
+            "hi" to devanagariCount,
+            "ko" to hangulCount,
+            "ja" to japaneseCount,
+            "zh" to hanCount,
+        )
+        var dominantTag: String? = null
+        var dominantCount = 0
+        for ((tag, count) in nonLatinCounts) {
+            if (count > dominantCount) {
+                dominantTag = tag
+                dominantCount = count
+            }
+        }
+        if (dominantCount >= 20 && dominantCount >= latinCount) {
+            return dominantTag
+        }
+
+        if (latinCount == 0) return null
+
+        // Stopword lists in deterministic order; folded to plain letters
+        // (e.g. it "è" and pt "é" both fold to "e") for scoring only.
+        val stopwordsByLanguage = listOf(
+            "en" to listOf("the", "of", "and", "a", "to", "in", "is", "was", "for", "he", "she", "it"),
+            "fr" to listOf("le", "la", "les", "des", "et", "un", "une", "est", "que", "qui", "dans"),
+            "de" to listOf("der", "die", "das", "und", "ist", "ein", "eine", "nicht", "mit", "von", "zu"),
+            "es" to listOf("el", "la", "los", "las", "y", "un", "una", "es", "que", "en", "de"),
+            "it" to listOf("il", "lo", "la", "i", "e", "un", "una", "è", "che", "di", "non"),
+            "pt" to listOf("o", "a", "os", "as", "e", "um", "uma", "é", "que", "em", "de"),
+            "nl" to listOf("de", "het", "een", "en", "van", "ik", "te", "dat", "op", "was"),
+            "tr" to listOf("bir", "ve", "bu", "da", "de", "ne", "için", "çok", "gibi", "daha"),
+        )
+        val foldedStopwords = stopwordsByLanguage.map { (tag, words) ->
+            tag to words.map { foldDiacritics(it) }.toSet()
+        }
+
+        val scores = IntArray(foldedStopwords.size)
+        for (match in Regex("[a-zà-ÿ]+").findAll(sample.lowercase())) {
+            val token = foldDiacritics(match.value)
+            for ((index, entry) in foldedStopwords.withIndex()) {
+                if (token in entry.second) {
+                    scores[index]++
+                }
+            }
+        }
+
+        var bestIndex = -1
+        var bestScore = 0
+        for ((index, score) in scores.withIndex()) {
+            if (score > bestScore) {
+                bestScore = score
+                bestIndex = index
+            }
+        }
+        if (bestScore > 0 && bestIndex >= 0) {
+            return foldedStopwords[bestIndex].first
+        }
+        return "en"
+    }
+
+    /** Folds common Latin diacritics to plain letters, for scoring only. */
+    private fun foldDiacritics(word: String): String = buildString(word.length) {
+        for (ch in word) {
+            when (ch) {
+                'à', 'á', 'â', 'ã', 'ä', 'å' -> append('a')
+                'è', 'é', 'ê', 'ë' -> append('e')
+                'ì', 'í', 'î', 'ï' -> append('i')
+                'ò', 'ó', 'ô', 'õ', 'ö' -> append('o')
+                'ù', 'ú', 'û', 'ü' -> append('u')
+                'ý', 'ÿ' -> append('y')
+                'ñ' -> append('n')
+                'ç' -> append('c')
+                'ß' -> append('s')
+                else -> append(ch)
+            }
+        }
+    }
 }
 
 object TxtParser {
@@ -171,7 +328,9 @@ object TxtParser {
      * paragraphs split on one or more blank lines; within a paragraph single
      * newlines collapse to a space and runs of spaces/tabs collapse to one
      * space (each paragraph is trimmed); empty paragraphs are dropped.
-     * No heading detection this slice: every block is a [BookBlock.Paragraph].
+     * No heading detection this slice: every block is a [BookBlock.Paragraph],
+     * except a paragraph whose trimmed text is exactly "***", "* * *" or "⁂",
+     * which becomes a [BookBlock.Separator] scene break.
      * The chapter (index 0) and book titles are always [fallbackTitle] as
      * given. Empty input yields one chapter with no blocks.
      */
@@ -191,7 +350,11 @@ object TxtParser {
                 .replace(Regex("[ \t]+"), " ")
                 .trim()
             if (collapsed.isNotEmpty()) {
-                paragraphs.add(BookBlock.Paragraph(text = collapsed))
+                if (collapsed == "***" || collapsed == "* * *" || collapsed == "⁂") {
+                    paragraphs.add(BookBlock.Separator)
+                } else {
+                    paragraphs.add(BookBlock.Paragraph(text = collapsed))
+                }
             }
             currentLines.clear()
         }
@@ -211,6 +374,7 @@ object TxtParser {
             chapters = listOf(
                 BookChapter(index = 0, title = fallbackTitle, blocks = paragraphs)
             ),
+            language = BookParsers.detectLanguage(text.take(4000)),
         )
     }
 
@@ -226,9 +390,9 @@ object EpubParser {
     private val TEXT_EXTENSIONS = setOf("opf", "xml", "xhtml", "html", "htm", "ncx")
     private val IMAGE_EXTENSIONS = setOf("jpg", "jpeg", "png", "webp", "gif")
     private val CANDIDATE_TAGS = setOf(
-        "h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "blockquote", "pre", "tr", "img",
+        "h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "blockquote", "pre", "tr", "img", "hr",
     )
-    private val CANDIDATE_SELECTOR = "h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,tr,img"
+    private val CANDIDATE_SELECTOR = "h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,tr,img,hr"
 
     /**
      * Parses an EPUB (zip) stream into a [ParsedBook] using jsoup.
@@ -243,7 +407,8 @@ object EpubParser {
      * (falling back to the first .opf entry); title/author/manifest/spine
      * come from the OPF. Spine documents are converted in order: h1-h6 to
      * [BookBlock.Heading], p/li/blockquote/pre/tr to [BookBlock.Paragraph],
-     * img to [BookBlock.Image] (alt text only), skipping candidates nested
+     * img to [BookBlock.Image] (alt text only), hr to [BookBlock.Separator],
+     * skipping candidates nested
      * inside another candidate so e.g. li>p yields a single block.
      *
      * @throws IllegalArgumentException for DRM-protected, missing, invalid,
@@ -324,6 +489,16 @@ object EpubParser {
             .let { if (it.isNotEmpty()) it else opfDoc.select("identifier") }
         val opfIsbn = extractIsbn(identifierElements.map { it.text() })
 
+        // First non-blank dc:language (mirrors the dc:title selector/fallback
+        // pattern), normalized to a lowercase tag such as "en-us"; the raw
+        // tag is stored as-is because Locale.forLanguageTag handles it.
+        val languageElements = opfDoc.select("dc\\:language")
+            .let { if (it.isNotEmpty()) it else opfDoc.select("language") }
+        val opfLanguage = languageElements
+            .firstOrNull { collapseWhitespace(it.text()).isNotEmpty() }
+            ?.let { collapseWhitespace(it.text()).trim().lowercase() }
+            ?.takeIf { it.isNotEmpty() }
+
         val manifestItems = opfDoc.select("manifest item")
         val manifestHrefById = linkedMapOf<String, String>()
         for (item in manifestItems) {
@@ -376,6 +551,7 @@ object EpubParser {
             for (element in candidates) {
                 val tag = element.tagName().lowercase()
                 when (tag) {
+                    "hr" -> blocks.add(BookBlock.Separator)
                     "img" -> blocks.add(BookBlock.Image(element.attr("alt")))
                     "h1", "h2", "h3", "h4", "h5", "h6" -> {
                         val text = collapseWhitespace(element.text())
@@ -427,6 +603,9 @@ object EpubParser {
             chapters = chapters,
             coverBytes = coverBytes,
             isbn = opfIsbn,
+            language = opfLanguage ?: chapters.firstOrNull()?.plainText()
+                ?.take(4000)
+                ?.let { sample -> BookParsers.detectLanguage(sample) },
         )
     }
 

@@ -27,4 +27,6 @@
     <string name="reader_font_decrease">Kurangi ukuran font</string>
     <string name="reader_font_increase">Tambah ukuran font</string>
     <string name="reader_line_spacing">Spasi baris</string>
+    <string name="reader_justify_text">Ratakan teks</string>
+    <string name="reader_margins">Margin</string>
 </resources>

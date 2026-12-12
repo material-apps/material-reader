@@ -27,4 +27,6 @@
     <string name="reader_font_decrease">縮小字型大小</string>
     <string name="reader_font_increase">放大字型大小</string>
     <string name="reader_line_spacing">行距</string>
+    <string name="reader_justify_text">兩端對齊</string>
+    <string name="reader_margins">頁邊距</string>
 </resources>

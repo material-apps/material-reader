@@ -27,4 +27,6 @@
     <string name="reader_font_decrease">Schriftgröße verkleinern</string>
     <string name="reader_font_increase">Schriftgröße vergrößern</string>
     <string name="reader_line_spacing">Zeilenabstand</string>
+    <string name="reader_justify_text">Blocksatz</string>
+    <string name="reader_margins">Ränder</string>
 </resources>

@@ -27,4 +27,6 @@
     <string name="reader_font_decrease">تصغير حجم الخط</string>
     <string name="reader_font_increase">تكبير حجم الخط</string>
     <string name="reader_line_spacing">تباعد الأسطر</string>
+    <string name="reader_justify_text">محاذاة النص</string>
+    <string name="reader_margins">الهوامش</string>
 </resources>

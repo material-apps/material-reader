@@ -27,4 +27,6 @@
     <string name="reader_font_decrease">Yazı tipi boyutunu küçült</string>
     <string name="reader_font_increase">Yazı tipi boyutunu büyüt</string>
     <string name="reader_line_spacing">Satır aralığı</string>
+    <string name="reader_justify_text">Metni iki yana yasla</string>
+    <string name="reader_margins">Kenar boşlukları</string>
 </resources>

@@ -27,4 +27,6 @@
     <string name="reader_font_decrease">글꼴 크기 줄이기</string>
     <string name="reader_font_increase">글꼴 크기 키우기</string>
     <string name="reader_line_spacing">줄 간격</string>
+    <string name="reader_justify_text">양쪽 정렬</string>
+    <string name="reader_margins">여백</string>
 </resources>

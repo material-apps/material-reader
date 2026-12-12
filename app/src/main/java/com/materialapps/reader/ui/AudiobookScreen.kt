@@ -87,14 +87,6 @@ fun AudiobookScreen(onBack: () -> Unit) {
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.audio_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.audio_back),
-                        )
-                    }
-                },
             )
         },
     ) { padding ->

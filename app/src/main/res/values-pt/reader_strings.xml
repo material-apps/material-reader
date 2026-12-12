@@ -27,4 +27,6 @@
     <string name="reader_font_decrease">Diminuir tamanho da fonte</string>
     <string name="reader_font_increase">Aumentar tamanho da fonte</string>
     <string name="reader_line_spacing">Espaçamento entre linhas</string>
+    <string name="reader_justify_text">Justificar texto</string>
+    <string name="reader_margins">Margens</string>
 </resources>

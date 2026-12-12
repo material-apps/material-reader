@@ -77,7 +77,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
-fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenSettings: () -> Unit, onOpenNotes: () -> Unit, onOpenAudiobooks: () -> Unit, onOpenBookInfo: (Book) -> Unit) {
+fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenBookInfo: (Book) -> Unit) {
     val context = LocalContext.current
     val appContext = context.applicationContext
     val scope = rememberCoroutineScope()
@@ -122,26 +122,6 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenSettings: () -> Unit, onOpen
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.library_title)) },
-                actions = {
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_settings),
-                            contentDescription = stringResource(R.string.settings_title),
-                        )
-                    }
-                    IconButton(onClick = onOpenNotes) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_sticky_note_2),
-                            contentDescription = stringResource(R.string.annotations_title),
-                        )
-                    }
-                    IconButton(onClick = onOpenAudiobooks) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_headphones),
-                            contentDescription = stringResource(R.string.audio_title),
-                        )
-                    }
-                },
             )
         },
         snackbarHost = {

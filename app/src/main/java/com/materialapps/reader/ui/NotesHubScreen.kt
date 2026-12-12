@@ -173,14 +173,6 @@ fun NotesHubScreen(onOpenBook: (Book) -> Unit, onBack: () -> Unit) {
                         )
                     }
                 },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.annotations_back),
-                        )
-                    }
-                },
             )
         },
         snackbarHost = {

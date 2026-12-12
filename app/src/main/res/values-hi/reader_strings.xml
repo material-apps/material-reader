@@ -27,4 +27,6 @@
     <string name="reader_font_decrease">फ़ॉन्ट आकार कम करें</string>
     <string name="reader_font_increase">फ़ॉन्ट आकार बढ़ाएँ</string>
     <string name="reader_line_spacing">पंक्ति रिक्ति</string>
+    <string name="reader_justify_text">टेक्स्ट जस्टिफ़ाई करें</string>
+    <string name="reader_margins">मार्जिन</string>
 </resources>

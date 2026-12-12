@@ -17,12 +17,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
@@ -40,6 +42,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -68,6 +71,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextIndent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -122,6 +126,7 @@ private fun blockTextLength(block: BookBlock): Int = when (block) {
     is BookBlock.Paragraph -> block.text.length
     is BookBlock.Heading -> block.text.length
     is BookBlock.Image -> block.alt.length
+    is BookBlock.Separator -> 1
 }
 
 /**
@@ -175,6 +180,7 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
 
     var book by remember(bookId) { mutableStateOf<Book?>(null) }
     var parsed by remember(bookId) { mutableStateOf<ParsedBook?>(null) }
+    var bookLanguage by remember { mutableStateOf<String?>(null) }
     var isLoading by remember(bookId) { mutableStateOf(true) }
     var loadFailed by remember(bookId) { mutableStateOf(false) }
     var settings by remember(bookId) { mutableStateOf(ReaderSettings()) }
@@ -209,6 +215,7 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
     var speakingSentenceRange by remember { mutableStateOf<IntRange?>(null) }
     var speakQueue by remember { mutableStateOf<List<SpeakItem>>(emptyList()) }
     val latestSpeakQueue by rememberUpdatedState(speakQueue)
+    val latestBookLanguage by rememberUpdatedState(bookLanguage)
     val ttsRef = remember { mutableStateOf<ReaderTts?>(null) }
 
     fun persist(newSettings: ReaderSettings) {
@@ -274,6 +281,7 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
             // parsed is published last, after initialIndex, so the list state created for
             // the loaded book already starts at the saved position.
             parsed = loadedParsed
+            bookLanguage = loadedParsed.language
             isLoading = false
         } catch (e: CancellationException) {
             throw e
@@ -424,10 +432,7 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
                             val current = latestSettings
                             engine.setRate(current.ttsRate)
                             engine.setPitch(current.ttsPitch)
-                            val voice = engine.offlineVoices().firstOrNull()
-                            if (voice != null) {
-                                engine.setVoice(voice)
-                            }
+                            latestBookLanguage?.let { engine.setBookLanguage(it) }
                         }
                     }
                 }
@@ -467,6 +472,7 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
                 is BookBlock.Paragraph -> block.text
                 is BookBlock.Heading -> block.text
                 is BookBlock.Image -> null
+                is BookBlock.Separator -> null
             } ?: continue
             var cursor = 0
             for (sentence in SentenceSplitter.split(blockText)) {
@@ -485,6 +491,7 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
             return
         }
         speakQueue = items
+        ttsRef.value?.setBookLanguage(bookLanguage)
         engine.speakSentences(sentences)
         isSpeaking = true
         speakingBlockIndex = items.first().flatIndex
@@ -594,6 +601,7 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
                                             is BookBlock.Paragraph -> block.text
                                             is BookBlock.Heading -> block.text
                                             is BookBlock.Image -> block.alt
+                                            is BookBlock.Separator -> "⁂"
                                         }
                                         val inBlock = (offset - flat.startOffset)
                                             .coerceIn(0, blockText.length)
@@ -688,7 +696,7 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
                         ) {
                             Column(
                                 modifier = Modifier
-                                    .widthIn(max = 720.dp)
+                                    .widthIn(max = 640.dp)
                                     .fillMaxHeight(),
                             ) {
                                 Box(
@@ -709,9 +717,20 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
                                             key = { _, flat -> "${flat.chapterIndex}:${flat.blockIndex}" },
                                         ) { index, flat ->
                                             val isSpeakingBlock = isSpeaking && index == speakingBlockIndex
+                                            val isFirstInChapter = index == 0 ||
+                                                flatBlocks[index - 1].chapterIndex != flat.chapterIndex
+                                            val previousBlock = flatBlocks.getOrNull(index - 1)
+                                            val isFirstParagraphInChapter = isFirstInChapter ||
+                                                (previousBlock != null &&
+                                                    previousBlock.chapterIndex == flat.chapterIndex &&
+                                                    previousBlock.block is BookBlock.Heading)
                                             BlockView(
                                                 flatBlock = flat,
                                                 settings = settings,
+                                                isFirstInChapter = isFirstInChapter,
+                                                isFirstParagraphInChapter = isFirstParagraphInChapter,
+                                                justify = settings.justifyText,
+                                                marginDp = settings.horizontalMarginDp,
                                                 isHighlighted = highlights.any { highlight ->
                                                     highlight.anchorStart == BookAnchor.format(
                                                         flat.chapterIndex,
@@ -841,6 +860,41 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
                     valueRange = 1.2f..2.2f,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.reader_justify_text),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = settings.justifyText,
+                        onCheckedChange = { checked ->
+                            val updated = settings.copy(justifyText = checked)
+                            settings = updated
+                            persist(updated)
+                        },
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = stringResource(R.string.reader_margins),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Slider(
+                    value = settings.horizontalMarginDp,
+                    onValueChange = { value ->
+                        val updated = settings.copy(horizontalMarginDp = value)
+                        settings = updated
+                        persist(updated)
+                    },
+                    valueRange = 16f..48f,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text("${settings.horizontalMarginDp.toInt()}dp")
                 Spacer(Modifier.height(12.dp))
                 Text(
                     text = stringResource(R.string.reader_brightness),
@@ -982,6 +1036,10 @@ fun ReaderScreen(bookId: String, onBack: () -> Unit) {
 private fun BlockView(
     flatBlock: FlatBlock,
     settings: ReaderSettings,
+    isFirstInChapter: Boolean = false,
+    isFirstParagraphInChapter: Boolean = false,
+    justify: Boolean = false,
+    marginDp: Float = 24f,
     isHighlighted: Boolean = false,
     isSpeaking: Boolean = false,
     speakingRange: IntRange? = null,
@@ -1013,16 +1071,46 @@ private fun BlockView(
                 Modifier
             },
         ) {
-            SelectionContainer {
-                Text(
-                    text = block.text,
-                    style = when (block.level) {
-                        1 -> MaterialTheme.typography.headlineLarge
-                        2 -> MaterialTheme.typography.headlineMedium
-                        else -> MaterialTheme.typography.titleLarge
-                    },
-                    modifier = Modifier.padding(top = 24.dp, bottom = 8.dp, start = 20.dp, end = 20.dp),
-                )
+            if (isFirstInChapter && block.level <= 2) {
+                SelectionContainer {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 48.dp, bottom = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = block.text,
+                            style = if (block.level == 1) {
+                                MaterialTheme.typography.headlineLargeEmphasized
+                            } else {
+                                MaterialTheme.typography.headlineMediumEmphasized
+                            },
+                            textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(12.dp))
+                        Box(
+                            Modifier
+                                .size(width = 48.dp, height = 2.dp)
+                                .background(
+                                    MaterialTheme.colorScheme.primary,
+                                    RoundedCornerShape(1.dp),
+                                ),
+                        )
+                    }
+                }
+            } else {
+                SelectionContainer {
+                    Text(
+                        text = block.text,
+                        style = when (block.level) {
+                            1 -> MaterialTheme.typography.headlineLarge
+                            2 -> MaterialTheme.typography.headlineMedium
+                            else -> MaterialTheme.typography.titleLarge
+                        },
+                        modifier = Modifier.padding(top = 24.dp, bottom = 8.dp, start = 20.dp, end = 20.dp),
+                    )
+                }
             }
         }
 
@@ -1037,11 +1125,17 @@ private fun BlockView(
                     Modifier
                 },
             ) {
-                val paragraphStyle = MaterialTheme.typography.bodyLarge.copy(
+                val baseParagraphStyle = MaterialTheme.typography.bodyLarge.copy(
                     fontSize = 18.sp * settings.fontScale,
                     lineHeight = 18.sp * settings.lineHeight * settings.fontScale,
                 )
-                val paragraphModifier = Modifier.padding(vertical = 6.dp, horizontal = 20.dp)
+                val paragraphStyle = if (isFirstParagraphInChapter) {
+                    baseParagraphStyle
+                } else {
+                    baseParagraphStyle.copy(textIndent = TextIndent(firstLine = 18.sp))
+                }
+                val paragraphTextAlign = if (justify) TextAlign.Justify else TextAlign.Start
+                val paragraphModifier = Modifier.padding(horizontal = marginDp.dp, vertical = 8.dp)
                 val range = speakingRange
                 if (isSpeaking && range != null) {
                     val speakingColor = MaterialTheme.colorScheme.secondaryContainer
@@ -1060,16 +1154,31 @@ private fun BlockView(
                     Text(
                         text = annotated,
                         style = paragraphStyle,
+                        textAlign = paragraphTextAlign,
                         modifier = paragraphModifier,
                     )
                 } else {
                     Text(
                         text = block.text,
                         style = paragraphStyle,
+                        textAlign = paragraphTextAlign,
                         modifier = paragraphModifier,
                     )
                 }
             }
+        }
+
+        is BookBlock.Separator -> Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 24.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                "⁂",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

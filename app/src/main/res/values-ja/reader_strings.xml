@@ -27,4 +27,6 @@
     <string name="reader_font_decrease">文字サイズを小さくする</string>
     <string name="reader_font_increase">文字サイズを大きくする</string>
     <string name="reader_line_spacing">行間</string>
+    <string name="reader_justify_text">両端揃え</string>
+    <string name="reader_margins">余白</string>
 </resources>

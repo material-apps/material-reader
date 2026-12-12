@@ -27,4 +27,6 @@
     <string name="reader_font_decrease">Lettergrootte verkleinen</string>
     <string name="reader_font_increase">Lettergrootte vergroten</string>
     <string name="reader_line_spacing">Regelafstand</string>
+    <string name="reader_justify_text">Tekst uitlijnen</string>
+    <string name="reader_margins">Marges</string>
 </resources>

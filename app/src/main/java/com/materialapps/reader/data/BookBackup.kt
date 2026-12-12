@@ -29,7 +29,8 @@ import org.json.JSONObject
  * {
  *  "format": 1, "app": "com.materialapps.reader", "createdAt": <ms>,
  *  "settings": {fontScale, lineHeight, themeMode(name),
- *               brightness(number|null), isScrollMode, ttsRate, ttsPitch},
+ *               brightness(number|null), isScrollMode, ttsRate, ttsPitch,
+ *               justifyText, horizontalMarginDp},
  *  "books": [{id, title, author(string|null), format(name), fileName(bare),
  *             coverFileName(string|null), addedAt, lastReadAt(number|null),
  *             progressChapter, progressOffset, progressPercent}],
@@ -102,6 +103,8 @@ object BookBackup {
             put("isScrollMode", settings.isScrollMode)
             put("ttsRate", settings.ttsRate.toDouble())
             put("ttsPitch", settings.ttsPitch.toDouble())
+            put("justifyText", settings.justifyText)
+            put("horizontalMarginDp", settings.horizontalMarginDp.toDouble())
         }
 
         val booksJson = JSONArray()
@@ -366,7 +369,10 @@ object BookBackup {
                     brightness = brightness,
                     isScrollMode = obj.optBoolean("isScrollMode", true),
                     ttsRate = obj.optDouble("ttsRate", 1.0).toFloat(),
-                    ttsPitch = obj.optDouble("ttsPitch", 1.0).toFloat()
+                    ttsPitch = obj.optDouble("ttsPitch", 1.0).toFloat(),
+                    justifyText = obj.optBoolean("justifyText", false),
+                    horizontalMarginDp = obj.optDouble("horizontalMarginDp", 24.0)
+                        .toFloat().coerceIn(16f, 48f)
                 )
             }
         } catch (e: IllegalArgumentException) {

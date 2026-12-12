@@ -27,4 +27,6 @@
     <string name="reader_font_decrease">Réduire la taille de police</string>
     <string name="reader_font_increase">Augmenter la taille de police</string>
     <string name="reader_line_spacing">Interligne</string>
+    <string name="reader_justify_text">Justifier le texte</string>
+    <string name="reader_margins">Marges</string>
 </resources>

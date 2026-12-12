@@ -57,6 +57,10 @@ class ReaderTts(
     private var speechRate: Float = 1.0f
     private var speechPitch: Float = 1.0f
 
+    // Last requested book language tag, applied at init-ready when set before
+    // the engine is ready (see setBookLanguage).
+    private var pendingLanguage: String? = null
+
     private val queueLock = Any()
 
     // Pending (originalIndex, text) pairs for the current speakSentences() call.
@@ -105,6 +109,14 @@ class ReaderTts(
                         )
                         engine.setSpeechRate(speechRate)
                         engine.setPitch(speechPitch)
+                        // Apply a book language requested before init finished
+                        // BEFORE the onReady callback, so the UI sees the
+                        // correct voice when it reports readiness.
+                        pendingLanguage?.let { pending ->
+                            this@ReaderTts.applyLanguage(
+                                Locale.forLanguageTag(pending.trim()),
+                            )
+                        }
                     }
                     runCatching { onReady(languageAvailable) }
                 }
@@ -153,6 +165,61 @@ class ReaderTts(
         val result = engine.setVoice(voice)
         engine.setSpeechRate(speechRate)
         engine.setPitch(speechPitch)
+        return result
+    }
+
+    /**
+     * Prefers the book's own language over the device default for speech.
+     *
+     * A non-blank [languageTag] (e.g. "en-us" from the parsed book) takes
+     * precedence: it is remembered as pending and, once the engine is
+     * [isReady], applied immediately via [applyLanguage] (which also picks a
+     * matching offline-or-online voice by language). When called before the
+     * engine is ready the tag is stored and applied on the init-ready path,
+     * before the ready callback fires. A null/blank tag is a no-op returning
+     * [TextToSpeech.ERROR] and never changes the engine language. When the
+     * engine does not support the book language, [applyLanguage] keeps the
+     * engine's device-default voice as the fallback.
+     *
+     * @return the engine language result, or [TextToSpeech.ERROR] when there
+     * is no live ready engine yet (the pending tag is still applied later).
+     */
+    fun setBookLanguage(languageTag: String?): Int {
+        if (languageTag.isNullOrBlank()) {
+            return TextToSpeech.ERROR
+        }
+        pendingLanguage = languageTag.trim()
+        val engine = tts
+        if (engine == null || !isReady) {
+            return TextToSpeech.ERROR
+        }
+        return applyLanguage(Locale.forLanguageTag(languageTag.trim()))
+    }
+
+    /**
+     * Applies [locale] to the engine and, on success, selects a voice whose
+     * language matches it (preferring non-network voices, then higher
+     * quality). On [TextToSpeech.LANG_MISSING_DATA] or
+     * [TextToSpeech.LANG_NOT_SUPPORTED] the engine's current (device-default)
+     * voice is kept — a mismatched voice is never forced.
+     */
+    private fun applyLanguage(locale: Locale): Int {
+        val t = tts ?: return TextToSpeech.ERROR
+        val result = t.setLanguage(locale)
+        if (result == TextToSpeech.LANG_MISSING_DATA ||
+            result == TextToSpeech.LANG_NOT_SUPPORTED
+        ) {
+            return result
+        }
+        val voice = t.voices?.filter {
+            it.locale.language.equals(locale.language, ignoreCase = true)
+        }?.sortedWith(
+            compareBy<Voice> { it.isNetworkConnectionRequired }
+                .thenByDescending { it.quality },
+        )?.firstOrNull()
+        if (voice != null) {
+            t.setVoice(voice)
+        }
         return result
     }
 

@@ -39,6 +39,40 @@ class BookParserTest {
     }
 
     @Test
+    fun txtSceneBreak() {
+        val book = TxtParser.parse(
+            text = "First.\n\n***\n\nSecond.",
+            fallbackTitle = "Fallback",
+        )
+
+        assertEquals(1, book.chapters.size)
+        val chapter = book.chapters[0]
+        assertEquals(
+            listOf<BookBlock>(
+                BookBlock.Paragraph("First."),
+                BookBlock.Separator,
+                BookBlock.Paragraph("Second."),
+            ),
+            chapter.blocks,
+        )
+
+        // Separator contributes "⁂" (length 1) to plainText, so offsets are
+        // 0, "First.".length + 2, and that plus 1 + 2.
+        val plainText = chapter.plainText()
+        assertEquals("First.\n\n⁂\n\nSecond.", plainText)
+        val offsets = chapter.blockStartOffsets()
+        assertEquals(listOf(0, 8, 11), offsets)
+        val expectedTexts = listOf("First.", "⁂", "Second.")
+        for ((index, expectedText) in expectedTexts.withIndex()) {
+            val offset = offsets[index]
+            assertEquals(
+                expectedText,
+                plainText.substring(offset, offset + expectedText.length),
+            )
+        }
+    }
+
+    @Test
     fun txtOffsetsRecoverBlocks() {
         // Direct construction: TxtParser drops empty paragraphs, so the empty
         // middle block is built by hand to exercise the offset invariant
@@ -84,6 +118,44 @@ class BookParserTest {
         assertEquals(1, book.chapters.size)
         assertEquals("Fallback", book.chapters[0].title)
         assertEquals(emptyList<BookBlock>(), book.chapters[0].blocks)
+    }
+
+    @Test
+    fun txtArabicDetected() {
+        val sentence = "هذا كتاب جديد عن القراءة والمكتبات. "
+        val book = TxtParser.parse(sentence.repeat(3), "Fallback")
+
+        assertEquals("ar", book.language)
+    }
+
+    @Test
+    fun txtEnglishDetected() {
+        val book = TxtParser.parse(
+            text = "The man was in the house and he said to her that it was for a " +
+                "reason. She was with him and the book was on the table in the room.",
+            fallbackTitle = "Fallback",
+        )
+
+        assertEquals("en", book.language)
+    }
+
+    @Test
+    fun txtFrenchDetected() {
+        val book = TxtParser.parse(
+            text = "Le livre est sur la table, et la porte est dans la maison que " +
+                "les enfants regardent. La femme dit que le livre des enfants est " +
+                "sur la table et que la chatte est dans la maison.",
+            fallbackTitle = "Fallback",
+        )
+
+        assertEquals("fr", book.language)
+    }
+
+    @Test
+    fun txtEmptyLanguageNull() {
+        val book = TxtParser.parse("", "Fallback")
+
+        assertNull(book.language)
     }
 
     @Test
@@ -174,6 +246,73 @@ class BookParserTest {
     }
 
     @Test
+    fun epubHrSeparator() {
+        val containerXml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+              <rootfiles>
+                <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+              </rootfiles>
+            </container>
+        """.trimIndent()
+
+        val contentOpf = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" version="3.0">
+              <metadata>
+                <dc:identifier id="bookid">urn:test:book</dc:identifier>
+                <dc:title>Separator Title</dc:title>
+                <dc:creator>Test Author</dc:creator>
+                <dc:language>en</dc:language>
+              </metadata>
+              <manifest>
+                <item id="ch1" href="ch1.xhtml" media-type="application/xhtml+xml"/>
+              </manifest>
+              <spine>
+                <itemref idref="ch1"/>
+              </spine>
+            </package>
+        """.trimIndent()
+
+        val chapterXhtml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <html xmlns="http://www.w3.org/1999/xhtml">
+              <head><title>Chapter One</title></head>
+              <body>
+                <p>Before.</p>
+                <hr/>
+                <p>After.</p>
+              </body>
+            </html>
+        """.trimIndent()
+
+        val zipBytes = zipBytes(
+            linkedMapOf<String, ByteArray>(
+                "META-INF/container.xml" to containerXml.toByteArray(Charsets.UTF_8),
+                "OEBPS/content.opf" to contentOpf.toByteArray(Charsets.UTF_8),
+                "OEBPS/ch1.xhtml" to chapterXhtml.toByteArray(Charsets.UTF_8),
+            ),
+        )
+
+        val book = EpubParser.parse(ByteArrayInputStream(zipBytes), "Fallback Title")
+
+        assertEquals(1, book.chapters.size)
+        val chapter = book.chapters[0]
+        assertEquals(
+            listOf<BookBlock>(
+                BookBlock.Paragraph("Before."),
+                BookBlock.Separator,
+                BookBlock.Paragraph("After."),
+            ),
+            chapter.blocks,
+        )
+        assertTrue(
+            chapter.blocks.filterIsInstance<BookBlock.Paragraph>()
+                .none { it.text.isEmpty() },
+        )
+    }
+
+    @Test
     fun epubIsbnExtracted() {
         val containerXml = """
             <?xml version="1.0" encoding="UTF-8"?>
@@ -228,6 +367,59 @@ class BookParserTest {
         val book = EpubParser.parse(ByteArrayInputStream(zipBytes), "Fallback Title")
 
         assertEquals("9780134685991", book.isbn)
+    }
+
+    @Test
+    fun epubLanguageCarried() {
+        val containerXml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+              <rootfiles>
+                <rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/>
+              </rootfiles>
+            </container>
+        """.trimIndent()
+
+        val contentOpf = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" version="3.0">
+              <metadata>
+                <dc:identifier id="bookid">urn:test:book</dc:identifier>
+                <dc:title>Language Title</dc:title>
+                <dc:creator>Language Author</dc:creator>
+                <dc:language>en-US</dc:language>
+              </metadata>
+              <manifest>
+                <item id="ch1" href="ch1.xhtml" media-type="application/xhtml+xml"/>
+              </manifest>
+              <spine>
+                <itemref idref="ch1"/>
+              </spine>
+            </package>
+        """.trimIndent()
+
+        val chapterXhtml = """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <html xmlns="http://www.w3.org/1999/xhtml">
+              <head><title>Chapter One</title></head>
+              <body>
+                <h1>Chapter One</h1>
+                <p>Hello world.</p>
+              </body>
+            </html>
+        """.trimIndent()
+
+        val zipBytes = zipBytes(
+            linkedMapOf<String, ByteArray>(
+                "META-INF/container.xml" to containerXml.toByteArray(Charsets.UTF_8),
+                "OEBPS/content.opf" to contentOpf.toByteArray(Charsets.UTF_8),
+                "OEBPS/ch1.xhtml" to chapterXhtml.toByteArray(Charsets.UTF_8),
+            ),
+        )
+
+        val book = EpubParser.parse(ByteArrayInputStream(zipBytes), "Fallback Title")
+
+        assertEquals("en-us", book.language)
     }
 
     @Test
