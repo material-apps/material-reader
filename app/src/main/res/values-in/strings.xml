@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">Perpustakaan</string>
+    <string name="home_title">Beranda</string>
+    <string name="home_customise">Sesuaikan</string>
+    <string name="home_your_shelves">Rak Anda</string>
+    <string name="home_see_all">Lihat semua</string>
+    <string name="home_no_pinned">Belum ada rak yang disematkan</string>
+    <string name="home_no_pinned_hint">Sematkan rak untuk melihat bukunya di sini.</string>
+    <string name="home_show_recent">Tampilkan buku terbaru</string>
+    <string name="home_show_shelves">Tampilkan pratinjau rak</string>
+    <string name="home_show_stats">Tampilkan statistik membaca</string>
+    <string name="home_pin_shelves">Rak disematkan</string>
+    <string name="home_no_shelves_yet">Belum ada rak. Buat rak di Perpustakaan.</string>
+    <string name="home_empty_title">Rak Anda kosong</string>
+    <string name="home_empty_hint">Impor buku untuk mulai membaca.</string>
+    <string name="home_open_books">Telusuri buku</string>
     <string name="library_empty_title">Belum ada buku</string>
     <string name="library_empty_hint">Buku yang Anda tambahkan akan muncul di sini.</string>
     <string name="search_hint">Cari judul atau penulis</string>

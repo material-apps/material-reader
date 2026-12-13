@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">라이브러리</string>
+    <string name="home_title">홈</string>
+    <string name="home_customise">맞춤 설정</string>
+    <string name="home_your_shelves">내 책장</string>
+    <string name="home_see_all">모두 보기</string>
+    <string name="home_no_pinned">아직 고정된 책장이 없습니다</string>
+    <string name="home_no_pinned_hint">책장을 고정하면 그 책이 여기에 표시됩니다.</string>
+    <string name="home_show_recent">최근 책 표시</string>
+    <string name="home_show_shelves">책장 미리보기 표시</string>
+    <string name="home_show_stats">독서 통계 표시</string>
+    <string name="home_pin_shelves">고정된 책장</string>
+    <string name="home_no_shelves_yet">아직 책장이 없습니다. 라이브러리에서 책장을 만드세요.</string>
+    <string name="home_empty_title">책장이 비어 있습니다</string>
+    <string name="home_empty_hint">읽기를 시작하려면 책을 가져오세요.</string>
+    <string name="home_open_books">책 둘러보기</string>
     <string name="library_empty_title">아직 책이 없습니다</string>
     <string name="library_empty_hint">추가한 책이 여기에 표시됩니다.</string>
     <string name="search_hint">제목 또는 저자 검색</string>

@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">Bibliotheek</string>
+    <string name="home_title">Start</string>
+    <string name="home_customise">Aanpassen</string>
+    <string name="home_your_shelves">Je planken</string>
+    <string name="home_see_all">Alles bekijken</string>
+    <string name="home_no_pinned">Nog geen vastgemaakte planken</string>
+    <string name="home_no_pinned_hint">Pin een plank vast om de boeken ervan hier te zien.</string>
+    <string name="home_show_recent">Recente boeken tonen</string>
+    <string name="home_show_shelves">Plankvoorbeelden tonen</string>
+    <string name="home_show_stats">Leesstatistieken tonen</string>
+    <string name="home_pin_shelves">Vastgemaakte planken</string>
+    <string name="home_no_shelves_yet">Nog geen planken. Maak planken aan in de Bibliotheek.</string>
+    <string name="home_empty_title">Je plank is leeg</string>
+    <string name="home_empty_hint">Importeer een boek om te beginnen met lezen.</string>
+    <string name="home_open_books">Blader door boeken</string>
     <string name="library_empty_title">Nog geen boeken</string>
     <string name="library_empty_hint">Boeken die je toevoegt, verschijnen hier.</string>
     <string name="search_hint">Zoek op titel of auteur</string>

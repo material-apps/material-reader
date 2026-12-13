@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">Biblioteca</string>
+    <string name="home_title">Inicio</string>
+    <string name="home_customise">Personalizar</string>
+    <string name="home_your_shelves">Tus estantes</string>
+    <string name="home_see_all">Ver todo</string>
+    <string name="home_no_pinned">Aún no hay estantes fijados</string>
+    <string name="home_no_pinned_hint">Fija un estante para ver sus libros aquí.</string>
+    <string name="home_show_recent">Mostrar libros recientes</string>
+    <string name="home_show_shelves">Mostrar vistas previas de estantes</string>
+    <string name="home_show_stats">Mostrar estadísticas de lectura</string>
+    <string name="home_pin_shelves">Estantes fijados</string>
+    <string name="home_no_shelves_yet">Aún no hay estantes. Crea estantes en la Biblioteca.</string>
+    <string name="home_empty_title">Tu estante está vacío</string>
+    <string name="home_empty_hint">Importa un libro para empezar a leer.</string>
+    <string name="home_open_books">Explorar libros</string>
     <string name="library_empty_title">Aún no hay libros</string>
     <string name="library_empty_hint">Los libros que añadas aparecerán aquí.</string>
     <string name="search_hint">Buscar por título o autor</string>

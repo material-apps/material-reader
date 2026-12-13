@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">Bibliothek</string>
+    <string name="home_title">Start</string>
+    <string name="home_customise">Anpassen</string>
+    <string name="home_your_shelves">Deine Regale</string>
+    <string name="home_see_all">Alle ansehen</string>
+    <string name="home_no_pinned">Noch keine angehefteten Regale</string>
+    <string name="home_no_pinned_hint">Hefte ein Regal an, um seine Bücher hier zu sehen.</string>
+    <string name="home_show_recent">Zuletzt gelesene Bücher anzeigen</string>
+    <string name="home_show_shelves">Regalvorschauen anzeigen</string>
+    <string name="home_show_stats">Lesestatistiken anzeigen</string>
+    <string name="home_pin_shelves">Angeheftete Regale</string>
+    <string name="home_no_shelves_yet">Noch keine Regale. Erstelle Regale in der Bibliothek.</string>
+    <string name="home_empty_title">Dein Regal ist leer</string>
+    <string name="home_empty_hint">Importiere ein Buch, um mit dem Lesen zu beginnen.</string>
+    <string name="home_open_books">Bücher durchsuchen</string>
     <string name="library_empty_title">Noch keine Bücher</string>
     <string name="library_empty_hint">Bücher, die du hinzufügst, erscheinen hier.</string>
     <string name="search_hint">Titel oder Autor suchen</string>

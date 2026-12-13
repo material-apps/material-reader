@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
-    <string name="library_title">Library</string>
+    <string name="library_title">Books</string>
+    <string name="home_title">Home</string>
+    <string name="home_customise">Customise</string>
+    <string name="home_your_shelves">Your shelves</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_no_pinned">No pinned shelves yet</string>
+    <string name="home_no_pinned_hint">Pin a shelf to see its books here.</string>
+    <string name="home_show_recent">Show recent books</string>
+    <string name="home_show_shelves">Show shelf previews</string>
+    <string name="home_show_stats">Show reading stats</string>
+    <string name="home_pin_shelves">Pinned shelves</string>
+    <string name="home_no_shelves_yet">No shelves yet. Create shelves in Books.</string>
+    <string name="home_empty_title">Your shelf is empty</string>
+    <string name="home_empty_hint">Import a book to start reading.</string>
+    <string name="home_open_books">Browse books</string>
     <string name="library_empty_title">No books yet</string>
     <string name="library_empty_hint">Books you add will appear here.</string>
     <string name="search_hint">Search title or author</string>

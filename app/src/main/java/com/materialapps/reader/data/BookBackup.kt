@@ -39,7 +39,7 @@ import org.json.JSONObject
  *                 chapterTitle(string|null), createdAt}],
  *  "highlights": [{id, bookId, anchorStart, anchorEnd, text,
  *                  note(string|null), colorIndex, createdAt}],
- *  "shelves": [{id, name, sortOrder, createdAt}],
+ *  "shelves": [{id, name, sortOrder, createdAt, pinnedToHome}],
  *  "bookShelves": [{bookId, shelfId}]
  * }
  * ```
@@ -193,6 +193,7 @@ object BookBackup {
                 put("name", shelf.name)
                 put("sortOrder", shelf.sortOrder)
                 put("createdAt", shelf.createdAt)
+                put("pinnedToHome", shelf.pinnedToHome)
             }
             shelvesJson.put(shelfJson)
         }
@@ -403,7 +404,8 @@ object BookBackup {
                         id = obj.getString("id"),
                         name = obj.getString("name"),
                         sortOrder = obj.getInt("sortOrder"),
-                        createdAt = obj.getLong("createdAt")
+                        createdAt = obj.getLong("createdAt"),
+                        pinnedToHome = obj.optBoolean("pinnedToHome", false)
                     )
                 )
             }

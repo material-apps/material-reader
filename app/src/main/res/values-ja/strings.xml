@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">ライブラリ</string>
+    <string name="home_title">ホーム</string>
+    <string name="home_customise">カスタマイズ</string>
+    <string name="home_your_shelves">あなたの本棚</string>
+    <string name="home_see_all">すべて表示</string>
+    <string name="home_no_pinned">ピン留めされた本棚はまだありません</string>
+    <string name="home_no_pinned_hint">本棚をピン留めすると、その本がここに表示されます。</string>
+    <string name="home_show_recent">最近の本を表示</string>
+    <string name="home_show_shelves">本棚のプレビューを表示</string>
+    <string name="home_show_stats">読書の統計を表示</string>
+    <string name="home_pin_shelves">ピン留めされた本棚</string>
+    <string name="home_no_shelves_yet">本棚がまだありません。ライブラリで本棚を作成してください。</string>
+    <string name="home_empty_title">あなたの本棚は空です</string>
+    <string name="home_empty_hint">読書を始めるには、本をインポートしてください。</string>
+    <string name="home_open_books">本を閲覧</string>
     <string name="library_empty_title">本がまだありません</string>
     <string name="library_empty_hint">追加した本がここに表示されます。</string>
     <string name="search_hint">タイトルまたは著者を検索</string>

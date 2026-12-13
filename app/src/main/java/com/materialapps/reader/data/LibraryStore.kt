@@ -86,15 +86,20 @@ class LibraryStore(context: Context) : Closeable {
         override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
             // Non-destructive: v2 only adds book_info_cache, v3 only adds
             // shelves/book_shelves, v4 only adds reading_sessions, v5 only
-            // adds audio_books/audio_files/audio_bookmarks.
+            // adds audio_books/audio_files/audio_bookmarks, v6 only adds
+            // shelves.pinned_to_home.
             // (v1 previously dropped all tables here,
             // losing user data; never do that again.)
             if (oldVersion < 2) {
                 db.execSQL(CREATE_BOOK_INFO_CACHE)
             }
             if (oldVersion < 3) {
+                // CREATE_SHELVES already includes pinned_to_home at v6, so
+                // the v6 ALTER below must be skipped on this path.
                 db.execSQL(CREATE_SHELVES)
                 db.execSQL(CREATE_BOOK_SHELVES)
+            } else if (oldVersion < 6) {
+                db.execSQL("ALTER TABLE shelves ADD COLUMN pinned_to_home INTEGER NOT NULL DEFAULT 0")
             }
             if (oldVersion < 4) {
                 createSessionsTable(db)
@@ -270,11 +275,24 @@ class LibraryStore(context: Context) : Closeable {
     fun upsertShelf(shelf: Shelf) {
         // ON CONFLICT DO UPDATE (not REPLACE) to avoid FK cascade deleting book_shelves child rows.
         helper.writableDatabase.execSQL(
-            "INSERT INTO shelves(id,name,sort_order,created_at) VALUES(?,?,?,?) " +
+            "INSERT INTO shelves(id,name,sort_order,created_at,pinned_to_home) VALUES(?,?,?,?,?) " +
                 "ON CONFLICT(id) DO UPDATE SET name=excluded.name, " +
-                "sort_order=excluded.sort_order, created_at=excluded.created_at",
-            arrayOf<Any>(shelf.id, shelf.name, shelf.sortOrder, shelf.createdAt)
+                "sort_order=excluded.sort_order, created_at=excluded.created_at, " +
+                "pinned_to_home=excluded.pinned_to_home",
+            arrayOf<Any>(
+                shelf.id, shelf.name, shelf.sortOrder, shelf.createdAt,
+                if (shelf.pinnedToHome) 1 else 0
+            )
         )
+    }
+
+    fun setShelfPinned(id: String, pinned: Boolean): Boolean {
+        val values = ContentValues().apply {
+            put(COL_SHELF_PINNED_TO_HOME, if (pinned) 1 else 0)
+        }
+        return helper.writableDatabase.update(
+            TABLE_SHELVES, values, "id = ?", arrayOf(id)
+        ) > 0
     }
 
     fun renameShelf(id: String, name: String): Boolean {
@@ -685,6 +703,7 @@ class LibraryStore(context: Context) : Closeable {
         put(COL_SHELF_NAME, name)
         put(COL_SORT_ORDER, sortOrder)
         put(COL_CREATED_AT, createdAt)
+        put(COL_SHELF_PINNED_TO_HOME, if (pinnedToHome) 1 else 0)
     }
 
     private fun Highlight.toValues(): ContentValues = ContentValues().apply {
@@ -864,7 +883,8 @@ class LibraryStore(context: Context) : Closeable {
         id = stringValue(COL_ID),
         name = stringValue(COL_SHELF_NAME),
         sortOrder = getInt(getColumnIndexOrThrow(COL_SORT_ORDER)),
-        createdAt = getLong(getColumnIndexOrThrow(COL_CREATED_AT))
+        createdAt = getLong(getColumnIndexOrThrow(COL_CREATED_AT)),
+        pinnedToHome = getInt(getColumnIndexOrThrow(COL_SHELF_PINNED_TO_HOME)) != 0
     )
 
     private fun Cursor.toBookInfoCache(): BookInfoCache {
@@ -901,7 +921,7 @@ class LibraryStore(context: Context) : Closeable {
 
     private companion object {
         const val DATABASE_NAME = "material_reader.db"
-        const val DATABASE_VERSION = 5
+        const val DATABASE_VERSION = 6
 
         const val TABLE_BOOKS = "books"
         const val TABLE_BOOKMARKS = "bookmarks"
@@ -922,7 +942,8 @@ class LibraryStore(context: Context) : Closeable {
 
         const val CREATE_SHELVES =
             "CREATE TABLE shelves (id TEXT PRIMARY KEY, name TEXT NOT NULL, " +
-                "sort_order INTEGER NOT NULL, created_at INTEGER NOT NULL)"
+                "sort_order INTEGER NOT NULL, created_at INTEGER NOT NULL, " +
+                "pinned_to_home INTEGER NOT NULL DEFAULT 0)"
 
         const val CREATE_BOOK_SHELVES =
             "CREATE TABLE book_shelves (book_id TEXT NOT NULL, shelf_id TEXT NOT NULL, " +
@@ -1002,6 +1023,7 @@ class LibraryStore(context: Context) : Closeable {
 
         const val COL_SHELF_NAME = "name"
         const val COL_SORT_ORDER = "sort_order"
+        const val COL_SHELF_PINNED_TO_HOME = "pinned_to_home"
 
         const val COL_BOOK_SHELVES_BOOK_ID = "book_id"
         const val COL_BOOK_SHELVES_SHELF_ID = "shelf_id"

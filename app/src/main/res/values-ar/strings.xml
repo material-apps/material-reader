@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">المكتبة</string>
+    <string name="home_title">الرئيسية</string>
+    <string name="home_customise">تخصيص</string>
+    <string name="home_your_shelves">رفوفك</string>
+    <string name="home_see_all">عرض الكل</string>
+    <string name="home_no_pinned">لا توجد رفوف مثبتة بعد</string>
+    <string name="home_no_pinned_hint">ثبّت رفًا لترى كتبه هنا.</string>
+    <string name="home_show_recent">إظهار الكتب الأخيرة</string>
+    <string name="home_show_shelves">إظهار معاينات الرفوف</string>
+    <string name="home_show_stats">إظهار إحصاءات القراءة</string>
+    <string name="home_pin_shelves">الرفوف المثبتة</string>
+    <string name="home_no_shelves_yet">لا توجد رفوف بعد. أنشئ رفوفًا في المكتبة.</string>
+    <string name="home_empty_title">رفك فارغ</string>
+    <string name="home_empty_hint">استورد كتابًا لبدء القراءة.</string>
+    <string name="home_open_books">تصفح الكتب</string>
     <string name="library_empty_title">لا توجد كتب بعد</string>
     <string name="library_empty_hint">ستظهر هنا الكتب التي تضيفها.</string>
     <string name="search_hint">ابحث بالعنوان أو المؤلف</string>

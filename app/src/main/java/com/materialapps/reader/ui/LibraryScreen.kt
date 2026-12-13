@@ -9,7 +9,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -93,7 +92,7 @@ import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
 
 @Composable
-fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenBookInfo: (Book) -> Unit) {
+fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenBookInfo: (Book) -> Unit, initialShelfId: String? = null) {
     val context = LocalContext.current
     val appContext = context.applicationContext
     val scope = rememberCoroutineScope()
@@ -110,7 +109,7 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenBookInfo: (Book) -> Unit) {
     var shelves by remember { mutableStateOf<List<Shelf>>(emptyList()) }
     var shelfCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var totalCount by remember { mutableStateOf(0) }
-    var selectedShelfId by remember { mutableStateOf<String?>(null) }
+    var selectedShelfId by remember(initialShelfId) { mutableStateOf(initialShelfId) }
     var statusFilter by remember { mutableStateOf(StatusFilter.ALL) }
     var selectedIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var showCreateShelf by remember { mutableStateOf(false) }
@@ -209,26 +208,6 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenBookInfo: (Book) -> Unit) {
             StatusFilter.READING ->
                 books.filter { it.progressPercent > 0f && it.progressPercent < 0.99f }
             StatusFilter.FINISHED -> books.filter { it.progressPercent >= 0.99f }
-        }
-    }
-
-    val heroBook = if (
-        query.isBlank() && sort == BookSort.RECENT &&
-        selectedShelfId == null && statusFilter == StatusFilter.ALL
-    ) {
-        books.firstOrNull { it.progressPercent > 0f }
-    } else {
-        null
-    }
-
-    val recentBooks = remember(books, heroBook?.id, selectedShelfId, query, statusFilter) {
-        if (selectedShelfId == null && query.isBlank() && statusFilter == StatusFilter.ALL) {
-            books.filter { it.lastReadAt != null }
-                .sortedByDescending { it.lastReadAt }
-                .filter { it.id != heroBook?.id }
-                .take(10)
-        } else {
-            emptyList()
         }
     }
 
@@ -342,44 +321,6 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenBookInfo: (Book) -> Unit) {
                     .height(56.dp)
                     .fillMaxWidth(),
             )
-            // Continue reading card duplicates the same book in the list below
-            // by design; both cards are clickable and open the same destination.
-            // recentBooks excludes heroBook (see derivation above) to reduce dup.
-            heroBook?.let { continueBook ->
-                Text(
-                    text = stringResource(R.string.library_continue_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 12.dp),
-                )
-                ContinueHeroCard(
-                    book = continueBook,
-                    onClick = { onOpenBook(continueBook) },
-                    onInfoBook = { onOpenBookInfo(continueBook) },
-                )
-            }
-            if (
-                selectedShelfId == null && query.isBlank() &&
-                statusFilter == StatusFilter.ALL && recentBooks.isNotEmpty()
-            ) {
-                Text(
-                    text = stringResource(R.string.library_recent_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 16.dp),
-                )
-                LazyRow(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(recentBooks, key = { it.id }) { book ->
-                        MiniRecentCard(
-                            book = book,
-                            onClick = { onOpenBook(book) },
-                        )
-                    }
-                }
-            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1185,107 +1126,6 @@ private fun BookCard(
     }
 }
 
-@Composable
-private fun ContinueHeroCard(
-    book: Book,
-    onClick: () -> Unit,
-    onInfoBook: () -> Unit,
-) {
-    val cover = rememberBookCover(LocalContext.current, book)
-    val percent = book.progressPercent.coerceIn(0f, 1f)
-    Card(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp),
-        shape = MaterialTheme.shapes.largeIncreased,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (cover != null) {
-                Image(
-                    bitmap = cover,
-                    contentDescription = book.title,
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                            shape = MaterialTheme.shapes.medium,
-                        ),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(72.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.secondaryContainer)
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                            shape = MaterialTheme.shapes.medium,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_menu_book),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(36.dp),
-                    )
-                }
-            }
-            Spacer(Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = book.title,
-                    style = MaterialTheme.typography.titleLargeEmphasized,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                book.author?.takeIf { it.isNotBlank() }?.let { author ->
-                    Text(
-                        text = author,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                LinearProgressIndicator(
-                    progress = { percent },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                )
-                Text(
-                    text = stringResource(
-                        R.string.library_progress_percent,
-                        (percent * 100).roundToInt(),
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-            IconButton(onClick = onInfoBook) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_info),
-                    contentDescription = stringResource(R.string.bookinfo_title),
-                )
-            }
-        }
-    }
-}
-
 private enum class StatusFilter { ALL, UNREAD, READING, FINISHED }
 
 private data class LibraryLoadResult(
@@ -1294,69 +1134,6 @@ private data class LibraryLoadResult(
     val shelfCounts: Map<String, Int>,
     val totalCount: Int,
 )
-
-@Composable
-private fun MiniRecentCard(
-    book: Book,
-    onClick: () -> Unit,
-) {
-    val cover = rememberBookCover(LocalContext.current, book)
-    Card(
-        onClick = onClick,
-        modifier = Modifier.width(168.dp),
-        shape = MaterialTheme.shapes.largeIncreased,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Column(modifier = Modifier.padding(10.dp)) {
-            if (cover != null) {
-                Image(
-                    bitmap = cover,
-                    contentDescription = book.title,
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(MaterialTheme.shapes.medium),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.secondaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_menu_book),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(28.dp),
-                    )
-                }
-            }
-            Text(
-                text = book.title,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp),
-            )
-            if (book.progressPercent > 0f) {
-                Text(
-                    text = stringResource(
-                        R.string.library_progress_percent,
-                        (book.progressPercent.coerceIn(0f, 1f) * 100).roundToInt(),
-                    ),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 4.dp),
-                )
-            }
-        }
-    }
-}
 
 @Composable
 private fun BookGridCard(

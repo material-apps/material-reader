@@ -46,7 +46,8 @@ data class Shelf(
     val id: String,
     val name: String,
     val sortOrder: Int,
-    val createdAt: Long
+    val createdAt: Long,
+    val pinnedToHome: Boolean = false
 )
 
 data class BookInfoCache(

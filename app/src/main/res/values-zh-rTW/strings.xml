@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">書庫</string>
+    <string name="home_title">首頁</string>
+    <string name="home_customise">自訂</string>
+    <string name="home_your_shelves">您的書架</string>
+    <string name="home_see_all">查看全部</string>
+    <string name="home_no_pinned">尚無已釘選的書架</string>
+    <string name="home_no_pinned_hint">釘選書架即可在此查看其書籍。</string>
+    <string name="home_show_recent">顯示最近的書籍</string>
+    <string name="home_show_shelves">顯示書架預覽</string>
+    <string name="home_show_stats">顯示閱讀統計</string>
+    <string name="home_pin_shelves">已釘選的書架</string>
+    <string name="home_no_shelves_yet">尚無書架。在書庫中建立書架。</string>
+    <string name="home_empty_title">您的書架是空的</string>
+    <string name="home_empty_hint">匯入一本書開始閱讀。</string>
+    <string name="home_open_books">瀏覽書籍</string>
     <string name="library_empty_title">尚無書籍</string>
     <string name="library_empty_hint">您新增的書籍將顯示在這裡。</string>
     <string name="search_hint">搜尋標題或作者</string>

@@ -26,15 +26,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.materialapps.reader.ui.AudiobookScreen
 import com.materialapps.reader.ui.BookInfoScreen
+import com.materialapps.reader.ui.HomeScreen
 import com.materialapps.reader.ui.LibraryScreen
-import com.materialapps.reader.ui.NotesHubScreen
 import com.materialapps.reader.ui.ReaderScreen
 import com.materialapps.reader.ui.SettingsScreen
 
 private sealed interface Destination {
-    data object Library : Destination
+    data object Home : Destination
+    data class Books(val shelfId: String? = null) : Destination
     data object Settings : Destination
-    data object Notes : Destination
     data object Audiobooks : Destination
     data class Reading(val bookId: String) : Destination
     data class BookInfo(val bookId: String) : Destination
@@ -62,22 +62,26 @@ class MainActivity : ComponentActivity() {
             }
             ReaderTheme(darkTheme = dark) {
                 PreloadReaderFont()
-                var destination by remember { mutableStateOf<Destination>(Destination.Library) }
-                BackHandler(enabled = destination != Destination.Library) {
-                    destination = Destination.Library
+                var destination by remember { mutableStateOf<Destination>(Destination.Home) }
+                var returnDestination by remember { mutableStateOf<Destination>(Destination.Home) }
+                val dest = destination
+                BackHandler(enabled = dest != Destination.Home) {
+                    destination = when (dest) {
+                        is Destination.Reading, is Destination.BookInfo -> returnDestination
+                        else -> Destination.Home
+                    }
                 }
                 Surface(
                     color = readerPageColor(),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    val dest = destination
-                    val showNav = dest == Destination.Library || dest == Destination.Settings || dest == Destination.Notes || dest == Destination.Audiobooks
+                    val showNav = dest == Destination.Home || dest is Destination.Books || dest == Destination.Settings || dest == Destination.Audiobooks
                     Scaffold(
                         bottomBar = {
                             if (showNav) {
                                 NavigationBar {
-                                    NavigationBarItem(selected = dest == Destination.Library, onClick = { destination = Destination.Library }, icon = { Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null) }, label = { Text(stringResource(R.string.library_title)) })
-                                    NavigationBarItem(selected = dest == Destination.Notes, onClick = { destination = Destination.Notes }, icon = { Icon(painterResource(R.drawable.ic_sticky_note_2), contentDescription = null) }, label = { Text(stringResource(R.string.annotations_title)) })
+                                    NavigationBarItem(selected = dest == Destination.Home, onClick = { destination = Destination.Home }, icon = { Icon(painterResource(R.drawable.ic_home), contentDescription = null) }, label = { Text(stringResource(R.string.home_title)) })
+                                    NavigationBarItem(selected = dest is Destination.Books, onClick = { destination = Destination.Books(null) }, icon = { Icon(painterResource(R.drawable.ic_menu_book), contentDescription = null) }, label = { Text(stringResource(R.string.library_title)) })
                                     NavigationBarItem(selected = dest == Destination.Audiobooks, onClick = { destination = Destination.Audiobooks }, icon = { Icon(painterResource(R.drawable.ic_headphones), contentDescription = null) }, label = { Text(stringResource(R.string.audio_title)) })
                                     NavigationBarItem(selected = dest == Destination.Settings, onClick = { destination = Destination.Settings }, icon = { Icon(painterResource(R.drawable.ic_settings), contentDescription = null) }, label = { Text(stringResource(R.string.settings_title)) })
                                 }
@@ -86,12 +90,12 @@ class MainActivity : ComponentActivity() {
                     ) { outerPadding ->
                         Box(Modifier.padding(outerPadding)) {
                             when (dest) {
-                                Destination.Library -> LibraryScreen(onOpenBook = { destination = Destination.Reading(it.id) }, onOpenBookInfo = { destination = Destination.BookInfo(it.id) })
-                                Destination.Settings -> SettingsScreen(onBack = { destination = Destination.Library })
-                                Destination.Notes -> NotesHubScreen(onOpenBook = { destination = Destination.Reading(it.id) }, onBack = { destination = Destination.Library })
-                                Destination.Audiobooks -> AudiobookScreen(onBack = { destination = Destination.Library })
-                                is Destination.Reading -> ReaderScreen(bookId = dest.bookId, onBack = { destination = Destination.Library })
-                                is Destination.BookInfo -> BookInfoScreen(bookId = dest.bookId, onBack = { destination = Destination.Library })
+                                Destination.Home -> HomeScreen(onOpenBook = { returnDestination = Destination.Home; destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Home; destination = Destination.BookInfo(it.id) }, onOpenShelf = { destination = Destination.Books(it) }, onOpenBooks = { destination = Destination.Books(null) })
+                                is Destination.Books -> LibraryScreen(onOpenBook = { returnDestination = Destination.Books(null); destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Books(null); destination = Destination.BookInfo(it.id) }, initialShelfId = dest.shelfId)
+                                Destination.Settings -> SettingsScreen(onBack = { destination = Destination.Home })
+                                Destination.Audiobooks -> AudiobookScreen(onBack = { destination = Destination.Home })
+                                is Destination.Reading -> ReaderScreen(bookId = dest.bookId, onBack = { destination = returnDestination })
+                                is Destination.BookInfo -> BookInfoScreen(bookId = dest.bookId, onBack = { destination = returnDestination })
                             }
                         }
                     }

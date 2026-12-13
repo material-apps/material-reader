@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">पुस्तकालय</string>
+    <string name="home_title">होम</string>
+    <string name="home_customise">अनुकूलित करें</string>
+    <string name="home_your_shelves">आपके शेल्फ़</string>
+    <string name="home_see_all">सभी देखें</string>
+    <string name="home_no_pinned">अभी कोई पिन किया शेल्फ़ नहीं है</string>
+    <string name="home_no_pinned_hint">उसकी पुस्तकें यहाँ देखने के लिए शेल्फ़ पिन करें।</string>
+    <string name="home_show_recent">हाल की पुस्तकें दिखाएँ</string>
+    <string name="home_show_shelves">शेल्फ़ पूर्वावलोकन दिखाएँ</string>
+    <string name="home_show_stats">पढ़ने के आँकड़े दिखाएँ</string>
+    <string name="home_pin_shelves">पिन किए गए शेल्फ़</string>
+    <string name="home_no_shelves_yet">अभी कोई शेल्फ़ नहीं है। पुस्तकालय में शेल्फ़ बनाएँ।</string>
+    <string name="home_empty_title">आपका शेल्फ़ खाली है</string>
+    <string name="home_empty_hint">पढ़ना शुरू करने के लिए पुस्तक आयात करें।</string>
+    <string name="home_open_books">पुस्तकें ब्राउज़ करें</string>
     <string name="library_empty_title">अभी कोई पुस्तक नहीं</string>
     <string name="library_empty_hint">आपके द्वारा जोड़ी गई पुस्तकें यहाँ दिखाई देंगी।</string>
     <string name="search_hint">शीर्षक या लेखक खोजें</string>

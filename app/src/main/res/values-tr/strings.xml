@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">Kitaplık</string>
+    <string name="home_title">Ana sayfa</string>
+    <string name="home_customise">Özelleştir</string>
+    <string name="home_your_shelves">Raflarınız</string>
+    <string name="home_see_all">Tümünü gör</string>
+    <string name="home_no_pinned">Henüz sabitlenmiş raf yok</string>
+    <string name="home_no_pinned_hint">Kitaplarınızı burada görmek için bir rafı sabitleyin.</string>
+    <string name="home_show_recent">Son kitapları göster</string>
+    <string name="home_show_shelves">Raf önizlemelerini göster</string>
+    <string name="home_show_stats">Okuma istatistiklerini göster</string>
+    <string name="home_pin_shelves">Sabitlenmiş raflar</string>
+    <string name="home_no_shelves_yet">Henüz raf yok. Kitaplıkta raf oluşturun.</string>
+    <string name="home_empty_title">Rafınız boş</string>
+    <string name="home_empty_hint">Okumaya başlamak için bir kitap içe aktarın.</string>
+    <string name="home_open_books">Kitaplara göz at</string>
     <string name="library_empty_title">Henüz kitap yok</string>
     <string name="library_empty_hint">Eklediğiniz kitaplar burada görünecek.</string>
     <string name="search_hint">Başlık veya yazara göre ara</string>

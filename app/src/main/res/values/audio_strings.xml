@@ -1,5 +1,5 @@
 <resources>
-    <string name="audio_title">Audiobooks</string>
+    <string name="audio_title">Audio Books</string>
     <string name="audio_back">Back</string>
     <string name="audio_empty_title">No audiobook loaded</string>
     <string name="audio_empty_hint">Choose an MP3 or M4B audiobook file from this device.</string>

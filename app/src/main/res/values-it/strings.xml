@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">Libreria</string>
+    <string name="home_title">Home</string>
+    <string name="home_customise">Personalizza</string>
+    <string name="home_your_shelves">I tuoi scaffali</string>
+    <string name="home_see_all">Vedi tutto</string>
+    <string name="home_no_pinned">Ancora nessuno scaffale fissato</string>
+    <string name="home_no_pinned_hint">Fissa uno scaffale per vedere i suoi libri qui.</string>
+    <string name="home_show_recent">Mostra libri recenti</string>
+    <string name="home_show_shelves">Mostra anteprime degli scaffali</string>
+    <string name="home_show_stats">Mostra statistiche di lettura</string>
+    <string name="home_pin_shelves">Scaffali fissati</string>
+    <string name="home_no_shelves_yet">Nessuno scaffale ancora. Crea scaffali nella Libreria.</string>
+    <string name="home_empty_title">Il tuo scaffale è vuoto</string>
+    <string name="home_empty_hint">Importa un libro per iniziare a leggere.</string>
+    <string name="home_open_books">Sfoglia i libri</string>
     <string name="library_empty_title">Nessun libro ancora</string>
     <string name="library_empty_hint">I libri che aggiungi appariranno qui.</string>
     <string name="search_hint">Cerca titolo o autore</string>

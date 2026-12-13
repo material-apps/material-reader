@@ -1,6 +1,20 @@
 <resources>
     <string name="app_name">Material Reader</string>
     <string name="library_title">Bibliothèque</string>
+    <string name="home_title">Accueil</string>
+    <string name="home_customise">Personnaliser</string>
+    <string name="home_your_shelves">Vos étagères</string>
+    <string name="home_see_all">Tout voir</string>
+    <string name="home_no_pinned">Aucune étagère épinglée pour l’instant</string>
+    <string name="home_no_pinned_hint">Épinglez une étagère pour voir ses livres ici.</string>
+    <string name="home_show_recent">Afficher les livres récents</string>
+    <string name="home_show_shelves">Afficher les aperçus des étagères</string>
+    <string name="home_show_stats">Afficher les statistiques de lecture</string>
+    <string name="home_pin_shelves">Étagères épinglées</string>
+    <string name="home_no_shelves_yet">Aucune étagère pour l’instant. Créez des étagères dans la Bibliothèque.</string>
+    <string name="home_empty_title">Votre étagère est vide</string>
+    <string name="home_empty_hint">Importez un livre pour commencer à lire.</string>
+    <string name="home_open_books">Parcourir les livres</string>
     <string name="library_empty_title">Aucun livre pour l’instant</string>
     <string name="library_empty_hint">Les livres que vous ajoutez apparaîtront ici.</string>
     <string name="search_hint">Rechercher un titre ou un auteur</string>
