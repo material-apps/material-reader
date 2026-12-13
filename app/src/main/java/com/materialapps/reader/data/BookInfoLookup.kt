@@ -51,6 +51,16 @@ data class OlDetails(
     val edition: OlEdition?
 )
 
+/** Author record from Open Library author search / author detail endpoints. */
+data class OlAuthor(
+    val key: String,
+    val name: String,
+    val bio: String?,
+    val birthDate: String?,
+    val deathDate: String?,
+    val photoUrl: String?
+)
+
 /**
  * Network failure from [BookInfoLookup]. [httpCode] is the HTTP status when
  * the server responded (429 is surfaced as message `rate_limited`), or null
@@ -156,15 +166,44 @@ object BookInfoLookup {
      * (limit 10). Documents missing a key or title are skipped.
      */
     fun searchByTitleAuthor(title: String, author: String?): List<OlCandidate> {
-        if (title.isBlank()) return emptyList()
+        if (title.isBlank() && author.isNullOrBlank()) return emptyList()
         val query = StringBuilder()
-        query.append("title=").append(URLEncoder.encode(title, "UTF-8"))
+        if (title.isNotBlank()) {
+            query.append("title=").append(URLEncoder.encode(title, "UTF-8"))
+        }
         if (!author.isNullOrBlank()) {
-            query.append("&author=").append(URLEncoder.encode(author, "UTF-8"))
+            if (query.isNotEmpty()) query.append("&")
+            query.append("author=").append(URLEncoder.encode(author, "UTF-8"))
         }
         query.append("&limit=10")
         query.append("&fields=key,title,author_name,first_publish_year,cover_i,isbn,edition_count")
         val text = getText("$BASE_URL/search.json?$query")
+        return parseSearchCandidates(text)
+    }
+
+    /**
+     * Free-text search via `/search.json?q=...` (limit 20). [sort] is passed
+     * through when non-blank; omitting it sorts by relevance (the API
+     * default). Verified sort values (Open Library search docs and
+     * `works.py` sorts mapping): `new` (`first_publish_year desc`), `old`
+     * (earliest first), `rating` (`ratings_sortable desc`), plus `random`
+     * and `key` among others.
+     */
+    fun searchBooks(query: String, sort: String? = null): List<OlCandidate> {
+        if (query.isBlank()) return emptyList()
+        val qb = StringBuilder()
+        qb.append("q=").append(URLEncoder.encode(query, "UTF-8"))
+        qb.append("&limit=20")
+        qb.append("&fields=key,title,author_name,first_publish_year,cover_i,isbn,edition_count")
+        if (!sort.isNullOrBlank()) {
+            qb.append("&sort=").append(URLEncoder.encode(sort, "UTF-8"))
+        }
+        val text = getText("$BASE_URL/search.json?$qb")
+        return parseSearchCandidates(text)
+    }
+
+    /** Parses a `/search.json` response body into candidates, skipping doc entries without key/title. */
+    private fun parseSearchCandidates(text: String): List<OlCandidate> {
         val docs = try {
             JSONObject(text).optJSONArray("docs")
         } catch (e: JSONException) {
@@ -173,22 +212,24 @@ object BookInfoLookup {
         val candidates = mutableListOf<OlCandidate>()
         for (i in 0 until docs.length()) {
             val doc = docs.optJSONObject(i) ?: continue
-            val workKey = doc.optStringOrNull("key") ?: continue
-            val docTitle = doc.optStringOrNull("title") ?: continue
-            val coverId = doc.optIntOrNull("cover_i")
-            candidates.add(
-                OlCandidate(
-                    workKey = workKey,
-                    title = docTitle,
-                    author = doc.optJSONArray("author_name")?.firstStringOrNull(),
-                    year = doc.optIntOrNull("first_publish_year"),
-                    coverUrl = coverId?.takeIf { it > 0 }?.let { coverUrlForId(it.toString()) },
-                    isbn = doc.optJSONArray("isbn")?.firstStringOrNull(),
-                    editionCount = doc.optIntOrNull("edition_count")
-                )
-            )
+            candidateFromDoc(doc)?.let { candidates.add(it) }
         }
         return candidates
+    }
+
+    private fun candidateFromDoc(doc: JSONObject): OlCandidate? {
+        val workKey = doc.optStringOrNull("key") ?: return null
+        val docTitle = doc.optStringOrNull("title") ?: return null
+        val coverId = doc.optIntOrNull("cover_i")
+        return OlCandidate(
+            workKey = workKey,
+            title = docTitle,
+            author = doc.optJSONArray("author_name")?.firstStringOrNull(),
+            year = doc.optIntOrNull("first_publish_year"),
+            coverUrl = coverId?.takeIf { it > 0 }?.let { coverUrlForId(it.toString()) },
+            isbn = doc.optJSONArray("isbn")?.firstStringOrNull(),
+            editionCount = doc.optIntOrNull("edition_count")
+        )
     }
 
     /**
@@ -234,6 +275,123 @@ object BookInfoLookup {
             edition = null
         )
     }
+
+    /**
+     * Searches authors by name via `/search/authors.json` (limit 10).
+     * Documents missing a key or name are skipped. [OlAuthor.photoUrl] and
+     * bio are null here; use [fetchAuthor] for full detail.
+     */
+    fun searchAuthors(query: String): List<OlAuthor> {
+        if (query.isBlank()) return emptyList()
+        val text = getText(
+            "$BASE_URL/search/authors.json?q=${URLEncoder.encode(query, "UTF-8")}&limit=10"
+        )
+        val docs = try {
+            JSONObject(text).optJSONArray("docs")
+        } catch (e: JSONException) {
+            return emptyList()
+        } ?: return emptyList()
+        val authors = mutableListOf<OlAuthor>()
+        for (i in 0 until docs.length()) {
+            val doc = docs.optJSONObject(i) ?: continue
+            val key = doc.optStringOrNull("key") ?: continue
+            val name = doc.optStringOrNull("name") ?: continue
+            authors.add(
+                OlAuthor(
+                    key = key,
+                    name = name,
+                    bio = null,
+                    birthDate = doc.optStringOrNull("birth_date"),
+                    deathDate = doc.optStringOrNull("death_date"),
+                    photoUrl = null
+                )
+            )
+        }
+        return authors
+    }
+
+    /**
+     * Fetches a full author record (`/authors/<key>.json`). [key] may be a
+     * full key such as `/authors/OL123A` or a bare key such as `OL123A`.
+     * Returns null on 404 or unparseable responses. `bio` may be a plain
+     * string or a `{value, type}` object. The photo id is taken defensively
+     * from `photos` (array of ids, or a single string/number) or a single
+     * `photo` string/number, and mapped to the covers author-image URL.
+     */
+    fun fetchAuthor(key: String): OlAuthor? {
+        val normalized = key.removePrefix("/authors/").removePrefix("/")
+        if (normalized.isBlank()) return null
+        val text = try {
+            getText("$BASE_URL/authors/$normalized.json")
+        } catch (e: BookInfoNetworkException) {
+            if (e.httpCode == 404) return null
+            throw e
+        }
+        val obj = try {
+            JSONObject(text)
+        } catch (e: JSONException) {
+            return null
+        }
+        val bio = when (val raw = obj.opt("bio")) {
+            is String -> raw.takeIf { it.isNotBlank() }
+            is JSONObject -> raw.optStringOrNull("value")
+            else -> null
+        }
+        val photoId = authorPhotoId(obj)
+        return OlAuthor(
+            key = obj.optStringOrNull("key") ?: normalized,
+            name = obj.optStringOrNull("name") ?: normalized,
+            bio = bio,
+            birthDate = obj.optStringOrNull("birth_date"),
+            deathDate = obj.optStringOrNull("death_date"),
+            photoUrl = photoId?.let {
+                "https://covers.openlibrary.org/a/id/$it-M.jpg?default=false"
+            }
+        )
+    }
+
+    /**
+     * Lists editions of a work via `<workKey>/editions.json` (limit 50).
+     * The live endpoint returns edition records under `entries` (verified);
+     * `docs` is accepted as a fallback. Best effort: any network failure
+     * returns an empty list so the caller UI stays simple. Array fields
+     * (`publishers`, `isbn_13`, `isbn_10`) may be single strings on some
+     * records; those are handled too.
+     */
+    fun fetchEditions(workKey: String): List<OlEdition> {
+        val base = if (workKey.startsWith("/")) workKey else "/works/$workKey"
+        val text = try {
+            getText("$BASE_URL$base/editions.json?limit=50")
+        } catch (e: BookInfoNetworkException) {
+            return emptyList()
+        }
+        val docs = try {
+            val editionsRoot = JSONObject(text)
+            editionsRoot.optJSONArray("entries") ?: editionsRoot.optJSONArray("docs")
+        } catch (e: JSONException) {
+            return emptyList()
+        } ?: return emptyList()
+        val editions = mutableListOf<OlEdition>()
+        for (i in 0 until docs.length()) {
+            val doc = docs.optJSONObject(i) ?: continue
+            editions.add(
+                OlEdition(
+                    key = doc.optStringOrNull("key"),
+                    isbn13 = doc.optStringArrayFirst("isbn_13"),
+                    isbn10 = doc.optStringArrayFirst("isbn_10"),
+                    title = doc.optStringOrNull("title"),
+                    publisher = doc.optStringArrayFirst("publishers"),
+                    publishDate = doc.optStringOrNull("publish_date"),
+                    pages = doc.optIntOrNull("number_of_pages")
+                )
+            )
+        }
+        return editions
+    }
+
+    /** Searches works by author name, reusing the title/author search. */
+    fun searchWorksByAuthor(name: String): List<OlCandidate> =
+        searchByTitleAuthor("", name)
 
     /**
      * Downloads cover image bytes from an https URL, giving up (null) on any
@@ -388,6 +546,35 @@ object BookInfoLookup {
     private fun JSONArray.firstStringOrNull(): String? {
         if (length() == 0) return null
         return optString(0).takeIf { it.isNotBlank() }
+    }
+
+    /**
+     * First entry of an array field, tolerating a plain string/number value
+     * where an array is expected (and vice versa).
+     */
+    private fun JSONObject.optStringArrayFirst(key: String): String? {
+        return when (val raw = opt(key)) {
+            is JSONArray -> raw.firstStringOrNull()
+            is String -> raw.takeIf { it.isNotBlank() }
+            is Number -> raw.toString().takeIf { it.isNotBlank() }
+            else -> null
+        }
+    }
+
+    /** First author photo id from `photos` (array or single value) or `photo`, if usable. */
+    private fun authorPhotoId(obj: JSONObject): String? {
+        val rawId: Any? = when (val photos = obj.opt("photos")) {
+            is JSONArray -> if (photos.length() == 0) null else photos.opt(0)
+            is String, is Number -> photos
+            else -> obj.opt("photo")
+        }
+        val id = when (rawId) {
+            is Number -> rawId.toLong().toString()
+            is String -> rawId
+            else -> null
+        } ?: return null
+        if (id.isBlank() || id == "0" || id == "-1") return null
+        return id
     }
 
     /** First element's [field] string, for arrays of small objects (e.g. `works`). */

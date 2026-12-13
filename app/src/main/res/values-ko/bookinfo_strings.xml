@@ -29,4 +29,10 @@
     <string name="bookinfo_bookmarks_label">북마크</string>
     <string name="bookinfo_reading_time">읽기 시간</string>
     <string name="bookinfo_duration_format">%1$dh %2$dm</string>
+    <string name="bookinfo_author_title">저자</string>
+    <string name="bookinfo_author_local_title">내 라이브러리</string>
+    <string name="bookinfo_author_no_local">아직 내 라이브러리에 이 저자의 책이 없습니다</string>
+    <string name="bookinfo_author_more_online">온라인에서 더 보기</string>
+    <string name="bookinfo_editions">판</string>
+    <string name="bookinfo_pages">쪽수</string>
 </resources>

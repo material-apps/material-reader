@@ -18,7 +18,7 @@
     <string name="settings_version_format">الإصدار %1$s</string>
     <string name="settings_licenses">تراخيص المصادر المفتوحة</string>
     <string name="settings_licenses_title">تراخيص المصادر المفتوحة</string>
-    <string name="settings_licenses_body">بُني Material Reader باستخدام برامج مفتوحة المصدر:\n\nAndroidX &amp; Jetpack Compose — ترخيص Apache 2.0\nMaterial Components — ترخيص Apache 2.0\nMaterial Color Utilities — ترخيص Apache 2.0\nمحلّل HTML من jsoup — ترخيص MIT\nخط Roboto Flex — SIL Open Font License 1.1</string>
+    <string name="settings_licenses_body">بُني Material Reader باستخدام برامج مفتوحة المصدر:\n\nAndroidX &amp; Jetpack Compose — ترخيص Apache 2.0\nMaterial Components — ترخيص Apache 2.0\nMaterial Color Utilities — ترخيص Apache 2.0\nمحلّل HTML من jsoup — ترخيص MIT\nخط Inter — SIL Open Font License 1.1</string>
     <string name="settings_done">تم</string>
     <string name="settings_about_text">صُمم Material Reader للهواتف أولًا؛ لم يتم تحسين التخطيطات للشاشات الكبيرة بعد. تبقى كتبك على هذا الجهاز — بلا حسابات أو إعلانات أو تتبّع.</string>
     <string name="settings_backup_section">النسخ الاحتياطي</string>

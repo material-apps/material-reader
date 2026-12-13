@@ -18,7 +18,7 @@
     <string name="settings_version_format">버전 %1$s</string>
     <string name="settings_licenses">오픈소스 라이선스</string>
     <string name="settings_licenses_title">오픈소스 라이선스</string>
-    <string name="settings_licenses_body">Material Reader는 오픈소스 소프트웨어로 제작되었습니다:\n\nAndroidX &amp; Jetpack Compose — Apache License 2.0\nMaterial Components — Apache License 2.0\nMaterial Color Utilities — Apache License 2.0\njsoup HTML 파서 — MIT License\nRoboto Flex 글꼴 — SIL Open Font License 1.1</string>
+    <string name="settings_licenses_body">Material Reader는 오픈소스 소프트웨어로 제작되었습니다:\n\nAndroidX &amp; Jetpack Compose — Apache License 2.0\nMaterial Components — Apache License 2.0\nMaterial Color Utilities — Apache License 2.0\njsoup HTML 파서 — MIT License\nInter 글꼴 — SIL Open Font License 1.1</string>
     <string name="settings_done">완료</string>
     <string name="settings_about_text">Material Reader는 휴대전화에 먼저 맞춰 설계되었습니다. 큰 화면 레이아웃은 아직 최적화되지 않았습니다. 책은 이 기기에 남아 있습니다 — 계정, 광고 또는 추적은 없습니다.</string>
     <string name="settings_backup_section">백업</string>

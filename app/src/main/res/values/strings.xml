@@ -15,6 +15,13 @@
     <string name="home_empty_title">Your shelf is empty</string>
     <string name="home_empty_hint">Import a book to start reading.</string>
     <string name="home_open_books">Browse books</string>
+    <string name="home_search_hint">Search books or authors</string>
+    <string name="home_search_local">My books</string>
+    <string name="home_search_online">Online</string>
+    <string name="home_search_sort_relevance">Relevance</string>
+    <string name="home_search_sort_newest">Newest</string>
+    <string name="home_search_sort_oldest">Oldest</string>
+    <string name="home_search_sort_rating">Top rated</string>
     <string name="library_empty_title">No books yet</string>
     <string name="library_empty_hint">Books you add will appear here.</string>
     <string name="search_hint">Search title or author</string>

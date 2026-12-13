@@ -18,7 +18,7 @@
     <string name="settings_version_format">Versi %1$s</string>
     <string name="settings_licenses">Lisensi sumber terbuka</string>
     <string name="settings_licenses_title">Lisensi sumber terbuka</string>
-    <string name="settings_licenses_body">Material Reader dibuat dengan perangkat lunak sumber terbuka:\n\nAndroidX &amp; Jetpack Compose — Apache License 2.0\nMaterial Components — Apache License 2.0\nMaterial Color Utilities — Apache License 2.0\nParser HTML jsoup — MIT License\nFont Roboto Flex — SIL Open Font License 1.1</string>
+    <string name="settings_licenses_body">Material Reader dibuat dengan perangkat lunak sumber terbuka:\n\nAndroidX &amp; Jetpack Compose — Apache License 2.0\nMaterial Components — Apache License 2.0\nMaterial Color Utilities — Apache License 2.0\nParser HTML jsoup — MIT License\nFont Inter — SIL Open Font License 1.1</string>
     <string name="settings_done">Selesai</string>
     <string name="settings_about_text">Material Reader dirancang untuk ponsel terlebih dahulu; tata letak layar besar belum dioptimalkan. Buku Anda tetap ada di perangkat ini — tanpa akun, iklan, atau pelacakan.</string>
     <string name="settings_backup_section">Cadangan</string>

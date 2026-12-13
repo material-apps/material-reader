@@ -29,4 +29,10 @@
     <string name="bookinfo_bookmarks_label">Bladwijzers</string>
     <string name="bookinfo_reading_time">Leestijd</string>
     <string name="bookinfo_duration_format">%1$dh %2$dm</string>
+    <string name="bookinfo_author_title">Auteur</string>
+    <string name="bookinfo_author_local_title">In je bibliotheek</string>
+    <string name="bookinfo_author_no_local">Nog geen boeken van deze auteur in je bibliotheek</string>
+    <string name="bookinfo_author_more_online">Meer online</string>
+    <string name="bookinfo_editions">Edities</string>
+    <string name="bookinfo_pages">Pagina’s</string>
 </resources>

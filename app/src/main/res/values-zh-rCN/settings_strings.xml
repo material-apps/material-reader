@@ -18,7 +18,7 @@
     <string name="settings_version_format">版本 %1$s</string>
     <string name="settings_licenses">开源许可</string>
     <string name="settings_licenses_title">开源许可</string>
-    <string name="settings_licenses_body">Material Reader 基于开源软件构建：\n\nAndroidX &amp; Jetpack Compose — Apache License 2.0\nMaterial Components — Apache License 2.0\nMaterial Color Utilities — Apache License 2.0\njsoup HTML 解析器 — MIT License\nRoboto Flex 字体 — SIL Open Font License 1.1</string>
+    <string name="settings_licenses_body">Material Reader 基于开源软件构建：\n\nAndroidX &amp; Jetpack Compose — Apache License 2.0\nMaterial Components — Apache License 2.0\nMaterial Color Utilities — Apache License 2.0\njsoup HTML 解析器 — MIT License\nInter 字体 — SIL Open Font License 1.1</string>
     <string name="settings_done">完成</string>
     <string name="settings_about_text">Material Reader 以手机为优先设计；大屏幕布局尚未优化。您的书籍仅保存在此设备上 — 无账户、广告或跟踪。</string>
     <string name="settings_backup_section">备份</string>

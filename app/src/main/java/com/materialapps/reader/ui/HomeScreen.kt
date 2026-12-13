@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -30,16 +31,19 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -54,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -64,7 +69,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.materialapps.reader.R
 import com.materialapps.reader.data.Book
+import com.materialapps.reader.data.BookInfoLookup
+import com.materialapps.reader.data.BookInfoNetworkException
 import com.materialapps.reader.data.BookSort
+import com.materialapps.reader.data.OlCandidate
 import com.materialapps.reader.data.LibraryPrefs
 import com.materialapps.reader.data.LibraryStore
 import com.materialapps.reader.data.Shelf
@@ -73,8 +81,11 @@ import java.io.File
 import java.util.Calendar
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+private enum class HomeSearchMode { LOCAL, ONLINE }
 
 @Composable
 fun HomeScreen(
@@ -82,12 +93,14 @@ fun HomeScreen(
     onOpenBookInfo: (Book) -> Unit,
     onOpenShelf: (String) -> Unit,
     onOpenBooks: () -> Unit,
+    onOpenOnlineWork: (String, String?) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext
     val scope = rememberCoroutineScope()
 
     var isLoading by remember { mutableStateOf(true) }
+    var allBooks by remember { mutableStateOf<List<Book>>(emptyList()) }
     var heroBook by remember { mutableStateOf<Book?>(null) }
     var recentBooks by remember { mutableStateOf<List<Book>>(emptyList()) }
     var pinnedShelves by remember { mutableStateOf<List<Shelf>>(emptyList()) }
@@ -102,6 +115,12 @@ fun HomeScreen(
     var showStats by remember { mutableStateOf(true) }
     var showCustomise by remember { mutableStateOf(false) }
     var refreshKey by remember { mutableIntStateOf(0) }
+    var searchQuery by remember { mutableStateOf("") }
+    var searchMode by remember { mutableStateOf(HomeSearchMode.LOCAL) }
+    var onlineSort by remember { mutableStateOf<String?>(null) }
+    var onlineResults by remember { mutableStateOf<List<OlCandidate>>(emptyList()) }
+    var isSearchingOnline by remember { mutableStateOf(false) }
+    var onlineErrorRes by remember { mutableStateOf<Int?>(null) }
 
     LaunchedEffect(Unit) {
         val loaded = withContext(Dispatchers.IO) {
@@ -144,6 +163,7 @@ fun HomeScreen(
                     .sumOf { it.activeSeconds }
                 val finished = allBooks.count { it.progressPercent >= 0.99f }
                 HomeLoadResult(
+                    allBooks = allBooks,
                     heroBook = hero,
                     recentBooks = recent,
                     pinnedShelves = pinned,
@@ -156,6 +176,7 @@ fun HomeScreen(
                 )
             }
         }
+        allBooks = loaded.allBooks
         heroBook = loaded.heroBook
         recentBooks = loaded.recentBooks
         pinnedShelves = loaded.pinnedShelves
@@ -166,6 +187,61 @@ fun HomeScreen(
         finishedCount = loaded.finishedCount
         isLibraryEmpty = loaded.isLibraryEmpty
         isLoading = false
+    }
+
+    LaunchedEffect(searchQuery, searchMode, onlineSort) {
+        if (searchMode == HomeSearchMode.ONLINE && searchQuery.trim().length >= 2) {
+            delay(600)
+            isSearchingOnline = true
+            onlineErrorRes = null
+            val res = withContext(Dispatchers.IO) {
+                runCatching { BookInfoLookup.searchBooks(searchQuery.trim(), onlineSort) }
+            }
+            res.onSuccess {
+                onlineResults = it
+                isSearchingOnline = false
+            }.onFailure { e ->
+                isSearchingOnline = false
+                onlineResults = emptyList()
+                onlineErrorRes = when (val ne = e as? BookInfoNetworkException) {
+                    ne?.httpCode == 429 -> R.string.bookinfo_error_rate_limited
+                    ne?.message == "network" -> R.string.bookinfo_error_network
+                    else -> R.string.bookinfo_error_generic
+                }
+            }
+        } else if (searchMode == HomeSearchMode.ONLINE) {
+            onlineResults = emptyList()
+            onlineErrorRes = null
+        }
+    }
+
+    val trimmedSearchQuery = searchQuery.trim()
+    val filteredBooks: List<Book> = if (trimmedSearchQuery.isEmpty()) {
+        allBooks
+    } else {
+        allBooks.filter { book ->
+            book.title.contains(trimmedSearchQuery, ignoreCase = true) ||
+                book.author?.contains(trimmedSearchQuery, ignoreCase = true) == true
+        }
+    }
+    val filteredHeroBook = filteredBooks.firstOrNull { it.progressPercent > 0f }
+    val filteredRecentBooks = filteredBooks
+        .filter { it.lastReadAt != null }
+        .sortedByDescending { it.lastReadAt }
+        .filter { it.id != filteredHeroBook?.id }
+        .take(10)
+    val filteredBooksByShelf: Map<String, List<Book>> = if (trimmedSearchQuery.isEmpty()) {
+        booksByShelf
+    } else {
+        booksByShelf.mapValues { (_, shelfBooks) ->
+            shelfBooks.filter { book ->
+                book.title.contains(trimmedSearchQuery, ignoreCase = true) ||
+                    book.author?.contains(trimmedSearchQuery, ignoreCase = true) == true
+            }
+        }
+    }
+    val filteredPinnedShelves = pinnedShelves.filter { shelf ->
+        filteredBooksByShelf[shelf.id]?.isNotEmpty() == true
     }
 
     fun toggleShelfPinned(shelf: Shelf) {
@@ -213,7 +289,186 @@ fun HomeScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            if (isLoading) {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text(stringResource(R.string.home_search_hint)) },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_search),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                trailingIcon = {
+                    if (searchQuery.isNotEmpty()) {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_close),
+                                contentDescription = stringResource(R.string.cancel),
+                            )
+                        }
+                    }
+                },
+                singleLine = true,
+                shape = MaterialTheme.shapes.full,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    focusedIndicatorColor = Color.Transparent,
+                    unfocusedIndicatorColor = Color.Transparent,
+                ),
+                modifier = Modifier
+                    .height(56.dp)
+                    .fillMaxWidth(),
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(
+                    selected = searchMode == HomeSearchMode.LOCAL,
+                    onClick = { searchMode = HomeSearchMode.LOCAL },
+                    label = { Text(stringResource(R.string.home_search_local)) },
+                )
+                FilterChip(
+                    selected = searchMode == HomeSearchMode.ONLINE,
+                    onClick = { searchMode = HomeSearchMode.ONLINE },
+                    label = { Text(stringResource(R.string.home_search_online)) },
+                )
+            }
+            if (searchMode == HomeSearchMode.ONLINE) {
+                LazyRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    item {
+                        FilterChip(
+                            selected = onlineSort == null,
+                            onClick = { onlineSort = null },
+                            label = { Text(stringResource(R.string.home_search_sort_relevance)) },
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = onlineSort == "new",
+                            onClick = { onlineSort = "new" },
+                            label = { Text(stringResource(R.string.home_search_sort_newest)) },
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = onlineSort == "old",
+                            onClick = { onlineSort = "old" },
+                            label = { Text(stringResource(R.string.home_search_sort_oldest)) },
+                        )
+                    }
+                    item {
+                        FilterChip(
+                            selected = onlineSort == "rating",
+                            onClick = { onlineSort = "rating" },
+                            label = { Text(stringResource(R.string.home_search_sort_rating)) },
+                        )
+                    }
+                }
+            }
+            if (searchMode == HomeSearchMode.ONLINE && trimmedSearchQuery.length >= 2) {
+                if (isSearchingOnline) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 48.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        CircularProgressIndicator()
+                        Text(stringResource(R.string.bookinfo_searching))
+                    }
+                } else if (onlineErrorRes != null) {
+                    Text(
+                        text = stringResource(onlineErrorRes!!),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(top = 24.dp),
+                    )
+                } else if (onlineResults.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.bookinfo_not_found),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(top = 24.dp),
+                    )
+                } else {
+                    // Placeholder covers in v1: downloading 20 covers would be
+                    // serialized by the lookup throttle (1s apart); covers are
+                    // shown on the detail screen in the next slice.
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        onlineResults.forEach { candidate ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        onOpenOnlineWork(candidate.workKey, candidate.title)
+                                    },
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(MaterialTheme.shapes.medium)
+                                        .background(MaterialTheme.colorScheme.secondaryContainer)
+                                        .border(
+                                            width = 1.dp,
+                                            color = MaterialTheme.colorScheme.outlineVariant,
+                                            shape = MaterialTheme.shapes.medium,
+                                        ),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_menu_book),
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.size(24.dp),
+                                    )
+                                }
+                                Spacer(Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = candidate.title,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    candidate.author?.takeIf { it.isNotBlank() }?.let { author ->
+                                        Text(
+                                            text = author,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                    val meta = listOfNotNull(
+                                        candidate.year?.toString(),
+                                        candidate.isbn?.takeIf { it.isNotBlank() },
+                                    ).joinToString(" • ")
+                                    if (meta.isNotEmpty()) {
+                                        Text(
+                                            text = meta,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } else if (isLoading) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -222,7 +477,7 @@ fun HomeScreen(
                 ) {
                     CircularProgressIndicator()
                 }
-            } else if (isLibraryEmpty) {
+            } else if (isLibraryEmpty && searchQuery.isBlank()) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -247,6 +502,78 @@ fun HomeScreen(
                     )
                     Button(onClick = onOpenBooks) {
                         Text(stringResource(R.string.home_open_books))
+                    }
+                }
+            } else if (searchQuery.isNotBlank()) {
+                if (filteredBooks.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.library_no_results),
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(top = 24.dp),
+                    )
+                } else {
+                    filteredHeroBook?.let { book ->
+                        ContinueHeroHomeCard(
+                            book = book,
+                            onOpenBook = onOpenBook,
+                            onOpenBookInfo = onOpenBookInfo,
+                        )
+                    }
+                    if (showRecent && filteredRecentBooks.isNotEmpty()) {
+                        Text(
+                            text = stringResource(R.string.library_recent_title),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            items(filteredRecentBooks, key = { it.id }) { book ->
+                                MiniRecentHomeCard(
+                                    book = book,
+                                    onClick = { onOpenBook(book) },
+                                )
+                            }
+                        }
+                    }
+                    if (showShelves && filteredPinnedShelves.isNotEmpty()) {
+                        Text(
+                            text = stringResource(R.string.home_your_shelves),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        filteredPinnedShelves.forEach { shelf ->
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        text = shelf.name,
+                                        style = MaterialTheme.typography.titleMedium,
+                                    )
+                                    TextButton(onClick = { onOpenShelf(shelf.id) }) {
+                                        Text(stringResource(R.string.home_see_all))
+                                    }
+                                }
+                                LazyRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    items(
+                                        filteredBooksByShelf[shelf.id] ?: emptyList(),
+                                        key = { it.id },
+                                    ) { book ->
+                                        MiniRecentHomeCard(
+                                            book = book,
+                                            onClick = { onOpenBook(book) },
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             } else {
@@ -489,6 +816,7 @@ fun HomeScreen(
 }
 
 private data class HomeLoadResult(
+    val allBooks: List<Book>,
     val heroBook: Book?,
     val recentBooks: List<Book>,
     val pinnedShelves: List<Shelf>,

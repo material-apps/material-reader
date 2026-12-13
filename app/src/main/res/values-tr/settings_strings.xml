@@ -18,7 +18,7 @@
     <string name="settings_version_format">Sürüm %1$s</string>
     <string name="settings_licenses">Açık kaynak lisanslar</string>
     <string name="settings_licenses_title">Açık kaynak lisanslar</string>
-    <string name="settings_licenses_body">Material Reader, açık kaynak yazılımlarla geliştirilmiştir:\n\nAndroidX &amp; Jetpack Compose — Apache License 2.0\nMaterial Components — Apache License 2.0\nMaterial Color Utilities — Apache License 2.0\njsoup HTML ayrıştırıcı — MIT License\nRoboto Flex yazı tipi — SIL Open Font License 1.1</string>
+    <string name="settings_licenses_body">Material Reader, açık kaynak yazılımlarla geliştirilmiştir:\n\nAndroidX &amp; Jetpack Compose — Apache License 2.0\nMaterial Components — Apache License 2.0\nMaterial Color Utilities — Apache License 2.0\njsoup HTML ayrıştırıcı — MIT License\nInter yazı tipi — SIL Open Font License 1.1</string>
     <string name="settings_done">Bitti</string>
     <string name="settings_about_text">Material Reader öncelikli olarak telefon için tasarlanmıştır; büyük ekran düzenleri henüz iyileştirilmemiştir. Kitaplarınız bu cihazda kalır — hesap, reklam veya izleme yoktur.</string>
     <string name="settings_backup_section">Yedekleme</string>

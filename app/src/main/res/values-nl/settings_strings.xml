@@ -18,7 +18,7 @@
     <string name="settings_version_format">Versie %1$s</string>
     <string name="settings_licenses">Licenties voor open source</string>
     <string name="settings_licenses_title">Licenties voor open source</string>
-    <string name="settings_licenses_body">Material Reader is gebouwd met open-source software:\n\nAndroidX &amp; Jetpack Compose — Apache License 2.0\nMaterial Components — Apache License 2.0\nMaterial Color Utilities — Apache License 2.0\njsoup HTML-parser — MIT License\nRoboto Flex-lettertype — SIL Open Font License 1.1</string>
+    <string name="settings_licenses_body">Material Reader is gebouwd met open-source software:\n\nAndroidX &amp; Jetpack Compose — Apache License 2.0\nMaterial Components — Apache License 2.0\nMaterial Color Utilities — Apache License 2.0\njsoup HTML-parser — MIT License\nInter-lettertype — SIL Open Font License 1.1</string>
     <string name="settings_done">Gereed</string>
     <string name="settings_about_text">Material Reader is in de eerste plaats ontworpen voor de telefoon; layouts voor grote schermen zijn nog niet geoptimaliseerd. Je boeken blijven op dit apparaat — geen accounts, advertenties en je wordt niet gevolgd.</string>
     <string name="settings_backup_section">Back-up</string>

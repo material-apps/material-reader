@@ -15,6 +15,13 @@
     <string name="home_empty_title">رفك فارغ</string>
     <string name="home_empty_hint">استورد كتابًا لبدء القراءة.</string>
     <string name="home_open_books">تصفح الكتب</string>
+    <string name="home_search_hint">ابحث عن الكتب أو المؤلفين</string>
+    <string name="home_search_local">كتبي</string>
+    <string name="home_search_online">عبر الإنترنت</string>
+    <string name="home_search_sort_relevance">الأكثر صلة</string>
+    <string name="home_search_sort_newest">الأحدث</string>
+    <string name="home_search_sort_oldest">الأقدم</string>
+    <string name="home_search_sort_rating">الأعلى تقييمًا</string>
     <string name="library_empty_title">لا توجد كتب بعد</string>
     <string name="library_empty_hint">ستظهر هنا الكتب التي تضيفها.</string>
     <string name="search_hint">ابحث بالعنوان أو المؤلف</string>

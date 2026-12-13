@@ -18,7 +18,7 @@
     <string name="settings_version_format">संस्करण %1$s</string>
     <string name="settings_licenses">मुक्त-स्रोत लाइसेंस</string>
     <string name="settings_licenses_title">मुक्त-स्रोत लाइसेंस</string>
-    <string name="settings_licenses_body">Material Reader मुक्त-स्रोत सॉफ़्टवेयर से बनाया गया है:\n\nAndroidX &amp; Jetpack Compose — Apache लाइसेंस 2.0\nMaterial Components — Apache लाइसेंस 2.0\nMaterial Color Utilities — Apache लाइसेंस 2.0\njsoup HTML पार्सर — MIT लाइसेंस\nRoboto Flex फ़ॉन्ट — SIL Open Font License 1.1</string>
+    <string name="settings_licenses_body">Material Reader मुक्त-स्रोत सॉफ़्टवेयर से बनाया गया है:\n\nAndroidX &amp; Jetpack Compose — Apache लाइसेंस 2.0\nMaterial Components — Apache लाइसेंस 2.0\nMaterial Color Utilities — Apache लाइसेंस 2.0\njsoup HTML पार्सर — MIT लाइसेंस\nInter फ़ॉन्ट — SIL Open Font License 1.1</string>
     <string name="settings_done">हो गया</string>
     <string name="settings_about_text">Material Reader फ़ोन-प्रथम रूप से डिज़ाइन किया गया है; बड़ी स्क्रीन के लिए लेआउट अभी अनुकूलित नहीं हैं। आपकी पुस्तकें इसी डिवाइस पर रहती हैं — कोई खाते, विज्ञापन या ट्रैकिंग नहीं।</string>
     <string name="settings_backup_section">बैकअप</string>

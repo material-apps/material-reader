@@ -15,6 +15,13 @@
     <string name="home_empty_title">Rak Anda kosong</string>
     <string name="home_empty_hint">Impor buku untuk mulai membaca.</string>
     <string name="home_open_books">Telusuri buku</string>
+    <string name="home_search_hint">Cari buku atau penulis</string>
+    <string name="home_search_local">Buku saya</string>
+    <string name="home_search_online">Online</string>
+    <string name="home_search_sort_relevance">Relevansi</string>
+    <string name="home_search_sort_newest">Terbaru</string>
+    <string name="home_search_sort_oldest">Terlama</string>
+    <string name="home_search_sort_rating">Penilaian tertinggi</string>
     <string name="library_empty_title">Belum ada buku</string>
     <string name="library_empty_hint">Buku yang Anda tambahkan akan muncul di sini.</string>
     <string name="search_hint">Cari judul atau penulis</string>

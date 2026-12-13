@@ -29,4 +29,10 @@
     <string name="bookinfo_bookmarks_label">Yer işaretleri</string>
     <string name="bookinfo_reading_time">Okuma süresi</string>
     <string name="bookinfo_duration_format">%1$dh %2$dm</string>
+    <string name="bookinfo_author_title">Yazar</string>
+    <string name="bookinfo_author_local_title">Kitaplığınızda</string>
+    <string name="bookinfo_author_no_local">Kitaplığınızda bu yazarın henüz kitabı yok</string>
+    <string name="bookinfo_author_more_online">Çevrimiçi daha fazla</string>
+    <string name="bookinfo_editions">Baskılar</string>
+    <string name="bookinfo_pages">Sayfa sayısı</string>
 </resources>

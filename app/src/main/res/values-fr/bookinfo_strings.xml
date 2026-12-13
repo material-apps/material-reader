@@ -29,4 +29,10 @@
     <string name="bookinfo_bookmarks_label">Marque-pages</string>
     <string name="bookinfo_reading_time">Temps de lecture</string>
     <string name="bookinfo_duration_format">%1$dh %2$dm</string>
+    <string name="bookinfo_author_title">Auteur</string>
+    <string name="bookinfo_author_local_title">Dans votre bibliothèque</string>
+    <string name="bookinfo_author_no_local">Pas encore de livres de cet auteur dans votre bibliothèque</string>
+    <string name="bookinfo_author_more_online">Plus en ligne</string>
+    <string name="bookinfo_editions">Éditions</string>
+    <string name="bookinfo_pages">Pages</string>
 </resources>

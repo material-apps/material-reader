@@ -22,10 +22,10 @@ jsoup
 License: MIT
 Coordinate: org.jsoup:jsoup:1.18.3
 
-Roboto Flex
+Inter
 License: SIL Open Font License 1.1
-Copyright 2017 The Roboto Flex Project Authors
-Source: https://github.com/googlefonts/roboto-flex; res/font/roboto_flex.ttf (variable) and res/font/roboto_flex_bold.ttf (bold)
+Copyright (c) 2016 The Inter Project Authors / Rasmus Andersson
+Source: https://github.com/google/fonts/raw/main/ofl/inter/Inter%5Bopsz%2Cwght%5D.ttf; res/font/inter_variable.ttf (variable)
 
 Material Symbols icons (Material Icons launcher book glyph)
 License: Apache-2.0

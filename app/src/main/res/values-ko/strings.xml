@@ -15,6 +15,13 @@
     <string name="home_empty_title">책장이 비어 있습니다</string>
     <string name="home_empty_hint">읽기를 시작하려면 책을 가져오세요.</string>
     <string name="home_open_books">책 둘러보기</string>
+    <string name="home_search_hint">책 또는 저자 검색</string>
+    <string name="home_search_local">내 책</string>
+    <string name="home_search_online">온라인</string>
+    <string name="home_search_sort_relevance">관련도</string>
+    <string name="home_search_sort_newest">최신순</string>
+    <string name="home_search_sort_oldest">오래된 순</string>
+    <string name="home_search_sort_rating">평점 높은 순</string>
     <string name="library_empty_title">아직 책이 없습니다</string>
     <string name="library_empty_hint">추가한 책이 여기에 표시됩니다.</string>
     <string name="search_hint">제목 또는 저자 검색</string>

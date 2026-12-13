@@ -632,7 +632,7 @@ fun LibraryScreen(onOpenBook: (Book) -> Unit, onOpenBookInfo: (Book) -> Unit, in
                         }
                     } else {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(3),
+                            columns = GridCells.Adaptive(minSize = 100.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f),

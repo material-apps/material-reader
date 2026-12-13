@@ -29,4 +29,10 @@
     <string name="bookinfo_bookmarks_label">الإشارات المرجعية</string>
     <string name="bookinfo_reading_time">وقت القراءة</string>
     <string name="bookinfo_duration_format">%1$dh %2$dm</string>
+    <string name="bookinfo_author_title">المؤلف</string>
+    <string name="bookinfo_author_local_title">في مكتبتك</string>
+    <string name="bookinfo_author_no_local">لا توجد كتب لهذا المؤلف في مكتبتك بعد</string>
+    <string name="bookinfo_author_more_online">المزيد عبر الإنترنت</string>
+    <string name="bookinfo_editions">الإصدارات</string>
+    <string name="bookinfo_pages">الصفحات</string>
 </resources>

@@ -18,7 +18,7 @@
     <string name="settings_version_format">Version %1$s</string>
     <string name="settings_licenses">Open-Source-Lizenzen</string>
     <string name="settings_licenses_title">Open-Source-Lizenzen</string>
-    <string name="settings_licenses_body">Material Reader wurde mit Open-Source-Software entwickelt:\n\nAndroidX &amp; Jetpack Compose — Apache-Lizenz 2.0\nMaterial Components — Apache-Lizenz 2.0\nMaterial Color Utilities — Apache-Lizenz 2.0\njsoup HTML-Parser — MIT-Lizenz\nRoboto Flex-Schriftart — SIL Open Font License 1.1</string>
+    <string name="settings_licenses_body">Material Reader wurde mit Open-Source-Software entwickelt:\n\nAndroidX &amp; Jetpack Compose — Apache-Lizenz 2.0\nMaterial Components — Apache-Lizenz 2.0\nMaterial Color Utilities — Apache-Lizenz 2.0\njsoup HTML-Parser — MIT-Lizenz\nInter-Schriftart — SIL Open Font License 1.1</string>
     <string name="settings_done">Fertig</string>
     <string name="settings_about_text">Material Reader wurde für Smartphones entwickelt; Layouts für große Bildschirme sind noch nicht optimiert. Deine Bücher bleiben auf diesem Gerät — keine Konten, Werbung oder Tracking.</string>
     <string name="settings_backup_section">Sicherung</string>

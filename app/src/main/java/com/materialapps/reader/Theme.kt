@@ -117,46 +117,88 @@ private fun schemeFromSeed(seed: Color, dark: Boolean, contrastLevel: Double): C
 }
 
 /**
- * Roboto Flex ships as one Latin-subset variable font; the system fallback chain covers the
+ * Inter ships as one variable font; the system fallback chain covers the
  * scripts the subset drops (CJK, Arabic, ...). Each weight entry reuses the same file and
  * selects a real instance through the `wght` axis instead of a synthetic bold.
  */
 val ReaderFontFamily = FontFamily(
     Font(
-        R.font.roboto_flex,
+        R.font.inter_variable,
+        weight = FontWeight.Thin,
+        variationSettings = FontVariation.Settings(FontVariation.weight(100)),
+    ),
+    Font(
+        R.font.inter_variable,
+        weight = FontWeight.ExtraLight,
+        variationSettings = FontVariation.Settings(FontVariation.weight(200)),
+    ),
+    Font(
+        R.font.inter_variable,
+        weight = FontWeight.Light,
+        variationSettings = FontVariation.Settings(FontVariation.weight(300)),
+    ),
+    Font(
+        R.font.inter_variable,
         weight = FontWeight.Normal,
         variationSettings = FontVariation.Settings(FontVariation.weight(400)),
     ),
     Font(
-        R.font.roboto_flex,
+        R.font.inter_variable,
         weight = FontWeight.Medium,
         variationSettings = FontVariation.Settings(FontVariation.weight(500)),
     ),
     Font(
-        R.font.roboto_flex,
+        R.font.inter_variable,
         weight = FontWeight.SemiBold,
         variationSettings = FontVariation.Settings(FontVariation.weight(600)),
     ),
     Font(
-        R.font.roboto_flex,
+        R.font.inter_variable,
         weight = FontWeight.Bold,
         variationSettings = FontVariation.Settings(FontVariation.weight(700)),
     ),
-)
-
-/**
- * Static 700-weight instance of Roboto Flex. The variable font's `wght` axis does not render
- * bold reliably on every platform text stack, so real bold spans use this dedicated instance.
- */
-val ReaderBoldFontFamily = FontFamily(
     Font(
-        R.font.roboto_flex_bold,
-        weight = FontWeight.Bold,
+        R.font.inter_variable,
+        weight = FontWeight.ExtraBold,
+        variationSettings = FontVariation.Settings(FontVariation.weight(800)),
+    ),
+    Font(
+        R.font.inter_variable,
+        weight = FontWeight.Black,
+        variationSettings = FontVariation.Settings(FontVariation.weight(900)),
     ),
 )
 
 /**
- * Warm up Roboto Flex in every weight the UI uses once the first frame is on screen, so
+ * Bold-range instances of Inter. Each entry reuses the same variable file and selects a
+ * real instance through the `wght` axis, so bold spans use true 600-900 weights instead
+ * of a synthetic bold.
+ */
+val ReaderBoldFontFamily = FontFamily(
+    Font(
+        R.font.inter_variable,
+        weight = FontWeight.SemiBold,
+        variationSettings = FontVariation.Settings(FontVariation.weight(600)),
+    ),
+    Font(
+        R.font.inter_variable,
+        weight = FontWeight.Bold,
+        variationSettings = FontVariation.Settings(FontVariation.weight(700)),
+    ),
+    Font(
+        R.font.inter_variable,
+        weight = FontWeight.ExtraBold,
+        variationSettings = FontVariation.Settings(FontVariation.weight(800)),
+    ),
+    Font(
+        R.font.inter_variable,
+        weight = FontWeight.Black,
+        variationSettings = FontVariation.Settings(FontVariation.weight(900)),
+    ),
+)
+
+/**
+ * Warm up Inter in every weight the UI uses once the first frame is on screen, so
  * opening search never pays for a first-time font parse. The measured text is discarded.
  */
 @Composable
@@ -185,10 +227,10 @@ fun PreloadReaderFont() {
 private val BaseTypography = Typography()
 
 /**
- * Roboto Flex is mirrored into both halves of the type scale. Material 3.5 adds 15 emphasized
+ * Inter is mirrored into both halves of the type scale. Material 3.5 adds 15 emphasized
  * styles next to the baseline styles; each defaults to its own heavier Material weight token,
  * so copying only the family keeps those weights intact while putting the whole scale on
- * Roboto Flex. Components keep the baseline styles, so selected, action, and headline text
+ * Inter. Components keep the baseline styles, so selected, action, and headline text
  * opts into the emphasized token explicitly at the call site.
  */
 private val ReaderTypography = Typography(

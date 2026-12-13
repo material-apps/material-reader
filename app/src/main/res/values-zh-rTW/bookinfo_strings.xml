@@ -29,4 +29,10 @@
     <string name="bookinfo_bookmarks_label">書籤</string>
     <string name="bookinfo_reading_time">閱讀時間</string>
     <string name="bookinfo_duration_format">%1$dh %2$dm</string>
+    <string name="bookinfo_author_title">作者</string>
+    <string name="bookinfo_author_local_title">在您的書庫中</string>
+    <string name="bookinfo_author_no_local">您的書庫中還沒有這位作者的書籍</string>
+    <string name="bookinfo_author_more_online">線上查看更多</string>
+    <string name="bookinfo_editions">版本</string>
+    <string name="bookinfo_pages">頁數</string>
 </resources>
