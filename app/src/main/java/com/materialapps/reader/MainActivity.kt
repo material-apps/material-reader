@@ -10,6 +10,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -55,7 +56,7 @@ private sealed interface Destination {
 }
 
 @Composable
-private fun NavBarItems(dest: Destination, onNavigate: (Destination) -> Unit) {
+private fun RowScope.NavBarItems(dest: Destination, onNavigate: (Destination) -> Unit) {
     NavigationBarItem(selected = dest == Destination.Home, onClick = { onNavigate(Destination.Home) }, icon = { Icon(painterResource(if (dest == Destination.Home) R.drawable.ic_nav_home_filled else R.drawable.ic_nav_home), contentDescription = null) }, label = { Text(stringResource(R.string.home_title)) })
     NavigationBarItem(selected = dest is Destination.Books, onClick = { onNavigate(Destination.Books(null)) }, icon = { Icon(painterResource(if (dest is Destination.Books) R.drawable.ic_nav_books_filled else R.drawable.ic_nav_books), contentDescription = null) }, label = { Text(stringResource(R.string.library_title)) })
     NavigationBarItem(selected = dest == Destination.Audiobooks, onClick = { onNavigate(Destination.Audiobooks) }, icon = { Icon(painterResource(if (dest == Destination.Audiobooks) R.drawable.ic_nav_audio_filled else R.drawable.ic_nav_audio), contentDescription = null) }, label = { Text(stringResource(R.string.audio_title)) })

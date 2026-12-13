@@ -204,9 +204,10 @@ fun HomeScreen(
             }.onFailure { e ->
                 isSearchingOnline = false
                 onlineResults = emptyList()
-                onlineErrorRes = when (val ne = e as? BookInfoNetworkException) {
-                    ne?.httpCode == 429 -> R.string.bookinfo_error_rate_limited
-                    ne?.message == "network" -> R.string.bookinfo_error_network
+                val ex = e as? BookInfoNetworkException
+                onlineErrorRes = when {
+                    ex?.httpCode == 429 -> R.string.bookinfo_error_rate_limited
+                    ex?.message == "network" -> R.string.bookinfo_error_network
                     else -> R.string.bookinfo_error_generic
                 }
             }
