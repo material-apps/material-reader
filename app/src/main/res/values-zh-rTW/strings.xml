@@ -63,4 +63,14 @@
     <string name="library_status_empty">沒有符合此篩選條件的書籍</string>
     <string name="library_create">建立</string>
     <string name="library_clear_selection">清除選取</string>
+    <string name="home_unshelf">從書架移除</string>
+    <string name="home_add_slot">新增</string>
+    <string name="home_add_title">加入書架</string>
+    <string name="home_add_ebooks">電子書檔案</string>
+    <string name="home_add_audio_files">有聲書檔案</string>
+    <string name="home_add_audio_folder">有聲書資料夾</string>
+    <string name="home_added_to_shelf">已加入書架</string>
+    <string name="home_import_failed">匯入失敗。請嘗試 EPUB、TXT、MP3 或 M4B 檔案。</string>
+    <string name="home_shelf_empty">您的書架是空的。輕點 + 新增一本書。</string>
+    <string name="home_action_open">開啟</string>
 </resources>

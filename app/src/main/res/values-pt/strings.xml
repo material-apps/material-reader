@@ -63,4 +63,14 @@
     <string name="library_status_empty">Nenhum livro corresponde a este filtro</string>
     <string name="library_create">Criar</string>
     <string name="library_clear_selection">Limpar seleção</string>
+    <string name="home_unshelf">Remover da prateleira</string>
+    <string name="home_add_slot">Adicionar</string>
+    <string name="home_add_title">Adicionar à prateleira</string>
+    <string name="home_add_ebooks">Arquivos de ebooks</string>
+    <string name="home_add_audio_files">Arquivos de audiolivros</string>
+    <string name="home_add_audio_folder">Pasta de audiolivros</string>
+    <string name="home_added_to_shelf">Adicionado à prateleira</string>
+    <string name="home_import_failed">Falha na importação. Tente arquivos EPUB, TXT, MP3 ou M4B.</string>
+    <string name="home_shelf_empty">Sua prateleira está vazia. Toque em + para adicionar um livro.</string>
+    <string name="home_action_open">Abrir</string>
 </resources>

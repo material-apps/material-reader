@@ -63,4 +63,14 @@
     <string name="library_status_empty">Ningún libro coincide con este filtro</string>
     <string name="library_create">Crear</string>
     <string name="library_clear_selection">Borrar selección</string>
+    <string name="home_unshelf">Quitar del estante</string>
+    <string name="home_add_slot">Añadir</string>
+    <string name="home_add_title">Añadir al estante</string>
+    <string name="home_add_ebooks">Archivos de libros electrónicos</string>
+    <string name="home_add_audio_files">Archivos de audiolibros</string>
+    <string name="home_add_audio_folder">Carpeta de audiolibros</string>
+    <string name="home_added_to_shelf">Añadido al estante</string>
+    <string name="home_import_failed">Error al importar. Prueba con archivos EPUB, TXT, MP3 o M4B.</string>
+    <string name="home_shelf_empty">Tu estante está vacío. Toca + para añadir un libro.</string>
+    <string name="home_action_open">Abrir</string>
 </resources>

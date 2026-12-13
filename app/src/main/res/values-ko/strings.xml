@@ -63,4 +63,14 @@
     <string name="library_status_empty">이 필터와 일치하는 책이 없습니다</string>
     <string name="library_create">만들기</string>
     <string name="library_clear_selection">선택 지우기</string>
+    <string name="home_unshelf">책장에서 제거</string>
+    <string name="home_add_slot">추가</string>
+    <string name="home_add_title">책장에 추가</string>
+    <string name="home_add_ebooks">전자책 파일</string>
+    <string name="home_add_audio_files">오디오북 파일</string>
+    <string name="home_add_audio_folder">오디오북 폴더</string>
+    <string name="home_added_to_shelf">책장에 추가됨</string>
+    <string name="home_import_failed">가져오기에 실패했습니다. EPUB, TXT, MP3 또는 M4B 파일을 시도해 보세요.</string>
+    <string name="home_shelf_empty">책장이 비어 있습니다. 책을 추가하려면 +를 탭하세요.</string>
+    <string name="home_action_open">열기</string>
 </resources>

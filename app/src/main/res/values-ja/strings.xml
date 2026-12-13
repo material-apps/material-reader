@@ -63,4 +63,14 @@
     <string name="library_status_empty">このフィルタに一致する本がありません</string>
     <string name="library_create">作成</string>
     <string name="library_clear_selection">選択を解除</string>
+    <string name="home_unshelf">本棚から削除</string>
+    <string name="home_add_slot">追加</string>
+    <string name="home_add_title">本棚に追加</string>
+    <string name="home_add_ebooks">電子書籍ファイル</string>
+    <string name="home_add_audio_files">オーディオブックファイル</string>
+    <string name="home_add_audio_folder">オーディオブックフォルダ</string>
+    <string name="home_added_to_shelf">本棚に追加しました</string>
+    <string name="home_import_failed">インポートに失敗しました。EPUB、TXT、MP3、またはM4Bファイルをお試しください。</string>
+    <string name="home_shelf_empty">あなたの本棚は空です。本を追加するには + をタップしてください。</string>
+    <string name="home_action_open">開く</string>
 </resources>

@@ -63,4 +63,14 @@
     <string name="library_status_empty">没有符合此筛选条件的书籍</string>
     <string name="library_create">创建</string>
     <string name="library_clear_selection">清除选择</string>
+    <string name="home_unshelf">从书架移除</string>
+    <string name="home_add_slot">添加</string>
+    <string name="home_add_title">添加到书架</string>
+    <string name="home_add_ebooks">电子书文件</string>
+    <string name="home_add_audio_files">有声书文件</string>
+    <string name="home_add_audio_folder">有声书文件夹</string>
+    <string name="home_added_to_shelf">已添加到书架</string>
+    <string name="home_import_failed">导入失败。请尝试 EPUB、TXT、MP3 或 M4B 文件。</string>
+    <string name="home_shelf_empty">您的书架是空的。点按 + 添加一本书。</string>
+    <string name="home_action_open">打开</string>
 </resources>

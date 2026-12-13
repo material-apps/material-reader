@@ -63,4 +63,14 @@
     <string name="library_status_empty">Bu filtreyle eşleşen kitap yok</string>
     <string name="library_create">Oluştur</string>
     <string name="library_clear_selection">Seçimi temizle</string>
+    <string name="home_unshelf">Raftan kaldır</string>
+    <string name="home_add_slot">Ekle</string>
+    <string name="home_add_title">Rafa ekle</string>
+    <string name="home_add_ebooks">E-kitap dosyaları</string>
+    <string name="home_add_audio_files">Sesli kitap dosyaları</string>
+    <string name="home_add_audio_folder">Sesli kitap klasörü</string>
+    <string name="home_added_to_shelf">Rafa eklendi</string>
+    <string name="home_import_failed">İçe aktarma başarısız oldu. EPUB, TXT, MP3 veya M4B dosyalarını deneyin.</string>
+    <string name="home_shelf_empty">Rafınız boş. Kitap eklemek için + simgesine dokunun.</string>
+    <string name="home_action_open">Aç</string>
 </resources>

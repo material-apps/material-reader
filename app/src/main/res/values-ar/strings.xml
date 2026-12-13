@@ -63,4 +63,14 @@
     <string name="library_status_empty">لا توجد كتب تطابق هذا المرشّح</string>
     <string name="library_create">إنشاء</string>
     <string name="library_clear_selection">مسح التحديد</string>
+    <string name="home_unshelf">إزالة من الرف</string>
+    <string name="home_add_slot">إضافة</string>
+    <string name="home_add_title">إضافة إلى الرف</string>
+    <string name="home_add_ebooks">ملفات الكتب الإلكترونية</string>
+    <string name="home_add_audio_files">ملفات الكتب الصوتية</string>
+    <string name="home_add_audio_folder">مجلد الكتب الصوتية</string>
+    <string name="home_added_to_shelf">أُضيف إلى الرف</string>
+    <string name="home_import_failed">فشل الاستيراد. جرّب ملفات EPUB أو TXT أو MP3 أو M4B.</string>
+    <string name="home_shelf_empty">رفك فارغ. انقر + لإضافة كتاب.</string>
+    <string name="home_action_open">فتح</string>
 </resources>

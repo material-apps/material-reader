@@ -63,4 +63,14 @@
     <string name="library_status_empty">Geen boeken komen overeen met dit filter</string>
     <string name="library_create">Aanmaken</string>
     <string name="library_clear_selection">Selectie wissen</string>
+    <string name="home_unshelf">Van plank verwijderen</string>
+    <string name="home_add_slot">Toevoegen</string>
+    <string name="home_add_title">Aan plank toevoegen</string>
+    <string name="home_add_ebooks">E-bookbestanden</string>
+    <string name="home_add_audio_files">Audioboekbestanden</string>
+    <string name="home_add_audio_folder">Audioboekmap</string>
+    <string name="home_added_to_shelf">Toegevoegd aan plank</string>
+    <string name="home_import_failed">Importeren mislukt. Probeer EPUB-, TXT-, MP3- of M4B-bestanden.</string>
+    <string name="home_shelf_empty">Je plank is leeg. Tik op + om een boek toe te voegen.</string>
+    <string name="home_action_open">Openen</string>
 </resources>

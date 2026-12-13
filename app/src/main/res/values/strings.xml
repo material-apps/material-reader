@@ -63,4 +63,14 @@
     <string name="library_status_empty">No books match this filter</string>
     <string name="library_create">Create</string>
     <string name="library_clear_selection">Clear selection</string>
+    <string name="home_unshelf">Unshelf</string>
+    <string name="home_add_slot">Add</string>
+    <string name="home_add_title">Add to shelf</string>
+    <string name="home_add_ebooks">Ebook files</string>
+    <string name="home_add_audio_files">Audiobook files</string>
+    <string name="home_add_audio_folder">Audiobook folder</string>
+    <string name="home_added_to_shelf">Added to shelf</string>
+    <string name="home_import_failed">Import failed. Try EPUB, TXT, MP3 or M4B files.</string>
+    <string name="home_shelf_empty">Your shelf is empty. Tap + to add a book.</string>
+    <string name="home_action_open">Open</string>
 </resources>

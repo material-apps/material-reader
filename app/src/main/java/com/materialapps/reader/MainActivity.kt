@@ -48,7 +48,7 @@ private sealed interface Destination {
     data object Home : Destination
     data class Books(val shelfId: String? = null) : Destination
     data object Settings : Destination
-    data object Audiobooks : Destination
+    data class Audiobooks(val openId: String? = null) : Destination
     data class Reading(val bookId: String) : Destination
     data class BookInfo(val bookId: String) : Destination
     data class BookInfoOnline(val workKey: String, val title: String?) : Destination
@@ -59,7 +59,7 @@ private sealed interface Destination {
 private fun RowScope.NavBarItems(dest: Destination, onNavigate: (Destination) -> Unit) {
     NavigationBarItem(selected = dest == Destination.Home, onClick = { onNavigate(Destination.Home) }, icon = { Icon(painterResource(if (dest == Destination.Home) R.drawable.ic_nav_home_filled else R.drawable.ic_nav_home), contentDescription = null) }, label = { Text(stringResource(R.string.home_title)) })
     NavigationBarItem(selected = dest is Destination.Books, onClick = { onNavigate(Destination.Books(null)) }, icon = { Icon(painterResource(if (dest is Destination.Books) R.drawable.ic_nav_books_filled else R.drawable.ic_nav_books), contentDescription = null) }, label = { Text(stringResource(R.string.library_title)) })
-    NavigationBarItem(selected = dest == Destination.Audiobooks, onClick = { onNavigate(Destination.Audiobooks) }, icon = { Icon(painterResource(if (dest == Destination.Audiobooks) R.drawable.ic_nav_audio_filled else R.drawable.ic_nav_audio), contentDescription = null) }, label = { Text(stringResource(R.string.audio_title)) })
+    NavigationBarItem(selected = dest is Destination.Audiobooks, onClick = { onNavigate(Destination.Audiobooks(null)) }, icon = { Icon(painterResource(if (dest is Destination.Audiobooks) R.drawable.ic_nav_audio_filled else R.drawable.ic_nav_audio), contentDescription = null) }, label = { Text(stringResource(R.string.audio_title)) })
     NavigationBarItem(selected = dest == Destination.Settings, onClick = { onNavigate(Destination.Settings) }, icon = { Icon(painterResource(if (dest == Destination.Settings) R.drawable.ic_nav_settings_filled else R.drawable.ic_nav_settings), contentDescription = null) }, label = { Text(stringResource(R.string.settings_title)) })
 }
 
@@ -67,7 +67,7 @@ private fun RowScope.NavBarItems(dest: Destination, onNavigate: (Destination) ->
 private fun NavRailItems(dest: Destination, onNavigate: (Destination) -> Unit) {
     NavigationRailItem(selected = dest == Destination.Home, onClick = { onNavigate(Destination.Home) }, icon = { Icon(painterResource(if (dest == Destination.Home) R.drawable.ic_nav_home_filled else R.drawable.ic_nav_home), contentDescription = null) }, label = { Text(stringResource(R.string.home_title)) })
     NavigationRailItem(selected = dest is Destination.Books, onClick = { onNavigate(Destination.Books(null)) }, icon = { Icon(painterResource(if (dest is Destination.Books) R.drawable.ic_nav_books_filled else R.drawable.ic_nav_books), contentDescription = null) }, label = { Text(stringResource(R.string.library_title)) })
-    NavigationRailItem(selected = dest == Destination.Audiobooks, onClick = { onNavigate(Destination.Audiobooks) }, icon = { Icon(painterResource(if (dest == Destination.Audiobooks) R.drawable.ic_nav_audio_filled else R.drawable.ic_nav_audio), contentDescription = null) }, label = { Text(stringResource(R.string.audio_title)) })
+    NavigationRailItem(selected = dest is Destination.Audiobooks, onClick = { onNavigate(Destination.Audiobooks(null)) }, icon = { Icon(painterResource(if (dest is Destination.Audiobooks) R.drawable.ic_nav_audio_filled else R.drawable.ic_nav_audio), contentDescription = null) }, label = { Text(stringResource(R.string.audio_title)) })
     NavigationRailItem(selected = dest == Destination.Settings, onClick = { onNavigate(Destination.Settings) }, icon = { Icon(painterResource(if (dest == Destination.Settings) R.drawable.ic_nav_settings_filled else R.drawable.ic_nav_settings), contentDescription = null) }, label = { Text(stringResource(R.string.settings_title)) })
 }
 
@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
                     color = readerPageColor(),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    val showNav = dest == Destination.Home || dest is Destination.Books || dest == Destination.Settings || dest == Destination.Audiobooks
+                    val showNav = dest == Destination.Home || dest is Destination.Books || dest == Destination.Settings || dest is Destination.Audiobooks
                     BoxWithConstraints(Modifier.fillMaxSize()) {
                         val wide = maxWidth >= 600.dp
                         if (wide && showNav) {
@@ -117,10 +117,10 @@ class MainActivity : ComponentActivity() {
                                 Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
                                     Box(Modifier.widthIn(max = 840.dp).fillMaxHeight()) {
                                         when (dest) {
-                                            Destination.Home -> HomeScreen(onOpenBook = { returnDestination = Destination.Home; destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Home; destination = Destination.BookInfo(it.id) }, onOpenShelf = { destination = Destination.Books(it) }, onOpenBooks = { destination = Destination.Books(null) }, onOpenOnlineWork = { wk, t -> returnDestination = Destination.Home; destination = Destination.BookInfoOnline(wk, t) })
+                                            Destination.Home -> HomeScreen(onOpenBook = { returnDestination = Destination.Home; destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Home; destination = Destination.BookInfo(it.id) }, onOpenAudioBook = { id -> returnDestination = Destination.Home; destination = Destination.Audiobooks(id) }, onOpenAuthor = { name -> returnDestination = Destination.Home; destination = Destination.Author(name) }, onOpenOnlineWork = { wk, t -> returnDestination = Destination.Home; destination = Destination.BookInfoOnline(wk, t) })
                                             is Destination.Books -> LibraryScreen(onOpenBook = { returnDestination = Destination.Books(null); destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Books(null); destination = Destination.BookInfo(it.id) }, initialShelfId = dest.shelfId)
                                             Destination.Settings -> SettingsScreen(onBack = { destination = Destination.Home })
-                                            Destination.Audiobooks -> AudiobookScreen(onBack = { destination = Destination.Home })
+                                            is Destination.Audiobooks -> AudiobookScreen(initialAudioBookId = dest.openId, onBack = { destination = Destination.Home })
                                             is Destination.Reading -> ReaderScreen(bookId = dest.bookId, onBack = { destination = returnDestination })
                                             is Destination.BookInfo -> BookInfoScreen(bookId = dest.bookId, onBack = { destination = returnDestination }, onOpenAuthor = { name -> returnDestination = Destination.BookInfo(dest.bookId); destination = Destination.Author(name) })
                                             is Destination.BookInfoOnline -> BookInfoOnlineScreen(workKey = dest.workKey, titleFallback = dest.title, onBack = { destination = returnDestination }, onOpenAuthor = { name -> returnDestination = Destination.BookInfoOnline(dest.workKey, dest.title); destination = Destination.Author(name) })
@@ -141,10 +141,10 @@ class MainActivity : ComponentActivity() {
                             ) { outerPadding ->
                                 Box(Modifier.padding(outerPadding)) {
                                     when (dest) {
-                                        Destination.Home -> HomeScreen(onOpenBook = { returnDestination = Destination.Home; destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Home; destination = Destination.BookInfo(it.id) }, onOpenShelf = { destination = Destination.Books(it) }, onOpenBooks = { destination = Destination.Books(null) }, onOpenOnlineWork = { wk, t -> returnDestination = Destination.Home; destination = Destination.BookInfoOnline(wk, t) })
+                                        Destination.Home -> HomeScreen(onOpenBook = { returnDestination = Destination.Home; destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Home; destination = Destination.BookInfo(it.id) }, onOpenAudioBook = { id -> returnDestination = Destination.Home; destination = Destination.Audiobooks(id) }, onOpenAuthor = { name -> returnDestination = Destination.Home; destination = Destination.Author(name) }, onOpenOnlineWork = { wk, t -> returnDestination = Destination.Home; destination = Destination.BookInfoOnline(wk, t) })
                                         is Destination.Books -> LibraryScreen(onOpenBook = { returnDestination = Destination.Books(null); destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Books(null); destination = Destination.BookInfo(it.id) }, initialShelfId = dest.shelfId)
                                         Destination.Settings -> SettingsScreen(onBack = { destination = Destination.Home })
-                                        Destination.Audiobooks -> AudiobookScreen(onBack = { destination = Destination.Home })
+                                        is Destination.Audiobooks -> AudiobookScreen(initialAudioBookId = dest.openId, onBack = { destination = Destination.Home })
                                         is Destination.Reading -> ReaderScreen(bookId = dest.bookId, onBack = { destination = returnDestination })
                                         is Destination.BookInfo -> BookInfoScreen(bookId = dest.bookId, onBack = { destination = returnDestination }, onOpenAuthor = { name -> returnDestination = Destination.BookInfo(dest.bookId); destination = Destination.Author(name) })
                                         is Destination.BookInfoOnline -> BookInfoOnlineScreen(workKey = dest.workKey, titleFallback = dest.title, onBack = { destination = returnDestination }, onOpenAuthor = { name -> returnDestination = Destination.BookInfoOnline(dest.workKey, dest.title); destination = Destination.Author(name) })

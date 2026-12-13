@@ -63,4 +63,14 @@
     <string name="library_status_empty">इस फ़िल्टर से कोई पुस्तक मेल नहीं खाती</string>
     <string name="library_create">बनाएँ</string>
     <string name="library_clear_selection">चयन साफ़ करें</string>
+    <string name="home_unshelf">शेल्फ़ से हटाएँ</string>
+    <string name="home_add_slot">जोड़ें</string>
+    <string name="home_add_title">शेल्फ़ में जोड़ें</string>
+    <string name="home_add_ebooks">ईबुक फ़ाइलें</string>
+    <string name="home_add_audio_files">ऑडियोबुक फ़ाइलें</string>
+    <string name="home_add_audio_folder">ऑडियोबुक फ़ोल्डर</string>
+    <string name="home_added_to_shelf">शेल्फ़ में जोड़ा गया</string>
+    <string name="home_import_failed">आयात विफल रहा। EPUB, TXT, MP3 या M4B फ़ाइलें आज़माएँ।</string>
+    <string name="home_shelf_empty">आपका शेल्फ़ खाली है। पुस्तक जोड़ने के लिए + पर टैप करें।</string>
+    <string name="home_action_open">खोलें</string>
 </resources>

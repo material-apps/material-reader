@@ -63,4 +63,14 @@
     <string name="library_status_empty">Nessun libro corrisponde a questo filtro</string>
     <string name="library_create">Crea</string>
     <string name="library_clear_selection">Cancella selezione</string>
+    <string name="home_unshelf">Rimuovi dallo scaffale</string>
+    <string name="home_add_slot">Aggiungi</string>
+    <string name="home_add_title">Aggiungi allo scaffale</string>
+    <string name="home_add_ebooks">File ebook</string>
+    <string name="home_add_audio_files">File audiolibri</string>
+    <string name="home_add_audio_folder">Cartella audiolibri</string>
+    <string name="home_added_to_shelf">Aggiunto allo scaffale</string>
+    <string name="home_import_failed">Importazione non riuscita. Prova file EPUB, TXT, MP3 o M4B.</string>
+    <string name="home_shelf_empty">Il tuo scaffale è vuoto. Tocca + per aggiungere un libro.</string>
+    <string name="home_action_open">Apri</string>
 </resources>

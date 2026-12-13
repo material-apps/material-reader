@@ -64,6 +64,7 @@ class LibraryStore(context: Context) : Closeable {
             db.execSQL(CREATE_BOOK_INFO_CACHE)
             db.execSQL(CREATE_SHELVES)
             db.execSQL(CREATE_BOOK_SHELVES)
+            db.execSQL(CREATE_HOME_SHELF_ITEMS)
             createSessionsTable(db)
             createAudioTables(db)
             db.execSQL("CREATE INDEX idx_bookmarks_book ON bookmarks (book_id, created_at)")
@@ -87,7 +88,7 @@ class LibraryStore(context: Context) : Closeable {
             // Non-destructive: v2 only adds book_info_cache, v3 only adds
             // shelves/book_shelves, v4 only adds reading_sessions, v5 only
             // adds audio_books/audio_files/audio_bookmarks, v6 only adds
-            // shelves.pinned_to_home.
+            // shelves.pinned_to_home, v7 only adds home_shelf_items.
             // (v1 previously dropped all tables here,
             // losing user data; never do that again.)
             if (oldVersion < 2) {
@@ -106,6 +107,9 @@ class LibraryStore(context: Context) : Closeable {
             }
             if (oldVersion < 5) {
                 createAudioTables(db)
+            }
+            if (oldVersion < 7) {
+                db.execSQL(CREATE_HOME_SHELF_ITEMS)
             }
         }
     }
@@ -209,6 +213,10 @@ class LibraryStore(context: Context) : Closeable {
             db.delete(TABLE_HIGHLIGHTS, "book_id = ?", arrayOf(id))
             db.delete(TABLE_BOOK_INFO_CACHE, "book_id = ?", arrayOf(id))
             db.delete(TABLE_BOOK_SHELVES, "book_id = ?", arrayOf(id))
+            db.delete(
+                TABLE_HOME_SHELF_ITEMS, "kind = ? AND item_id = ?",
+                arrayOf(HomeShelfKind.BOOK.name, id)
+            )
             deleted = db.delete(TABLE_BOOKS, "id = ?", arrayOf(id)) > 0
             db.setTransactionSuccessful()
         } finally {
@@ -631,6 +639,10 @@ class LibraryStore(context: Context) : Closeable {
         try {
             db.delete(TABLE_AUDIO_BOOKMARKS, "audio_book_id = ?", arrayOf(id))
             db.delete(TABLE_AUDIO_FILES, "audio_book_id = ?", arrayOf(id))
+            db.delete(
+                TABLE_HOME_SHELF_ITEMS, "kind = ? AND item_id = ?",
+                arrayOf(HomeShelfKind.AUDIO.name, id)
+            )
             deleted = db.delete(TABLE_AUDIO_BOOKS, "id = ?", arrayOf(id)) > 0
             db.setTransactionSuccessful()
         } finally {
@@ -662,6 +674,125 @@ class LibraryStore(context: Context) : Closeable {
         return helper.writableDatabase.delete(
             TABLE_AUDIO_BOOKMARKS, "id = ?", arrayOf(id)
         ) > 0
+    }
+
+    // ---- home shelf ----
+
+    fun homeShelfEntries(): List<HomeShelfEntry> {
+        val result = mutableListOf<HomeShelfEntry>()
+        helper.readableDatabase.query(
+            TABLE_HOME_SHELF_ITEMS, null, null, null, null, null,
+            "position ASC, kind ASC, item_id ASC"
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                result.add(cursor.toHomeShelfEntry())
+            }
+        }
+        return result
+    }
+
+    fun addToHomeShelf(kind: HomeShelfKind, itemId: String): Boolean {
+        val db = helper.writableDatabase
+        var added = false
+        db.beginTransaction()
+        try {
+            var exists = false
+            db.rawQuery(
+                "SELECT 1 FROM home_shelf_items WHERE kind = ? AND item_id = ?",
+                arrayOf(kind.name, itemId)
+            ).use { cursor ->
+                exists = cursor.moveToFirst()
+            }
+            if (!exists) {
+                var position = 0
+                db.rawQuery(
+                    "SELECT COALESCE(MAX(position), -1) + 1 FROM home_shelf_items", null
+                ).use { cursor ->
+                    if (cursor.moveToFirst()) {
+                        position = cursor.getInt(0)
+                    }
+                }
+                val values = ContentValues().apply {
+                    put(COL_HOME_SHELF_KIND, kind.name)
+                    put(COL_HOME_SHELF_ITEM_ID, itemId)
+                    put(COL_HOME_SHELF_POSITION, position)
+                }
+                db.insert(TABLE_HOME_SHELF_ITEMS, null, values)
+                added = true
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return added
+    }
+
+    fun removeFromHomeShelf(kind: HomeShelfKind, itemId: String): Boolean {
+        val db = helper.writableDatabase
+        var removed = false
+        db.beginTransaction()
+        try {
+            removed = db.delete(
+                TABLE_HOME_SHELF_ITEMS, "kind = ? AND item_id = ?",
+                arrayOf(kind.name, itemId)
+            ) > 0
+            if (removed) {
+                val remaining = mutableListOf<HomeShelfEntry>()
+                db.query(
+                    TABLE_HOME_SHELF_ITEMS, null, null, null, null, null,
+                    "position ASC, kind ASC, item_id ASC"
+                ).use { cursor ->
+                    while (cursor.moveToNext()) {
+                        remaining.add(cursor.toHomeShelfEntry())
+                    }
+                }
+                for ((index, entry) in remaining.withIndex()) {
+                    val values = ContentValues().apply {
+                        put(COL_HOME_SHELF_POSITION, index)
+                    }
+                    db.update(
+                        TABLE_HOME_SHELF_ITEMS, values, "kind = ? AND item_id = ?",
+                        arrayOf(entry.kind.name, entry.itemId)
+                    )
+                }
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return removed
+    }
+
+    fun reorderHomeShelf(ordered: List<Pair<HomeShelfKind, String>>): Int {
+        val db = helper.writableDatabase
+        db.beginTransaction()
+        try {
+            for ((index, pair) in ordered.withIndex()) {
+                val values = ContentValues().apply {
+                    put(COL_HOME_SHELF_POSITION, index)
+                }
+                // Missing rows are ignored (update affects 0 rows).
+                db.update(
+                    TABLE_HOME_SHELF_ITEMS, values, "kind = ? AND item_id = ?",
+                    arrayOf(pair.first.name, pair.second)
+                )
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return ordered.size
+    }
+
+    fun isOnHomeShelf(kind: HomeShelfKind, itemId: String): Boolean {
+        var found = false
+        helper.readableDatabase.rawQuery(
+            "SELECT 1 FROM home_shelf_items WHERE kind = ? AND item_id = ?",
+            arrayOf(kind.name, itemId)
+        ).use { cursor ->
+            found = cursor.moveToFirst()
+        }
+        return found
     }
 
     // ---- mapping helpers ----
@@ -887,6 +1018,17 @@ class LibraryStore(context: Context) : Closeable {
         pinnedToHome = getInt(getColumnIndexOrThrow(COL_SHELF_PINNED_TO_HOME)) != 0
     )
 
+    private fun Cursor.toHomeShelfEntry(): HomeShelfEntry {
+        val kind = runCatching {
+            HomeShelfKind.valueOf(stringValue(COL_HOME_SHELF_KIND))
+        }.getOrDefault(HomeShelfKind.BOOK)
+        return HomeShelfEntry(
+            kind = kind,
+            itemId = stringValue(COL_HOME_SHELF_ITEM_ID),
+            position = getInt(getColumnIndexOrThrow(COL_HOME_SHELF_POSITION))
+        )
+    }
+
     private fun Cursor.toBookInfoCache(): BookInfoCache {
         val subjectsJson = stringOrNull(COL_SUBJECTS_JSON)
         val subjects = if (subjectsJson == null) {
@@ -921,7 +1063,7 @@ class LibraryStore(context: Context) : Closeable {
 
     private companion object {
         const val DATABASE_NAME = "material_reader.db"
-        const val DATABASE_VERSION = 6
+        const val DATABASE_VERSION = 7
 
         const val TABLE_BOOKS = "books"
         const val TABLE_BOOKMARKS = "bookmarks"
@@ -933,6 +1075,7 @@ class LibraryStore(context: Context) : Closeable {
         const val TABLE_AUDIO_BOOKS = "audio_books"
         const val TABLE_AUDIO_FILES = "audio_files"
         const val TABLE_AUDIO_BOOKMARKS = "audio_bookmarks"
+        const val TABLE_HOME_SHELF_ITEMS = "home_shelf_items"
 
         const val CREATE_BOOK_INFO_CACHE =
             "CREATE TABLE book_info_cache (book_id TEXT PRIMARY KEY, ol_key TEXT, " +
@@ -982,6 +1125,10 @@ class LibraryStore(context: Context) : Closeable {
 
         const val CREATE_INDEX_AUDIO_BOOKMARKS_BOOK =
             "CREATE INDEX idx_audio_bookmarks_book ON audio_bookmarks(audio_book_id)"
+
+        const val CREATE_HOME_SHELF_ITEMS =
+            "CREATE TABLE home_shelf_items(kind TEXT NOT NULL, item_id TEXT NOT NULL, " +
+                "position INTEGER NOT NULL, PRIMARY KEY(kind, item_id))"
 
         const val COL_ID = "id"
         const val COL_TITLE = "title"
@@ -1045,5 +1192,9 @@ class LibraryStore(context: Context) : Closeable {
         const val COL_AUDIO_SIZE_BYTES = "size_bytes"
         const val COL_AUDIO_FILE_ID = "file_id"
         const val COL_AUDIO_KIND = "kind"
+
+        const val COL_HOME_SHELF_KIND = "kind"
+        const val COL_HOME_SHELF_ITEM_ID = "item_id"
+        const val COL_HOME_SHELF_POSITION = "position"
     }
 }

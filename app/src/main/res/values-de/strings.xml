@@ -63,4 +63,14 @@
     <string name="library_status_empty">Keine Bücher entsprechen diesem Filter</string>
     <string name="library_create">Erstellen</string>
     <string name="library_clear_selection">Auswahl aufheben</string>
+    <string name="home_unshelf">Aus dem Regal entfernen</string>
+    <string name="home_add_slot">Hinzufügen</string>
+    <string name="home_add_title">Zum Regal hinzufügen</string>
+    <string name="home_add_ebooks">E-Book-Dateien</string>
+    <string name="home_add_audio_files">Hörbuchdateien</string>
+    <string name="home_add_audio_folder">Hörbuchordner</string>
+    <string name="home_added_to_shelf">Zum Regal hinzugefügt</string>
+    <string name="home_import_failed">Import fehlgeschlagen. Versuche EPUB-, TXT-, MP3- oder M4B-Dateien.</string>
+    <string name="home_shelf_empty">Dein Regal ist leer. Tippe auf +, um ein Buch hinzuzufügen.</string>
+    <string name="home_action_open">Öffnen</string>
 </resources>

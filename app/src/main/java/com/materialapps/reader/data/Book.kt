@@ -110,6 +110,14 @@ data class AudioBookmark(
     val createdAt: Long
 )
 
+enum class HomeShelfKind { BOOK, AUDIO }
+
+data class HomeShelfEntry(
+    val kind: HomeShelfKind,
+    val itemId: String,
+    val position: Int
+)
+
 enum class BookSort { RECENT, TITLE, AUTHOR, PROGRESS }
 
 /** Reading-position anchors in `chapter:offset` form. */

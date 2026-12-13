@@ -40,7 +40,8 @@ import org.json.JSONObject
  *  "highlights": [{id, bookId, anchorStart, anchorEnd, text,
  *                  note(string|null), colorIndex, createdAt}],
  *  "shelves": [{id, name, sortOrder, createdAt, pinnedToHome}],
- *  "bookShelves": [{bookId, shelfId}]
+ *  "bookShelves": [{bookId, shelfId}],
+ *  "homeShelf": [{kind, id, position}]
  * }
  * ```
  * Nullable fields are written as JSON null ([JSONObject.NULL]).
@@ -58,6 +59,11 @@ import org.json.JSONObject
  * `shelves`/`bookShelves` are optional (older v1 backups without them
  * import as before); assignments referencing a non-kept book, or a shelf
  * absent from the database at restore time, are skipped.
+ * `homeShelf` is likewise optional and additive (FORMAT_VERSION stays 1):
+ * it carries BOOK entries only — audiobooks are not part of backup v1, so
+ * AUDIO home-shelf entries are never exported. When present on import it
+ * replaces the existing BOOK home-shelf entries (AUDIO entries untouched);
+ * when absent (older backups) the home shelf is left unchanged.
  *
  * Memory caveat (v1): backup.json, book files and cover files are buffered
  * in memory during import so that parsing can complete before any write.
@@ -91,11 +97,13 @@ object BookBackup {
         var highlights: List<Highlight> = emptyList()
         var shelves: List<Shelf> = emptyList()
         var bookShelfAssignments: List<Pair<String, String>> = emptyList()
+        var homeShelfEntries: List<HomeShelfEntry> = emptyList()
         LibraryStore(context).use { store ->
             books = store.listBooks("", BookSort.RECENT)
             bookmarks = store.allBookmarks()
             highlights = store.allHighlights()
             shelves = store.listShelves()
+            homeShelfEntries = store.homeShelfEntries()
             val assignments = mutableListOf<Pair<String, String>>()
             for (book in books) {
                 for (shelfId in store.shelfIdsForBook(book.id)) {
@@ -207,6 +215,19 @@ object BookBackup {
             bookShelvesJson.put(assignmentJson)
         }
 
+        // Home shelf carries BOOK entries only: audiobooks are not part of
+        // backup v1, so AUDIO entries are excluded from export.
+        val homeShelfJson = JSONArray()
+        for (entry in homeShelfEntries) {
+            if (entry.kind != HomeShelfKind.BOOK) continue
+            val entryJson = JSONObject().apply {
+                put("kind", entry.kind.name)
+                put("id", entry.itemId)
+                put("position", entry.position)
+            }
+            homeShelfJson.put(entryJson)
+        }
+
         val root = JSONObject().apply {
             put("format", FORMAT_VERSION)
             put("app", APP_ID)
@@ -217,6 +238,7 @@ object BookBackup {
             put("highlights", highlightsJson)
             put("shelves", shelvesJson)
             put("bookShelves", bookShelvesJson)
+            put("homeShelf", homeShelfJson)
         }
 
         val usedEntries = mutableSetOf<String>()
@@ -318,6 +340,7 @@ object BookBackup {
         val keptHighlights = mutableListOf<Highlight>()
         val keptShelves = mutableListOf<Shelf>()
         val shelfAssignmentsByBook = linkedMapOf<String, MutableList<String>>()
+        var parsedHomeShelfEntries: List<HomeShelfEntry>? = null
         var parsedSettings: ReaderSettings? = null
         try {
             val jsonBytes = backupJsonBytes
@@ -423,6 +446,37 @@ object BookBackup {
                     .add(shelfId)
             }
 
+            // Optional/additive in v1: absent (older backups) -> home shelf
+            // untouched at write time. Entries are parsed strictly like
+            // shelves (kind/id/position via getString/getInt, so a malformed
+            // entry fails the whole import as invalid), then filtered to
+            // BOOK entries referencing kept books and sorted by position.
+            root.optJSONArray("homeShelf")?.let { homeShelfArray ->
+                val entries = mutableListOf<HomeShelfEntry>()
+                for (i in 0 until homeShelfArray.length()) {
+                    val obj = homeShelfArray.getJSONObject(i)
+                    // Strict fields first (missing/wrong-type -> invalid
+                    // backup); unknown kind names are then skipped, like
+                    // unknown book formats.
+                    val kindName = obj.getString("kind")
+                    val id = obj.getString("id")
+                    val position = obj.getInt("position")
+                    val kind = runCatching {
+                        HomeShelfKind.valueOf(kindName)
+                    }.getOrNull() ?: continue
+                    if (kind != HomeShelfKind.BOOK) continue
+                    if (id !in keptBookIds) continue
+                    entries.add(HomeShelfEntry(kind = kind, itemId = id, position = position))
+                }
+                parsedHomeShelfEntries = entries
+                    .sortedWith(
+                        compareBy<HomeShelfEntry> { it.position }
+                            .thenBy { it.kind.name }
+                            .thenBy { it.itemId }
+                    )
+                    .distinctBy { it.itemId }
+            }
+
             if (root.has("settings") && !root.isNull("settings")) {
                 val obj = root.getJSONObject("settings")
                 val themeMode = runCatching {
@@ -479,6 +533,20 @@ object BookBackup {
 
         LibraryStore(context).use { store ->
             for (book in keptBooks) store.insertBook(book)
+            // Replace-to-match-backup semantics for BOOK home-shelf entries
+            // when the backup carries homeShelf (absent -> untouched, and
+            // AUDIO entries are never touched by restore): clear existing
+            // BOOK entries, then re-add in backed-up position order.
+            parsedHomeShelfEntries?.let { backupEntries ->
+                val existingBookEntries = store.homeShelfEntries()
+                    .filter { it.kind == HomeShelfKind.BOOK }
+                for (entry in existingBookEntries) {
+                    store.removeFromHomeShelf(entry.kind, entry.itemId)
+                }
+                for (entry in backupEntries) {
+                    store.addToHomeShelf(entry.kind, entry.itemId)
+                }
+            }
             for (shelf in keptShelves) store.upsertShelf(shelf)
             for ((bookId, shelfIds) in shelfAssignmentsByBook) {
                 store.setBookShelves(bookId, shelfIds)

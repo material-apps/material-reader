@@ -63,4 +63,14 @@
     <string name="library_status_empty">Tidak ada buku yang cocok dengan filter ini</string>
     <string name="library_create">Buat</string>
     <string name="library_clear_selection">Bersihkan pilihan</string>
+    <string name="home_unshelf">Keluarkan dari rak</string>
+    <string name="home_add_slot">Tambah</string>
+    <string name="home_add_title">Tambah ke rak</string>
+    <string name="home_add_ebooks">File ebook</string>
+    <string name="home_add_audio_files">File buku audio</string>
+    <string name="home_add_audio_folder">Folder buku audio</string>
+    <string name="home_added_to_shelf">Ditambahkan ke rak</string>
+    <string name="home_import_failed">Impor gagal. Coba file EPUB, TXT, MP3, atau M4B.</string>
+    <string name="home_shelf_empty">Rak Anda kosong. Ketuk + untuk menambahkan buku.</string>
+    <string name="home_action_open">Buka</string>
 </resources>

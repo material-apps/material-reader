@@ -63,4 +63,14 @@
     <string name="library_status_empty">Aucun livre ne correspond à ce filtre</string>
     <string name="library_create">Créer</string>
     <string name="library_clear_selection">Effacer la sélection</string>
+    <string name="home_unshelf">Retirer de l’étagère</string>
+    <string name="home_add_slot">Ajouter</string>
+    <string name="home_add_title">Ajouter à l’étagère</string>
+    <string name="home_add_ebooks">Fichiers de livres numériques</string>
+    <string name="home_add_audio_files">Fichiers de livres audio</string>
+    <string name="home_add_audio_folder">Dossier de livres audio</string>
+    <string name="home_added_to_shelf">Ajouté à l’étagère</string>
+    <string name="home_import_failed">Échec de l’importation. Essayez des fichiers EPUB, TXT, MP3 ou M4B.</string>
+    <string name="home_shelf_empty">Votre étagère est vide. Appuyez sur + pour ajouter un livre.</string>
+    <string name="home_action_open">Ouvrir</string>
 </resources>

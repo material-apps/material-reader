@@ -91,7 +91,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun AudiobookScreen(onBack: () -> Unit) {
+fun AudiobookScreen(onBack: () -> Unit, initialAudioBookId: String? = null) {
     val context = LocalContext.current
     val appContext = context.applicationContext
     val scope = rememberCoroutineScope()
@@ -103,7 +103,7 @@ fun AudiobookScreen(onBack: () -> Unit) {
     val sleepFinishedMsg = stringResource(R.string.audio_sleep_finished)
 
     // ---- list state ----
-    var openBookId: String? by remember { mutableStateOf(null) }
+    var openBookId: String? by remember(initialAudioBookId) { mutableStateOf(initialAudioBookId) }
     var searchQuery: String by remember { mutableStateOf("") }
     var books: List<AudioBook> by remember { mutableStateOf(emptyList()) }
     var isLoading: Boolean by remember { mutableStateOf(true) }
