@@ -27,9 +27,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -38,7 +36,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -67,8 +64,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.PathEffect
@@ -89,21 +89,14 @@ import com.materialapps.reader.data.AudioBook
 import com.materialapps.reader.data.AudioBookImporter
 import com.materialapps.reader.data.Book
 import com.materialapps.reader.data.BookImporter
-import com.materialapps.reader.data.BookInfoLookup
-import com.materialapps.reader.data.BookInfoNetworkException
-import com.materialapps.reader.data.BookSort
 import com.materialapps.reader.data.HomeShelfKind
 import com.materialapps.reader.data.LibraryStore
-import com.materialapps.reader.data.OlCandidate
 import com.materialapps.reader.full
 import com.materialapps.reader.sheetTop
 import java.io.File
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-private enum class HomeSearchMode { LOCAL, ONLINE }
 
 private sealed interface ShelfSlot {
     val kind: HomeShelfKind
@@ -143,7 +136,6 @@ fun HomeScreen(
     onOpenBookInfo: (Book) -> Unit,
     onOpenAudioBook: (String) -> Unit,
     onOpenAuthor: (String) -> Unit,
-    onOpenOnlineWork: (String, String?) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext
@@ -153,17 +145,11 @@ fun HomeScreen(
     val addedMsg = stringResource(R.string.home_added_to_shelf)
     val failedMsg = stringResource(R.string.home_import_failed)
 
-    // ---- search state (ported from the previous home screen) ----
+    // ---- search state ----
     var searchQuery by remember { mutableStateOf("") }
-    var searchMode by remember { mutableStateOf(HomeSearchMode.LOCAL) }
-    var onlineSort by remember { mutableStateOf<String?>(null) }
-    var onlineResults by remember { mutableStateOf<List<OlCandidate>>(emptyList()) }
-    var isSearchingOnline by remember { mutableStateOf(false) }
-    var onlineErrorRes by remember { mutableStateOf<Int?>(null) }
 
     // ---- shelf state ----
     var slots by remember { mutableStateOf<List<ShelfSlot>>(emptyList()) }
-    var allLocalBooks by remember { mutableStateOf<List<Book>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var refreshKey by remember { mutableIntStateOf(0) }
     var selectedKeys by remember { mutableStateOf<Set<String>>(emptySet()) }
@@ -248,10 +234,10 @@ fun HomeScreen(
         }
     }
 
-    // ---- load shelf slots + every local book (for local search results) ----
+    // ---- load shelf slots ----
     LaunchedEffect(refreshKey) {
         isLoading = true
-        val loaded = withContext(Dispatchers.IO) {
+        val loadedSlots = withContext(Dispatchers.IO) {
             LibraryStore(appContext).use { store ->
                 val entries = store.homeShelfEntries()
                 val bookIds = entries
@@ -267,7 +253,7 @@ fun HomeScreen(
                 val audiosById = store.listAudioBooks("")
                     .filter { it.id in audioIds }
                     .associateBy { it.id }
-                val loadedSlots = entries.mapNotNull { entry ->
+                entries.mapNotNull { entry ->
                     when (entry.kind) {
                         HomeShelfKind.BOOK ->
                             booksById[entry.itemId]?.let { ShelfSlot.BookItem(it) }
@@ -275,57 +261,17 @@ fun HomeScreen(
                             audiosById[entry.itemId]?.let { ShelfSlot.AudioItem(it) }
                     }
                 }
-                val allBooks = store.listBooks("", BookSort.RECENT, null)
-                loadedSlots to allBooks
             }
         }
-        slots = loaded.first
-        allLocalBooks = loaded.second
+        slots = loadedSlots
         isLoading = false
     }
 
-    // ---- online search effect (ported verbatim) ----
-    LaunchedEffect(searchQuery, searchMode, onlineSort) {
-        if (searchMode == HomeSearchMode.ONLINE && searchQuery.trim().length >= 2) {
-            delay(600)
-            isSearchingOnline = true
-            onlineErrorRes = null
-            val res = withContext(Dispatchers.IO) {
-                runCatching { BookInfoLookup.searchBooks(searchQuery.trim(), onlineSort) }
-            }
-            res.onSuccess {
-                onlineResults = it
-                isSearchingOnline = false
-            }.onFailure { e ->
-                isSearchingOnline = false
-                onlineResults = emptyList()
-                val ex = e as? BookInfoNetworkException
-                onlineErrorRes = when {
-                    ex?.httpCode == 429 -> R.string.bookinfo_error_rate_limited
-                    ex?.message == "network" -> R.string.bookinfo_error_network
-                    else -> R.string.bookinfo_error_generic
-                }
-            }
-        } else if (searchMode == HomeSearchMode.ONLINE) {
-            onlineResults = emptyList()
-            onlineErrorRes = null
-        }
-    }
-
     val trimmedQuery = searchQuery.trim()
-    val isLocalSearch = searchMode == HomeSearchMode.LOCAL && trimmedQuery.isNotEmpty()
-    val filteredSlots: List<ShelfSlot> = if (isLocalSearch) {
-        slots.filter { it.matchesQuery(trimmedQuery) }
-    } else {
+    val filteredSlots: List<ShelfSlot> = if (trimmedQuery.isEmpty()) {
         slots
-    }
-    val localResults: List<Book> = if (isLocalSearch) {
-        allLocalBooks.filter { book ->
-            book.title.contains(trimmedQuery, ignoreCase = true) ||
-                book.author?.contains(trimmedQuery, ignoreCase = true) == true
-        }
     } else {
-        emptyList()
+        slots.filter { it.matchesQuery(trimmedQuery) }
     }
 
     fun openSlot(slot: ShelfSlot) {
@@ -400,157 +346,7 @@ fun HomeScreen(
                     .height(56.dp)
                     .fillMaxWidth(),
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                FilterChip(
-                    selected = searchMode == HomeSearchMode.LOCAL,
-                    onClick = { searchMode = HomeSearchMode.LOCAL },
-                    label = { Text(stringResource(R.string.home_search_local)) },
-                )
-                FilterChip(
-                    selected = searchMode == HomeSearchMode.ONLINE,
-                    onClick = { searchMode = HomeSearchMode.ONLINE },
-                    label = { Text(stringResource(R.string.home_search_online)) },
-                )
-            }
-            if (searchMode == HomeSearchMode.ONLINE) {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    item {
-                        FilterChip(
-                            selected = onlineSort == null,
-                            onClick = { onlineSort = null },
-                            label = { Text(stringResource(R.string.home_search_sort_relevance)) },
-                        )
-                    }
-                    item {
-                        FilterChip(
-                            selected = onlineSort == "new",
-                            onClick = { onlineSort = "new" },
-                            label = { Text(stringResource(R.string.home_search_sort_newest)) },
-                        )
-                    }
-                    item {
-                        FilterChip(
-                            selected = onlineSort == "old",
-                            onClick = { onlineSort = "old" },
-                            label = { Text(stringResource(R.string.home_search_sort_oldest)) },
-                        )
-                    }
-                    item {
-                        FilterChip(
-                            selected = onlineSort == "rating",
-                            onClick = { onlineSort = "rating" },
-                            label = { Text(stringResource(R.string.home_search_sort_rating)) },
-                        )
-                    }
-                }
-            }
-
-            val showOnlineContent =
-                searchMode == HomeSearchMode.ONLINE && trimmedQuery.length >= 2
-
-            if (showOnlineContent) {
-                // ---- online results replace everything below the pill ----
-                if (isSearchingOnline) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 48.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        CircularProgressIndicator()
-                        Text(stringResource(R.string.bookinfo_searching))
-                    }
-                } else if (onlineErrorRes != null) {
-                    Text(
-                        text = stringResource(onlineErrorRes!!),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(top = 24.dp),
-                    )
-                } else if (onlineResults.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.bookinfo_not_found),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(top = 24.dp),
-                    )
-                } else {
-                    // Placeholder covers in v1: downloading 20 covers would be
-                    // serialized by the lookup throttle (1s apart); covers are
-                    // shown on the detail screen in the next slice.
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        onlineResults.forEach { candidate ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        onOpenOnlineWork(candidate.workKey, candidate.title)
-                                    },
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(48.dp)
-                                        .clip(MaterialTheme.shapes.medium)
-                                        .background(MaterialTheme.colorScheme.secondaryContainer)
-                                        .border(
-                                            width = 1.dp,
-                                            color = MaterialTheme.colorScheme.outlineVariant,
-                                            shape = MaterialTheme.shapes.medium,
-                                        ),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_menu_book),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier.size(24.dp),
-                                    )
-                                }
-                                Spacer(Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = candidate.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    candidate.author?.takeIf { it.isNotBlank() }?.let { author ->
-                                        Text(
-                                            text = author,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                    val meta = listOfNotNull(
-                                        candidate.year?.toString(),
-                                        candidate.isbn?.takeIf { it.isNotBlank() },
-                                    ).joinToString(" • ")
-                                    if (meta.isNotEmpty()) {
-                                        Text(
-                                            text = meta,
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            } else if (isLoading) {
+            if (isLoading) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -559,6 +355,11 @@ fun HomeScreen(
                 ) {
                     CircularProgressIndicator()
                 }
+            } else if (trimmedQuery.isNotEmpty() && filteredSlots.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.library_no_results),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
             } else {
                 // ---- shelf card ----
                 Card(
@@ -569,18 +370,22 @@ fun HomeScreen(
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Column(Modifier.padding(20.dp)) {
+                    Column(Modifier.padding(12.dp)) {
                         BoxWithConstraints {
+                            val cavityHorizontal = 4.dp
                             val slotSpacing = 12.dp
-                            val cols = (maxWidth / 112.dp).toInt().coerceIn(3, 6)
-                            val slotWidth = (maxWidth - slotSpacing * (cols - 1)) / cols
+                            // Cavity padding eats into the usable grid width, so
+                            // slot math uses the inner width.
+                            val gridWidth = maxWidth - cavityHorizontal * 2
+                            val cols = (gridWidth / 112.dp).toInt().coerceIn(3, 6)
+                            val slotWidth = (gridWidth - slotSpacing * (cols - 1)) / cols
                             val density = LocalDensity.current
                             val slotWidthPx = with(density) { slotWidth.toPx() }
                             val slotSpacingPx = with(density) { slotSpacing.toPx() }
                             // Row pitch: cover (slotWidth * 1.5, aspect 2/3) + label
-                            // space (~22dp) + plank (10dp) + gap after plank (16dp).
+                            // (~18dp) + plank (10dp) + gap after plank (14dp).
                             val rowHeightPx =
-                                with(density) { (slotWidth * 1.5f + 48.dp).toPx() }
+                                with(density) { (slotWidth * 1.5f + 40.dp).toPx() }
 
                             // Drag reorder is disabled while a local search query
                             // is active (the displayed list is then a filtered
@@ -651,7 +456,17 @@ fun HomeScreen(
                                 add(null)
                             }
 
-                            Column(Modifier.fillMaxWidth()) {
+                            val plankHighlight =
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
+
+                            Box(
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clip(MaterialTheme.shapes.large)
+                                    .background(MaterialTheme.colorScheme.surfaceContainer)
+                                    .padding(horizontal = 4.dp, vertical = 8.dp),
+                            ) {
+                                Column(Modifier.fillMaxWidth()) {
                                 displayedSlots.chunked(cols).forEach { rowItems ->
                                     Row(
                                         modifier = Modifier.fillMaxWidth(),
@@ -709,14 +524,37 @@ fun HomeScreen(
                                     Box(
                                         Modifier
                                             .fillMaxWidth()
-                                            .padding(top = 2.dp)
-                                            .height(8.dp)
+                                            .height(10.dp)
                                             .background(
-                                                MaterialTheme.colorScheme.secondaryContainer,
-                                                RoundedCornerShape(2.dp),
-                                            ),
+                                                MaterialTheme.colorScheme
+                                                    .surfaceContainerHighest,
+                                                RoundedCornerShape(1.dp),
+                                            )
+                                            .drawBehind {
+                                                // Top edge highlight.
+                                                drawRect(
+                                                    color = plankHighlight,
+                                                    size = Size(
+                                                        size.width,
+                                                        1.5.dp.toPx(),
+                                                    ),
+                                                )
+                                                // Soft shadow cast below the plank.
+                                                drawRect(
+                                                    brush = Brush.verticalGradient(
+                                                        listOf(
+                                                            Color.Black.copy(alpha = 0.22f),
+                                                            Color.Transparent,
+                                                        ),
+                                                        startY = size.height,
+                                                        endY = size.height + 3.dp.toPx(),
+                                                    ),
+                                                    topLeft = Offset(0f, size.height),
+                                                    size = Size(size.width, 3.dp.toPx()),
+                                                )
+                                            },
                                     )
-                                    Spacer(Modifier.height(16.dp))
+                                    Spacer(Modifier.height(14.dp))
                                 }
                                 if (slots.isEmpty() && searchQuery.isBlank()) {
                                     Text(
@@ -726,6 +564,7 @@ fun HomeScreen(
                                         modifier = Modifier.padding(top = 4.dp),
                                     )
                                 }
+                            }
                             }
                         }
                     }
@@ -785,28 +624,6 @@ fun HomeScreen(
                                 )
                             }
                         }
-                    }
-                }
-
-                // ---- local search results (below the shelf) ----
-                if (searchMode == HomeSearchMode.LOCAL && trimmedQuery.isNotEmpty()) {
-                    if (localResults.isNotEmpty()) {
-                        Text(
-                            text = stringResource(R.string.home_search_local),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        localResults.forEach { book ->
-                            LocalBookRow(
-                                book = book,
-                                onClick = { onOpenBook(book) },
-                                onInfo = { onOpenBookInfo(book) },
-                            )
-                        }
-                    } else if (filteredSlots.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.library_no_results),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
                     }
                 }
             }
@@ -902,6 +719,7 @@ private fun ShelfSlotView(
         is ShelfSlot.AudioItem -> audioCoverFile(context, slot.audio)
     }
     val cover = rememberShelfCover(coverFile)
+    val spineWidthPx = with(LocalDensity.current) { 6.dp.toPx() }
 
     Box(
         modifier = Modifier
@@ -909,7 +727,7 @@ private fun ShelfSlotView(
             .graphicsLayer {
                 translationX = if (isDragging) dragOffset.x else 0f
                 translationY = if (isDragging) dragOffset.y else 0f
-                val scale = if (isDragging) 1.06f else 1f
+                val scale = if (isDragging) 1.06f else 0.98f
                 scaleX = scale
                 scaleY = scale
                 shadowElevation = if (isDragging) 12.dp.toPx() else 0f
@@ -934,14 +752,15 @@ private fun ShelfSlotView(
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(2f / 3f)
-                    .clip(MaterialTheme.shapes.medium)
+                    .shadow(2.dp, MaterialTheme.shapes.small)
+                    .clip(RoundedCornerShape(2.dp))
                     .background(MaterialTheme.colorScheme.secondaryContainer)
                     .then(
                         if (isSelected) {
                             Modifier.border(
                                 2.dp,
                                 MaterialTheme.colorScheme.primary,
-                                MaterialTheme.shapes.medium,
+                                RoundedCornerShape(2.dp),
                             )
                         } else {
                             Modifier
@@ -955,6 +774,22 @@ private fun ShelfSlotView(
                         contentDescription = slot.slotTitle,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
+                    )
+                    // Spine hint: a soft dark strip down the left edge so the
+                    // cover reads as a bound volume sitting in the shelf.
+                    Box(
+                        Modifier
+                            .matchParentSize()
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(
+                                        Color.Black.copy(alpha = 0.22f),
+                                        Color.Transparent,
+                                    ),
+                                    startX = 0f,
+                                    endX = spineWidthPx,
+                                ),
+                            ),
                     )
                 } else {
                     Icon(
@@ -976,7 +811,7 @@ private fun ShelfSlotView(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .padding(top = 6.dp)
+                    .padding(top = 4.dp)
                     .fillMaxWidth(),
             )
         }
@@ -1031,90 +866,6 @@ private fun AddSlot(onClick: () -> Unit) {
                 style = MaterialTheme.typography.labelMedium,
                 color = primary,
             )
-        }
-    }
-}
-
-@Composable
-private fun LocalBookRow(
-    book: Book,
-    onClick: () -> Unit,
-    onInfo: () -> Unit,
-) {
-    val context = LocalContext.current
-    val cover = rememberShelfCover(bookCoverFile(context, book))
-    Card(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.large,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Row(
-            modifier = Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (cover != null) {
-                Image(
-                    bitmap = cover,
-                    contentDescription = book.title,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                            shape = MaterialTheme.shapes.medium,
-                        ),
-                    contentScale = ContentScale.Crop,
-                )
-            } else {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.secondaryContainer)
-                        .border(
-                            width = 1.dp,
-                            color = MaterialTheme.colorScheme.outlineVariant,
-                            shape = MaterialTheme.shapes.medium,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_menu_book),
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = book.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                book.author?.takeIf { it.isNotBlank() }?.let { author ->
-                    Text(
-                        text = author,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            IconButton(onClick = onInfo) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_info),
-                    contentDescription = stringResource(R.string.bookinfo_title),
-                )
-            }
         }
     }
 }

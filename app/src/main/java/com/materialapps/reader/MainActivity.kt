@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
@@ -117,7 +119,7 @@ class MainActivity : ComponentActivity() {
                                 Box(Modifier.weight(1f), contentAlignment = Alignment.TopCenter) {
                                     Box(Modifier.widthIn(max = 840.dp).fillMaxHeight()) {
                                         when (dest) {
-                                            Destination.Home -> HomeScreen(onOpenBook = { returnDestination = Destination.Home; destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Home; destination = Destination.BookInfo(it.id) }, onOpenAudioBook = { id -> returnDestination = Destination.Home; destination = Destination.Audiobooks(id) }, onOpenAuthor = { name -> returnDestination = Destination.Home; destination = Destination.Author(name) }, onOpenOnlineWork = { wk, t -> returnDestination = Destination.Home; destination = Destination.BookInfoOnline(wk, t) })
+                                            Destination.Home -> HomeScreen(onOpenBook = { returnDestination = Destination.Home; destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Home; destination = Destination.BookInfo(it.id) }, onOpenAudioBook = { id -> returnDestination = Destination.Home; destination = Destination.Audiobooks(id) }, onOpenAuthor = { name -> returnDestination = Destination.Home; destination = Destination.Author(name) })
                                             is Destination.Books -> LibraryScreen(onOpenBook = { returnDestination = Destination.Books(null); destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Books(null); destination = Destination.BookInfo(it.id) }, initialShelfId = dest.shelfId)
                                             Destination.Settings -> SettingsScreen(onBack = { destination = Destination.Home })
                                             is Destination.Audiobooks -> AudiobookScreen(initialAudioBookId = dest.openId, onBack = { destination = Destination.Home })
@@ -131,17 +133,23 @@ class MainActivity : ComponentActivity() {
                             }
                         } else {
                             Scaffold(
+                                contentWindowInsets = WindowInsets(0),
                                 bottomBar = {
                                     if (showNav) {
-                                        NavigationBar(modifier = Modifier.height(72.dp)) {
-                                            NavBarItems(dest = dest, onNavigate = { destination = it })
+                                        Box(Modifier.navigationBarsPadding()) {
+                                            NavigationBar(
+                                                modifier = Modifier.height(72.dp),
+                                                windowInsets = WindowInsets(0),
+                                            ) {
+                                                NavBarItems(dest = dest, onNavigate = { destination = it })
+                                            }
                                         }
                                     }
                                 },
                             ) { outerPadding ->
                                 Box(Modifier.padding(outerPadding)) {
                                     when (dest) {
-                                        Destination.Home -> HomeScreen(onOpenBook = { returnDestination = Destination.Home; destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Home; destination = Destination.BookInfo(it.id) }, onOpenAudioBook = { id -> returnDestination = Destination.Home; destination = Destination.Audiobooks(id) }, onOpenAuthor = { name -> returnDestination = Destination.Home; destination = Destination.Author(name) }, onOpenOnlineWork = { wk, t -> returnDestination = Destination.Home; destination = Destination.BookInfoOnline(wk, t) })
+                                        Destination.Home -> HomeScreen(onOpenBook = { returnDestination = Destination.Home; destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Home; destination = Destination.BookInfo(it.id) }, onOpenAudioBook = { id -> returnDestination = Destination.Home; destination = Destination.Audiobooks(id) }, onOpenAuthor = { name -> returnDestination = Destination.Home; destination = Destination.Author(name) })
                                         is Destination.Books -> LibraryScreen(onOpenBook = { returnDestination = Destination.Books(null); destination = Destination.Reading(it.id) }, onOpenBookInfo = { returnDestination = Destination.Books(null); destination = Destination.BookInfo(it.id) }, initialShelfId = dest.shelfId)
                                         Destination.Settings -> SettingsScreen(onBack = { destination = Destination.Home })
                                         is Destination.Audiobooks -> AudiobookScreen(initialAudioBookId = dest.openId, onBack = { destination = Destination.Home })

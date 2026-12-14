@@ -16,12 +16,6 @@
     <string name="home_empty_hint">Importeer een boek om te beginnen met lezen.</string>
     <string name="home_open_books">Blader door boeken</string>
     <string name="home_search_hint">Zoek boeken of auteurs</string>
-    <string name="home_search_local">Mijn boeken</string>
-    <string name="home_search_online">Online</string>
-    <string name="home_search_sort_relevance">Relevantie</string>
-    <string name="home_search_sort_newest">Nieuwste</string>
-    <string name="home_search_sort_oldest">Oudste</string>
-    <string name="home_search_sort_rating">Hoogst beoordeeld</string>
     <string name="library_empty_title">Nog geen boeken</string>
     <string name="library_empty_hint">Boeken die je toevoegt, verschijnen hier.</string>
     <string name="search_hint">Zoek op titel of auteur</string>

@@ -16,12 +16,6 @@
     <string name="home_empty_hint">Importez un livre pour commencer à lire.</string>
     <string name="home_open_books">Parcourir les livres</string>
     <string name="home_search_hint">Rechercher des livres ou des auteurs</string>
-    <string name="home_search_local">Mes livres</string>
-    <string name="home_search_online">En ligne</string>
-    <string name="home_search_sort_relevance">Pertinence</string>
-    <string name="home_search_sort_newest">Plus récents</string>
-    <string name="home_search_sort_oldest">Plus anciens</string>
-    <string name="home_search_sort_rating">Les mieux notés</string>
     <string name="library_empty_title">Aucun livre pour l’instant</string>
     <string name="library_empty_hint">Les livres que vous ajoutez apparaîtront ici.</string>
     <string name="search_hint">Rechercher un titre ou un auteur</string>

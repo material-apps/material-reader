@@ -16,12 +16,6 @@
     <string name="home_empty_hint">Okumaya başlamak için bir kitap içe aktarın.</string>
     <string name="home_open_books">Kitaplara göz at</string>
     <string name="home_search_hint">Kitap veya yazar ara</string>
-    <string name="home_search_local">Kitaplarım</string>
-    <string name="home_search_online">Çevrimiçi</string>
-    <string name="home_search_sort_relevance">Alaka düzeyi</string>
-    <string name="home_search_sort_newest">En yeni</string>
-    <string name="home_search_sort_oldest">En eski</string>
-    <string name="home_search_sort_rating">En yüksek puanlı</string>
     <string name="library_empty_title">Henüz kitap yok</string>
     <string name="library_empty_hint">Eklediğiniz kitaplar burada görünecek.</string>
     <string name="search_hint">Başlık veya yazara göre ara</string>

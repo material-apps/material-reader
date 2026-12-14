@@ -16,12 +16,6 @@
     <string name="home_empty_hint">पढ़ना शुरू करने के लिए पुस्तक आयात करें।</string>
     <string name="home_open_books">पुस्तकें ब्राउज़ करें</string>
     <string name="home_search_hint">पुस्तकें या लेखक खोजें</string>
-    <string name="home_search_local">मेरी पुस्तकें</string>
-    <string name="home_search_online">ऑनलाइन</string>
-    <string name="home_search_sort_relevance">प्रासंगिकता</string>
-    <string name="home_search_sort_newest">सबसे नए</string>
-    <string name="home_search_sort_oldest">सबसे पुराने</string>
-    <string name="home_search_sort_rating">शीर्ष रेटेड</string>
     <string name="library_empty_title">अभी कोई पुस्तक नहीं</string>
     <string name="library_empty_hint">आपके द्वारा जोड़ी गई पुस्तकें यहाँ दिखाई देंगी।</string>
     <string name="search_hint">शीर्षक या लेखक खोजें</string>
